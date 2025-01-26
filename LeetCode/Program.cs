@@ -13,6 +13,7 @@
             Console.Write("Enter the second number: ");
             number2 = Console.ReadLine() ?? string.Empty;
 
+            //test
             if (Int32.TryParse(number1, out int num1) && Int32.TryParse(number2, out int num2))
             {
                 result = num1 + num2;
