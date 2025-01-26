@@ -2,7 +2,7 @@
 {
     internal class Program
     {
-        static void Main(string[] args)
+        public static void SumCalculate(string[] args)
         {
             string number1;
             string number2;
@@ -24,5 +24,14 @@
                 Console.WriteLine("Invalid input. Please enter valid integers.");
             }
         }
+
+
+
+        static void Main(string[] args)
+        {
+
+        }
+
+
     }
 }
