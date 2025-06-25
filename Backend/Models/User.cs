@@ -9,10 +9,10 @@ namespace Backend.Models
         public string Email { get; set; }
 
         [Required(ErrorMessage = "Please Enter Password."),]
-        public string Password { get; set; }
-        public string Name { get; set; }
-        public string PhotoURL { get; set; }
-        public string Gender { get; set; }
+        public string? Password { get; set; }
+        public string? Name { get; set; }
+        public string? PhotoURL { get; set; }
+        public string? Gender { get; set; }
 
         public enum Role
         {

@@ -9,7 +9,7 @@ namespace Backend.Manager
 {
     public class UserManager : CommonManager<User>, IUserManager
     {
-        public UserManager(ApplicationDBContext dBContext) : base(new UserRepository(dBContext) )
+        public UserManager(ApplicationDBContext _dBContext) : base(new UserRepository(_dBContext) )
         {
         }
 
@@ -18,5 +18,10 @@ namespace Backend.Manager
         {
             return GetFirstOrDefault(x => x.Id == Id);
         }
+        public ICollection<User> GetAllUsers()
+        {
+            return GetAll().ToList();
+        }
+
     }
 }
