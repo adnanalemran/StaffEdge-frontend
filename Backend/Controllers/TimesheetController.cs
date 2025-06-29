@@ -1,14 +1,17 @@
 using Backend.Interface.Manager;
 using Backend.Models;
 using CoreApiResponse;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
+using System.Security.Claims;
 
 namespace Backend.Controllers
 {
     [Route("api/[controller]/[action]")]
     [ApiController]
+    [Authorize]
     public class TimesheetController : BaseController
     {
         private readonly ITimesheetManager _timesheetManager;
@@ -38,35 +41,56 @@ namespace Backend.Controllers
             return CustomResult(timesheet);
         }
 
-        // GET: api/timesheet/getbyuserid/{userId}
-        [HttpGet("{userId}")]
-        public IActionResult GetByUserId(int userId)
+        // GET: api/timesheet/getbyuserid
+        [HttpGet]
+        public IActionResult GetByUserId()
         {
+            // Extract user ID from JWT token
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+            }
+
             var timesheets = _timesheetManager.GetByUserId(userId).ToList();
             return CustomResult(timesheets);
         }
 
         // GET: api/timesheet/getbydaterange
         [HttpGet]
-        public IActionResult GetByDateRange(int userId, DateTime startDate, DateTime endDate)
+        public IActionResult GetByDateRange(DateTime startDate, DateTime endDate)
         {
+            // Extract user ID from JWT token
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+            }
+
             var timesheets = _timesheetManager.GetByDateRange(userId, startDate, endDate).ToList();
             return CustomResult(timesheets);
         }
 
         // GET: api/timesheet/getbycategory
         [HttpGet]
-        public IActionResult GetByCategory(int userId, Category category)
+        public IActionResult GetByCategory(Category category)
         {
+            // Extract user ID from JWT token
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+            }
+
             var timesheets = _timesheetManager.GetByCategory(userId, category).ToList();
             return CustomResult(timesheets);
         }
 
         // POST: api/timesheet/create
         [HttpPost]
-        public IActionResult Create([FromBody] Timesheet timesheet)
+        public IActionResult Create([FromBody] TimesheetDto timesheetDto)
         {
-            if (timesheet == null)
+            if (timesheetDto == null)
             {
                 return BadRequest("Timesheet data is null");
             }
@@ -77,14 +101,24 @@ namespace Backend.Controllers
                 return CustomResult(ModelState, HttpStatusCode.BadRequest);
             }
 
-            // Check if user exists
-            if (timesheet.UserId <= 0)
+            // Extract user ID from JWT token
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
             {
-                return CustomResult("UserId is required and must be valid.", HttpStatusCode.BadRequest);
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
             }
 
-            // Optionally: check if user exists in DB (requires IUserManager)
-            // If you want to inject IUserManager, you can check here
+            // Create Timesheet entity from DTO
+            var timesheet = new Timesheet
+            {
+                Date = timesheetDto.Date,
+                WorkingHours = timesheetDto.WorkingHours,
+                Task = timesheetDto.Task,
+                Comment = timesheetDto.Comment,
+                Category = timesheetDto.Category,
+                UserId = userId,
+                CreatedDate = DateTime.Now
+            };
 
             _timesheetManager.Add(timesheet);
             return CustomResult(timesheet, HttpStatusCode.Created);
@@ -92,16 +126,11 @@ namespace Backend.Controllers
 
         // PUT: api/timesheet/update/{id}
         [HttpPut("{id}")]
-        public IActionResult Update(int id, [FromBody] Timesheet timesheet)
+        public IActionResult Update(int id, [FromBody] TimesheetDto timesheetDto)
         {
-            if (timesheet == null)
+            if (timesheetDto == null)
             {
                 return BadRequest("Timesheet data is null");
-            }
-
-            if (id != timesheet.Id)
-            {
-                return BadRequest("ID mismatch");
             }
 
             var existingTimesheet = _timesheetManager.GetById(id);
@@ -110,15 +139,34 @@ namespace Backend.Controllers
                 return CustomResult("Timesheet not found", HttpStatusCode.NotFound);
             }
 
+            // Extract user ID from JWT token and verify ownership
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+            }
+
+            if (existingTimesheet.UserId != userId)
+            {
+                return CustomResult("You can only update your own timesheets", HttpStatusCode.Forbidden);
+            }
+
             if (!ModelState.IsValid)
             {
                 // Return detailed validation errors
                 return CustomResult(ModelState, HttpStatusCode.BadRequest);
             }
 
-            timesheet.UpdatedDate = DateTime.Now;
-            _timesheetManager.Update(timesheet);
-            return CustomResult(timesheet, HttpStatusCode.OK);
+            // Update the existing timesheet
+            existingTimesheet.Date = timesheetDto.Date;
+            existingTimesheet.WorkingHours = timesheetDto.WorkingHours;
+            existingTimesheet.Task = timesheetDto.Task;
+            existingTimesheet.Comment = timesheetDto.Comment;
+            existingTimesheet.Category = timesheetDto.Category;
+            existingTimesheet.UpdatedDate = DateTime.Now;
+
+            _timesheetManager.Update(existingTimesheet);
+            return CustomResult(existingTimesheet, HttpStatusCode.OK);
         }
 
         // DELETE: api/timesheet/delete/{id}
@@ -129,6 +177,18 @@ namespace Backend.Controllers
             if (timesheet == null)
             {
                 return CustomResult("Timesheet not found", HttpStatusCode.NotFound);
+            }
+
+            // Extract user ID from JWT token and verify ownership
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+            }
+
+            if (timesheet.UserId != userId)
+            {
+                return CustomResult("You can only delete your own timesheets", HttpStatusCode.Forbidden);
             }
 
             _timesheetManager.Delete(timesheet);
