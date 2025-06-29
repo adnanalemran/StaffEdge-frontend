@@ -1,9 +1,14 @@
-
 using Backend.Context;
 using Backend.Interface.Manager;
+using Backend.Interface.Repository;
 using Backend.Manager;
+using Backend.Models;
+using Backend.Repository;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using System.Text;
 
 namespace Backend
 {
@@ -21,7 +26,45 @@ namespace Backend
             builder.Services.AddDbContext<ApplicationDBContext>(options =>
                        options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+            // Register repositories
+            builder.Services.AddTransient<IUserRepository, UserRepository>();
+            builder.Services.AddTransient<ITimesheetRepository, TimesheetRepository>();
+
+            // Register managers
             builder.Services.AddTransient<IUserManager, UserManager>();
+            builder.Services.AddTransient<ITimesheetManager, TimesheetManager>();
+
+            // Configure JWT
+            var jwtSection = builder.Configuration.GetSection("JwtSettings");
+            builder.Services.Configure<JwtSettings>(jwtSection);
+            var jwtSettings = jwtSection.Get<JwtSettings>();
+            
+            if (jwtSettings == null)
+            {
+                throw new InvalidOperationException("JWT settings not found in configuration");
+            }
+            
+            var key = Encoding.ASCII.GetBytes(jwtSettings.Secret);
+
+            builder.Services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = jwtSettings.Issuer,
+                    ValidAudience = jwtSettings.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(key)
+                };
+            });
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -34,6 +77,7 @@ namespace Backend
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
 

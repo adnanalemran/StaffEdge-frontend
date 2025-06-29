@@ -1,8 +1,12 @@
 ﻿using Backend.Interface.Manager;
+using Backend.Models;
 using CoreApiResponse;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using System.Net;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Backend.Controllers
 {
@@ -10,32 +14,164 @@ namespace Backend.Controllers
     [ApiController]
     public class UserController : BaseController
     {
-        IUserManager _userManager;
+        private readonly IUserManager _userManager;
+        private readonly JwtSettings _jwtSettings;
 
-        public UserController(IUserManager UserManager)
+        public UserController(IUserManager userManager, IOptions<JwtSettings> jwtSettings)
         {
-            _userManager = UserManager;
+            _userManager = userManager;
+            _jwtSettings = jwtSettings.Value;
         }
 
-
+        // GET: api/user/getall
         [HttpGet]
-        public IActionResult GetAll() {
-            var users = _userManager.GetAll().ToList();
-            return CustomResult(users);
-        
-        }
-
-        //register user
-        [HttpPost]
-        public IActionResult Register([FromBody] Models.User user)
+        [Authorize]
+        public IActionResult GetAll()
         {
-            if (user == null)
+            var users = _userManager.GetAllUsers().Select(u => new UserResponseDto
             {
-                return BadRequest("User data is null");
-            }
-            _userManager.Add(user);
-            return CustomResult(user, HttpStatusCode.Created);
+                Id = u.Id,
+                Email = u.Email,
+                Name = u.Name,
+                PhotoURL = u.PhotoURL,
+                Gender = u.Gender,
+                Token = string.Empty // Not returned here
+            }).ToList();
+            return CustomResult(users);
         }
 
+        // POST: api/user/register
+        [HttpPost]
+        public IActionResult Register([FromBody] RegisterUserDto dto)
+        {
+            if (dto == null)
+                return BadRequest("User data is null");
+
+            if (!ModelState.IsValid)
+                return CustomResult(ModelState, HttpStatusCode.BadRequest);
+
+            if (_userManager.EmailExists(dto.Email))
+                return CustomResult("Email already exists", HttpStatusCode.BadRequest);
+
+            var user = new User
+            {
+                Email = dto.Email,
+                Password = HashPassword(dto.Password),
+                Name = dto.Name,
+                PhotoURL = dto.PhotoURL,
+                Gender = dto.Gender
+            };
+            _userManager.Add(user);
+            return CustomResult(new { user.Id, user.Email, user.Name, user.PhotoURL, user.Gender }, HttpStatusCode.Created);
+        }
+
+        // POST: api/user/login
+        [HttpPost]
+        public IActionResult Login([FromBody] LoginUserDto dto)
+        {
+            if (dto == null)
+                return BadRequest("Login data is null");
+
+            if (!ModelState.IsValid)
+                return CustomResult(ModelState, HttpStatusCode.BadRequest);
+
+            var user = _userManager.GetByEmail(dto.Email);
+            if (user == null || !VerifyPassword(dto.Password, user.Password))
+                return CustomResult("Invalid email or password", HttpStatusCode.Unauthorized);
+
+            var token = JwtTokenHelper.GenerateToken(user, _jwtSettings);
+            var response = new UserResponseDto
+            {
+                Id = user.Id,
+                Email = user.Email,
+                Name = user.Name,
+                PhotoURL = user.PhotoURL,
+                Gender = user.Gender,
+                Token = token
+            };
+            return CustomResult(response);
+        }
+
+        // GET: api/user/getbyid/{id}
+        [HttpGet("{id}")]
+        [Authorize]
+        public IActionResult GetById(int id)
+        {
+            var user = _userManager.GetById(id);
+            if (user == null)
+                return CustomResult("User not found", HttpStatusCode.NotFound);
+
+            var response = new UserResponseDto
+            {
+                Id = user.Id,
+                Email = user.Email,
+                Name = user.Name,
+                PhotoURL = user.PhotoURL,
+                Gender = user.Gender,
+                Token = string.Empty // Not returned here
+            };
+            return CustomResult(response);
+        }
+
+        // PUT: api/user/update/{id}
+        [HttpPut("{id}")]
+        [Authorize]
+        public IActionResult Update(int id, [FromBody] RegisterUserDto dto)
+        {
+            if (dto == null)
+                return BadRequest("User data is null");
+
+            if (!ModelState.IsValid)
+                return CustomResult(ModelState, HttpStatusCode.BadRequest);
+
+            var existingUser = _userManager.GetById(id);
+            if (existingUser == null)
+                return CustomResult("User not found", HttpStatusCode.NotFound);
+
+            // Check if email is being changed and if it already exists
+            if (dto.Email != existingUser.Email && _userManager.EmailExists(dto.Email))
+                return CustomResult("Email already exists", HttpStatusCode.BadRequest);
+
+            existingUser.Email = dto.Email;
+            existingUser.Name = dto.Name;
+            existingUser.PhotoURL = dto.PhotoURL;
+            existingUser.Gender = dto.Gender;
+
+            // Only update password if provided
+            if (!string.IsNullOrEmpty(dto.Password))
+            {
+                existingUser.Password = HashPassword(dto.Password);
+            }
+
+            _userManager.Update(existingUser);
+            return CustomResult(new { existingUser.Id, existingUser.Email, existingUser.Name, existingUser.PhotoURL, existingUser.Gender });
+        }
+
+        // DELETE: api/user/delete/{id}
+        [HttpDelete("{id}")]
+        [Authorize]
+        public IActionResult Delete(int id)
+        {
+            var user = _userManager.GetById(id);
+            if (user == null)
+                return CustomResult("User not found", HttpStatusCode.NotFound);
+
+            _userManager.Delete(user);
+            return CustomResult("User deleted successfully", HttpStatusCode.OK);
+        }
+
+        // Simple password hashing for demo (use a stronger method in production)
+        private static string HashPassword(string password)
+        {
+            using var sha = SHA256.Create();
+            var bytes = Encoding.UTF8.GetBytes(password);
+            var hash = sha.ComputeHash(bytes);
+            return Convert.ToBase64String(hash);
+        }
+
+        private static bool VerifyPassword(string password, string hashedPassword)
+        {
+            return HashPassword(password) == hashedPassword;
+        }
     }
 }
