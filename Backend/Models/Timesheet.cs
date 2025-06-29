@@ -28,7 +28,7 @@ namespace Backend.Models
         public int UserId { get; set; }
         
         [ForeignKey("UserId")]
-        public User User { get; set; } = null!;
+        public User? User { get; set; }
         
         public DateTime CreatedDate { get; set; } = DateTime.Now;
         public DateTime? UpdatedDate { get; set; }
