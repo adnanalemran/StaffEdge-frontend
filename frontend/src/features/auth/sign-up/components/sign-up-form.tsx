@@ -68,13 +68,13 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       if (result.data?.token) {
         localStorage.setItem('token', result.data.token);
       }
-      toast.success('Registration successful!');
+      toast.success('Registration successful!', { duration: 2000 });
       navigate({ to: '/users' });
     },
     onError: (error: import('axios').AxiosError) => {
       toast.error(
         (error.response?.data as { message?: string })?.message ||
-          'Registration failed. Please try again.'
+          'Registration failed. Please try again.',{ duration: 2000 }
       );
     },
     onSettled: () => {

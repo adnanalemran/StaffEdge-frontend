@@ -16,6 +16,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { useMutation } from '@tanstack/react-query'
+import http from '@/hooks/http'
+import { toast } from 'sonner'
 
 type UserAuthFormProps = HTMLAttributes<HTMLFormElement>
 
@@ -48,26 +50,21 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
 
   const loginMutation = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
-      const response = await fetch('/api/user/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error?.message || 'Login failed');
-      }
-      return response.json();
+      const { email, password } = data;
+      const response = await http.post('/api/user/login', { email, password });
+      return response.data;
+
     },
     onSuccess: (result) => {
       localStorage.setItem('user', JSON.stringify(result.data));
       localStorage.setItem('token', result.data?.token || '');
-      navigate({ to: '/users' });
+      navigate({ to: '/' });
     },
-    onError: (error: Error) => {
-      alert(error.message || 'Login failed. Please try again.');
+    onError: (error: import('axios').AxiosError) => {
+      toast.error(
+        (error.response?.data as { message?: string })?.message ||
+        'Registration failed. Please try again.', { duration: 2000 }
+      );
     },
     onSettled: () => {
       setIsLoading(false);
@@ -133,14 +130,14 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
           </div>
 
         </div>
-        
-          <Link
-            to="/sign-up"
-            className="text-primary cursor-pointer text-sm   hover:underline flex justify-center"
-          >
-            Create an account
-          </Link>
-      
+
+        <Link
+          to="/sign-up"
+          className="text-primary cursor-pointer text-sm   hover:underline flex justify-center"
+        >
+          Create an account
+        </Link>
+
 
       </form>
     </Form>
