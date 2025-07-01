@@ -8,13 +8,13 @@ namespace Backend.Models
         [EmailAddress(ErrorMessage = "Invalid email format")]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Password is required")]
         [MinLength(6, ErrorMessage = "Password must be at least 6 characters")]
-        public string Password { get; set; } = string.Empty;
+        public string? Password { get; set; }
 
         public string? Name { get; set; }
         public string? PhotoURL { get; set; }
         public string? Gender { get; set; }
+        public string? Bio { get; set; }
     }
 
     public class LoginUserDto
@@ -34,6 +34,8 @@ namespace Backend.Models
         public string? Name { get; set; }
         public string? PhotoURL { get; set; }
         public string? Gender { get; set; }
+        public string? Bio { get; set; }
         public string Token { get; set; } = string.Empty;
+        public User.Role Role { get; set; }
     }
 } 

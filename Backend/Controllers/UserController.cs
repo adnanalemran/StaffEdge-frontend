@@ -35,6 +35,8 @@ namespace Backend.Controllers
                 Name = u.Name,
                 PhotoURL = u.PhotoURL,
                 Gender = u.Gender,
+                Bio = u.Bio,
+                Role = u.UserRole,
                 Token = string.Empty // Not returned here
             }).ToList();
             return CustomResult(users);
@@ -50,6 +52,9 @@ namespace Backend.Controllers
             if (!ModelState.IsValid)
                 return CustomResult(ModelState, HttpStatusCode.BadRequest);
 
+            if (string.IsNullOrWhiteSpace(dto.Password))
+                return CustomResult("Password is required", HttpStatusCode.BadRequest);
+
             if (_userManager.EmailExists(dto.Email))
                 return CustomResult("Email already exists", HttpStatusCode.BadRequest);
 
@@ -59,10 +64,11 @@ namespace Backend.Controllers
                 Password = HashPassword(dto.Password),
                 Name = dto.Name,
                 PhotoURL = dto.PhotoURL,
-                Gender = dto.Gender
+                Gender = dto.Gender,
+                Bio = dto.Bio
             };
             _userManager.Add(user);
-            return CustomResult(new { user.Id, user.Email, user.Name, user.PhotoURL, user.Gender }, HttpStatusCode.Created);
+            return CustomResult(new { user.Id, user.Email, user.Name, user.PhotoURL, user.Gender, user.Bio, role = user.UserRole }, HttpStatusCode.Created);
         }
 
         // POST: api/user/login
@@ -87,6 +93,8 @@ namespace Backend.Controllers
                 Name = user.Name,
                 PhotoURL = user.PhotoURL,
                 Gender = user.Gender,
+                Bio = user.Bio,
+                Role = user.UserRole,
                 Token = token
             };
             return CustomResult(response);
@@ -108,6 +116,8 @@ namespace Backend.Controllers
                 Name = user.Name,
                 PhotoURL = user.PhotoURL,
                 Gender = user.Gender,
+                Bio = user.Bio,
+                Role = user.UserRole,
                 Token = string.Empty // Not returned here
             };
             return CustomResult(response);
@@ -136,6 +146,7 @@ namespace Backend.Controllers
             existingUser.Name = dto.Name;
             existingUser.PhotoURL = dto.PhotoURL;
             existingUser.Gender = dto.Gender;
+            existingUser.Bio = dto.Bio;
 
             // Only update password if provided
             if (!string.IsNullOrEmpty(dto.Password))
@@ -144,7 +155,7 @@ namespace Backend.Controllers
             }
 
             _userManager.Update(existingUser);
-            return CustomResult(new { existingUser.Id, existingUser.Email, existingUser.Name, existingUser.PhotoURL, existingUser.Gender });
+            return CustomResult(new { existingUser.Id, existingUser.Email, existingUser.Name, existingUser.PhotoURL, existingUser.Gender, existingUser.Bio, role = existingUser.UserRole });
         }
 
         // DELETE: api/user/delete/{id}

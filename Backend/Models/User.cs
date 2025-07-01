@@ -15,6 +15,7 @@ namespace Backend.Models
         public string? Name { get; set; }
         public string? PhotoURL { get; set; }
         public string? Gender { get; set; }
+        public string? Bio { get; set; }
 
         public enum Role
         {
@@ -22,6 +23,8 @@ namespace Backend.Models
             User = 2,
             Guest = 3
         }
+        
+        public Role UserRole { get; set; } = Role.User;
         public DateTime CreatedDate { get; set; } = DateTime.Now;
 
         // Navigation property for timesheets

@@ -25,7 +25,7 @@ import { type SidebarData } from '../types'
 
 export const sidebarData: SidebarData = {
   user: {
-    name: 'satnaingdev',
+    name: 'satnaing',
     email: 'satnaingdev@gmail.com',
     avatar: '/avatars/shadcn.jpg',
   },
@@ -171,8 +171,8 @@ export const sidebarData: SidebarData = {
               icon: IconUserCog,
             },
             {
-              title: 'Account',
-              url: '/settings/account',
+              title: 'Password',
+              url: '/settings/password',
               icon: IconTool,
             },
             {

@@ -56,9 +56,9 @@ const sidebarNavItems = [
     href: '/settings',
   },
   {
-    title: 'Account',
+    title: 'Password',
     icon: <IconTool size={18} />,
-    href: '/settings/account',
+    href: '/settings/password',
   },
   {
     title: 'Appearance',

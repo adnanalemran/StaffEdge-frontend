@@ -1,9 +1,7 @@
 import { z } from 'zod'
-import { useFieldArray, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@tanstack/react-router'
-import { cn } from '@/lib/utils'
-import { showSubmittedData } from '@/utils/show-submitted-data'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -15,6 +13,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Select,
   SelectContent,
@@ -22,16 +21,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
+import React, { useRef, useState, useEffect } from 'react'
+import useAuth from '@/hooks/useAuth'
+import { toast } from 'sonner'
+import http from '@/hooks/http'
+
+const IMGBB_API_KEY = '9d6b1c613680574681a8cb6de2e44fc1'
 
 const profileFormSchema = z.object({
-  username: z
+  name: z
     .string()
     .min(2, {
-      message: 'Username must be at least 2 characters.',
+      message: 'Name must be at least 2 characters.',
     })
     .max(30, {
-      message: 'Username must not be longer than 30 characters.',
+      message: 'Name must not be longer than 30 characters.',
     }),
   email: z
     .string({
@@ -39,56 +43,172 @@ const profileFormSchema = z.object({
     })
     .email(),
   bio: z.string().max(160).min(4),
-  urls: z
-    .array(
-      z.object({
-        value: z.string().url({ message: 'Please enter a valid URL.' }),
-      })
-    )
-    .optional(),
+  photoURL: z.string().url().optional(),
+  gender: z.string().optional(),
 })
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>
 
-// This can come from your database or API.
+// Default values for the form
 const defaultValues: Partial<ProfileFormValues> = {
   bio: 'I own a computer.',
-  urls: [
-    { value: 'https://shadcn.com' },
-    { value: 'http://twitter.com/shadcn' },
-  ],
+  photoURL: '',
+  gender: '',
 }
 
 export default function ProfileForm() {
+  const [uploading, setUploading] = useState(false)
+  const [imgPreview, setImgPreview] = useState<string | undefined>(defaultValues.photoURL)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues,
     mode: 'onChange',
   })
 
-  const { fields, append } = useFieldArray({
-    name: 'urls',
-    control: form.control,
-  })
+  const { user, storeUser } = useAuth();
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user?.photoURL) {
+      setImgPreview(user.photoURL);
+      form.setValue('photoURL', user.photoURL);
+    }
+    if (user?.name) form.setValue('name', user.name);
+    if (user?.email) form.setValue('email', user.email);
+    if (user?.bio) form.setValue('bio', user.bio);
+    if (user?.gender) {
+      let gender = user.gender;
+      if (typeof gender === 'string') {
+        gender = gender.trim();
+        if (gender.toLowerCase() === 'male') gender = 'Male';
+        else if (gender.toLowerCase() === 'female') gender = 'Female';
+        else if (gender.toLowerCase() === 'other') gender = 'Other';
+        else if (gender.toLowerCase().includes('prefer')) gender = 'Prefer not to say';
+      }
+      form.setValue('gender', gender);
+    }
+  }, [user, form]);
+
+  // Handle image upload to imgbb
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploading(true)
+    const formData = new FormData()
+    formData.append('image', file)
+    try {
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+        method: 'POST',
+        body: formData,
+      })
+      const data = await res.json()
+      if (data.success) {
+        form.setValue('photoURL', data.data.url)
+        setImgPreview(data.data.url)
+        toast.success('Image uploaded successfully!')
+      } else {
+        toast.error('Image upload failed!')
+      }
+    } catch (_) {
+      toast.error('Image upload error!')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const getRoleDisplayName = (role: number | undefined) => {
+    switch (role) {
+      case 1: return 'Admin'
+      case 2: return 'User'
+      case 3: return 'Guest'
+      default: return 'User'
+    }
+  }
 
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit((data) => showSubmittedData(data))}
+        onSubmit={form.handleSubmit(async (data) => {
+          if (!user?.id) {
+            toast.error('User ID missing. Cannot update profile.');
+            return;
+          }
+          setSubmitting(true);
+          try {
+            const response = await http.put(`/api/user/update/${user.id}`, {
+              Email: data.email,
+              Name: data.name,
+              PhotoURL: data.photoURL,
+              Gender: data.gender,
+              Bio: data.bio,
+              
+            });
+            if (response.status === 200) {
+              const updated = response.data;
+              // Update user in localStorage and context
+              const newUser = { ...user, ...updated, photoURL: data.photoURL, name: data.name, email: data.email, bio: data.bio, gender: data.gender };
+              storeUser(newUser);
+              toast.success('Profile updated successfully!');
+            } else {
+              toast.error('Failed to update profile. Please try again.');
+            }
+          } catch (_) {
+            toast.error('Something went wrong. Please try again.');
+          } finally {
+            setSubmitting(false);
+          }
+        })}
         className='space-y-8'
       >
+        {/* Profile Image Upload */}
+        <div className='flex items-center gap-4'>
+          <img
+            src={imgPreview || '/avatars/01.png'}
+            alt='Profile Preview'
+            className='h-16 w-16 rounded-full object-cover border'
+          />
+          <input
+            type='file'
+            accept='image/*'
+            ref={fileInputRef}
+            style={{ display: 'none' }}
+            onChange={handleImageChange}
+          />
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {uploading ? 'Uploading...' : 'Change Photo'}
+          </Button>
+        </div>
+        
+        {/* Role Display (Read-only) */}
+        <div className='space-y-2'>
+          <FormLabel>Role</FormLabel>
+          <div className='flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background'>
+            {getRoleDisplayName(user?.role)}
+          </div>
+          <FormDescription>
+            Your role cannot be changed from this form.
+          </FormDescription>
+        </div>
+
         <FormField
           control={form.control}
-          name='username'
+          name='name'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Username</FormLabel>
+              <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input placeholder='shadcn' {...field} />
+                <Input placeholder='Enter your name' {...field} />
               </FormControl>
               <FormDescription>
                 This is your public display name. It can be your real name or a
-                pseudonym. You can only change this once every 30 days.
+                pseudonym.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -100,21 +220,38 @@ export default function ProfileForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Email</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder='Select a verified email to display' />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value='m@example.com'>m@example.com</SelectItem>
-                  <SelectItem value='m@google.com'>m@google.com</SelectItem>
-                  <SelectItem value='m@support.com'>m@support.com</SelectItem>
-                </SelectContent>
-              </Select>
+              <FormControl>
+                <Input placeholder='Enter your email' {...field} />
+              </FormControl>
               <FormDescription>
                 You can manage verified email addresses in your{' '}
                 <Link to='/'>email settings</Link>.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name='gender'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Gender</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder='Select your gender' />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value='Male'>Male</SelectItem>
+                  <SelectItem value='Female'>Female</SelectItem>
+                  <SelectItem value='Other'>Other</SelectItem>
+                  <SelectItem value='Prefer not to say'>Prefer not to say</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormDescription>
+                This information helps us personalize your experience.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -141,39 +278,7 @@ export default function ProfileForm() {
             </FormItem>
           )}
         />
-        <div>
-          {fields.map((field, index) => (
-            <FormField
-              control={form.control}
-              key={field.id}
-              name={`urls.${index}.value`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className={cn(index !== 0 && 'sr-only')}>
-                    URLs
-                  </FormLabel>
-                  <FormDescription className={cn(index !== 0 && 'sr-only')}>
-                    Add links to your website, blog, or social media profiles.
-                  </FormDescription>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          ))}
-          <Button
-            type='button'
-            variant='outline'
-            size='sm'
-            className='mt-2'
-            onClick={() => append({ value: '' })}
-          >
-            Add URL
-          </Button>
-        </div>
-        <Button type='submit'>Update profile</Button>
+        <Button type='submit' disabled={submitting}>{submitting ? 'Saving...' : 'Update profile'}</Button>
       </form>
     </Form>
   )
