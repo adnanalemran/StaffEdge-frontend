@@ -77,15 +77,15 @@ export function NavUser() {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
-                <Link to='/settings/account'>
+                <Link to='/settings'>
                   <BadgeCheck />
-                  Account
+                  Progile
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link to='/settings'>
+                <Link to='/settings/appearance'>
                   <CreditCard />
-                  Billing
+                  Appearance
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
