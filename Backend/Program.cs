@@ -21,10 +21,22 @@ namespace Backend
             // Add services to the container.
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
+
+            // Configure CORS to allow all origins, headers, and methods
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAll", policy =>
+                {
+                    policy.AllowAnyOrigin()
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
+
+            // Add EF Core with SQL Server
             builder.Services.AddDbContext<ApplicationDBContext>(options =>
-                       options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             // Register repositories
             builder.Services.AddTransient<IUserRepository, UserRepository>();
@@ -38,12 +50,12 @@ namespace Backend
             var jwtSection = builder.Configuration.GetSection("JwtSettings");
             builder.Services.Configure<JwtSettings>(jwtSection);
             var jwtSettings = jwtSection.Get<JwtSettings>();
-            
+
             if (jwtSettings == null)
             {
                 throw new InvalidOperationException("JWT settings not found in configuration");
             }
-            
+
             var key = Encoding.ASCII.GetBytes(jwtSettings.Secret);
 
             builder.Services.AddAuthentication(options =>
@@ -72,14 +84,15 @@ namespace Backend
             {
                 app.MapOpenApi();
                 app.MapScalarApiReference();
-
             }
 
             app.UseHttpsRedirection();
 
+            // Enable CORS (must be before authentication)
+            app.UseCors("AllowAll");
+
             app.UseAuthentication();
             app.UseAuthorization();
-
 
             app.MapControllers();
 

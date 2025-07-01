@@ -10,8 +10,10 @@ import { UsersTable } from './components/users-table'
 import UsersProvider from './context/users-context'
 import { userListSchema } from './data/schema'
 import { users } from './data/users'
+import { usePrivateRoute } from '@/hooks/usePrivateRoute'
 
 export default function Users() {
+  usePrivateRoute();
   // Parse user list
   const userList = userListSchema.parse(users)
 

@@ -9,8 +9,10 @@ import { TasksDialogs } from './components/tasks-dialogs'
 import { TasksPrimaryButtons } from './components/tasks-primary-buttons'
 import TasksProvider from './context/tasks-context'
 import { tasks } from './data/tasks'
+import { usePrivateRoute } from '@/hooks/usePrivateRoute'
 
 export default function Tasks() {
+  usePrivateRoute();
   return (
     <TasksProvider>
       <Header fixed>

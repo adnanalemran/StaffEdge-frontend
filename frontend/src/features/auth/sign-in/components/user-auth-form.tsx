@@ -2,8 +2,7 @@ import { HTMLAttributes, useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from '@tanstack/react-router'
-import { IconBrandFacebook, IconBrandGithub } from '@tabler/icons-react'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,6 +15,7 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
+import { useMutation } from '@tanstack/react-query'
 
 type UserAuthFormProps = HTMLAttributes<HTMLFormElement>
 
@@ -36,6 +36,7 @@ const formSchema = z.object({
 
 export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   const [isLoading, setIsLoading] = useState(false)
+  const navigate = useNavigate();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -45,14 +46,37 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
     },
   })
 
-  function onSubmit(data: z.infer<typeof formSchema>) {
-    setIsLoading(true)
-    // eslint-disable-next-line no-console
-    console.log(data)
+  const loginMutation = useMutation({
+    mutationFn: async (data: z.infer<typeof formSchema>) => {
+      const response = await fetch('/api/user/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error?.message || 'Login failed');
+      }
+      return response.json();
+    },
+    onSuccess: (result) => {
+      localStorage.setItem('user', JSON.stringify(result.data));
+      localStorage.setItem('token', result.data?.token || '');
+      navigate({ to: '/users' });
+    },
+    onError: (error: Error) => {
+      alert(error.message || 'Login failed. Please try again.');
+    },
+    onSettled: () => {
+      setIsLoading(false);
+    },
+  });
 
-    setTimeout(() => {
-      setIsLoading(false)
-    }, 3000)
+  function onSubmit(data: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    loginMutation.mutate(data);
   }
 
   return (
@@ -98,25 +122,26 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
           Login
         </Button>
 
-        <div className='relative my-2'>
+        <div className='relative mt-2'>
           <div className='absolute inset-0 flex items-center'>
             <span className='w-full border-t' />
           </div>
           <div className='relative flex justify-center text-xs uppercase'>
             <span className='bg-background text-muted-foreground px-2'>
-              Or continue with
+              Or  Sign Up
             </span>
           </div>
-        </div>
 
-        <div className='grid grid-cols-2 gap-2'>
-          <Button variant='outline' type='button' disabled={isLoading}>
-            <IconBrandGithub className='h-4 w-4' /> GitHub
-          </Button>
-          <Button variant='outline' type='button' disabled={isLoading}>
-            <IconBrandFacebook className='h-4 w-4' /> Facebook
-          </Button>
         </div>
+        
+          <Link
+            to="/sign-up"
+            className="text-primary cursor-pointer text-sm   hover:underline flex justify-center"
+          >
+            Create an account
+          </Link>
+      
+
       </form>
     </Form>
   )

@@ -8,8 +8,17 @@ import {
 } from '@/components/ui/card'
 import AuthLayout from '../auth-layout'
 import { UserAuthForm } from './components/user-auth-form'
+import { useEffect } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 
 export default function SignIn() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+    if (token) {
+      navigate({ to: '/users' })
+    }
+  }, [navigate])
   return (
     <AuthLayout>
       <Card className='gap-4'>
