@@ -8,14 +8,12 @@ import { UsersDialogs } from './components/users-dialogs'
 import { UsersPrimaryButtons } from './components/users-primary-buttons'
 import { UsersTable } from './components/users-table'
 import UsersProvider from './context/users-context'
-import { userListSchema } from './data/schema'
-import { users } from './data/users'
+import { useUsers } from './hooks/useUsers'
 import { usePrivateRoute } from '@/hooks/usePrivateRoute'
 
 export default function Users() {
   usePrivateRoute();
-  // Parse user list
-  const userList = userListSchema.parse(users)
+  const { data: userList, isLoading, error } = useUsers()
 
   return (
     <UsersProvider>
@@ -38,7 +36,29 @@ export default function Users() {
           <UsersPrimaryButtons />
         </div>
         <div className='-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
-          <UsersTable data={userList} columns={columns} />
+          {isLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                <p className="text-muted-foreground">Loading users...</p>
+              </div>
+            </div>
+          ) : error ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="text-center">
+                <p className="text-destructive mb-2">Failed to load users</p>
+                <p className="text-muted-foreground text-sm">Please try again later</p>
+              </div>
+            </div>
+          ) : userList ? (
+            <UsersTable data={userList} columns={columns} />
+          ) : (
+            <div className="flex items-center justify-center py-8">
+              <div className="text-center">
+                <p className="text-muted-foreground">No users found</p>
+              </div>
+            </div>
+          )}
         </div>
       </Main>
 

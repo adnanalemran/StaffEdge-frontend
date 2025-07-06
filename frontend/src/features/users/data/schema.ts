@@ -1,31 +1,27 @@
 import { z } from 'zod'
 
-const userStatusSchema = z.union([
-  z.literal('active'),
-  z.literal('inactive'),
-  z.literal('invited'),
-  z.literal('suspended'),
-])
-export type UserStatus = z.infer<typeof userStatusSchema>
-
 const userRoleSchema = z.union([
-  z.literal('superadmin'),
-  z.literal('admin'),
-  z.literal('cashier'),
-  z.literal('manager'),
+  z.literal('Admin'),
+  z.literal('User'),
+  z.literal('Guest'),
 ])
 
 const userSchema = z.object({
-  id: z.string(),
-  firstName: z.string(),
-  lastName: z.string(),
-  username: z.string(),
+  id: z.number(),
   email: z.string(),
-  phoneNumber: z.string(),
-  status: userStatusSchema,
-  role: userRoleSchema,
-  createdAt: z.coerce.date(),
-  updatedAt: z.coerce.date(),
+  name: z.string().nullable(),
+  photoURL: z.string().nullable(),
+  gender: z.string().nullable(),
+  bio: z.string().nullable(),
+  role: z.number().transform((val) => {
+    switch (val) {
+      case 1: return 'Admin'
+      case 2: return 'User'
+      case 3: return 'Guest'
+      default: return 'User'
+    }
+  }),
+  createdDate: z.string().transform((val) => new Date(val)),
 })
 export type User = z.infer<typeof userSchema>
 

@@ -9,35 +9,15 @@ import { toast } from 'sonner'
 import http from '@/hooks/http'
 import useAuth from '@/hooks/useAuth'
 import { useRole } from '@/hooks/useRole'
-import { TimesheetForm } from './timesheet-form'
-
-interface Timesheet {
-  id: number
-  date: string
-  workingHours: number
-  task: string
-  comment?: string
-  category: number // Backend sends enum as number
-  userId: number
-  user?: {
-    name: string
-    email: string
-  }
-  createdDate: string
-  updatedDate?: string
-}
-
-// Map enum values to display strings
-const categoryDisplayMap = {
-  1: 'Absent',
-  2: 'Present', 
-  3: 'Leave'
-} as const
+import { TimesheetEditDialog } from './timesheet-edit-dialog'
+import { TimesheetDeleteDialog } from './timesheet-delete-dialog'
+import { Timesheet, categoryDisplayMap } from '../types'
 
 export function TimesheetList() {
   const [timesheets, setTimesheets] = useState<Timesheet[]>([])
   const [loading, setLoading] = useState(true)
   const [editingTimesheet, setEditingTimesheet] = useState<Timesheet | null>(null)
+  const [deletingTimesheet, setDeletingTimesheet] = useState<Timesheet | null>(null)
   const { user } = useAuth()
   const { isAdmin, canEditOwnTasks } = useRole()
 
@@ -58,17 +38,7 @@ export function TimesheetList() {
     fetchTimesheets()
   }, [])
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this timesheet?')) return
 
-    try {
-      await http.delete(`/api/timesheet/delete/${id}`)
-      toast.success('Timesheet deleted successfully')
-      fetchTimesheets()
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Failed to delete timesheet')
-    }
-  }
 
   const canEdit = (timesheet: Timesheet) => {
     return isAdmin || (canEditOwnTasks && timesheet.userId === user?.id)
@@ -183,7 +153,7 @@ export function TimesheetList() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => handleDelete(timesheet.id)}
+                            onClick={() => setDeletingTimesheet(timesheet)}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -198,21 +168,19 @@ export function TimesheetList() {
         )}
       </CardContent>
 
-      {editingTimesheet && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-background p-6 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-semibold mb-4">Edit Timesheet</h2>
-            <TimesheetForm 
-              onClose={() => setEditingTimesheet(null)}
-              editingTimesheet={editingTimesheet}
-              onSuccess={() => {
-                setEditingTimesheet(null)
-                fetchTimesheets()
-              }}
-            />
-          </div>
-        </div>
-      )}
+      <TimesheetEditDialog
+        timesheet={editingTimesheet}
+        isOpen={!!editingTimesheet}
+        onClose={() => setEditingTimesheet(null)}
+        onSuccess={fetchTimesheets}
+      />
+      
+      <TimesheetDeleteDialog
+        timesheet={deletingTimesheet}
+        isOpen={!!deletingTimesheet}
+        onClose={() => setDeletingTimesheet(null)}
+        onSuccess={fetchTimesheets}
+      />
     </Card>
   )
 } 

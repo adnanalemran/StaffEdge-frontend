@@ -8,9 +8,7 @@ import {
   IconLayoutDashboard,
   IconLock,
   IconLockAccess,
-  IconMessages,
   IconNotification,
-  IconPackages,
   IconPalette,
   IconServerOff,
   IconSettings,
@@ -64,12 +62,6 @@ export const sidebarData: SidebarData = {
           title: 'Timesheet',
           url: '/timesheet',
           icon: IconChecklist,
-        },
-        {
-          title: 'Chats',
-          url: '/chats',
-          badge: '3',
-          icon: IconMessages,
         },
         {
           title: 'Users',
