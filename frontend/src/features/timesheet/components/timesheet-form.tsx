@@ -14,16 +14,46 @@ import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import http from '@/hooks/http'
 
+// Conditional validation schema
 const timesheetSchema = z.object({
   date: z.date({
     required_error: "Please select a date",
   }),
-  workingHours: z.number().min(0, 'Working hours must be at least 0').max(24, 'Working hours cannot exceed 24'),
-  task: z.string().min(1, 'Task is required').max(500, 'Task cannot exceed 500 characters'),
-  comment: z.string().max(1000, 'Comment cannot exceed 1000 characters').optional(),
   category: z.enum(['Present', 'Absent', 'Leave'], {
     required_error: "Please select a category",
   }),
+  workingHours: z.number().min(0).max(24),
+  task: z.string().min(1).max(500),
+  comment: z.string().max(1000).optional(),
+}).superRefine((data, ctx) => {
+  // Custom validation logic
+  if (data.category === 'Absent') {
+    // For Absent, working hours should be 0
+    if (data.workingHours !== 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Working hours should be 0 when absent",
+        path: ["workingHours"]
+      })
+    }
+    // For Absent, task is not required (will be set to "Absent")
+  } else {
+    // For Present/Leave, validate working hours and task
+    if (data.workingHours < 0 || data.workingHours > 24) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Working hours must be between 0 and 24",
+        path: ["workingHours"]
+      })
+    }
+    if (!data.task || data.task.trim().length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Task is required",
+        path: ["task"]
+      })
+    }
+  }
 })
 
 // Map category strings to enum values
@@ -80,12 +110,15 @@ export function TimesheetForm({ onClose, editingTimesheet, onSuccess }: Timeshee
     },
   })
 
+  // Watch the category to show/hide fields
+  const selectedCategory = form.watch('category')
+
   const onSubmit = async (data: TimesheetFormValues) => {
     try {
       const timesheetData = {
         date: data.date.toISOString().split('T')[0], // Format as YYYY-MM-DD
-        workingHours: data.workingHours,
-        task: data.task,
+        workingHours: data.category === 'Absent' ? 0 : data.workingHours,
+        task: data.category === 'Absent' ? 'Absent' : data.task,
         comment: data.comment || '',
         category: categoryMap[data.category], // Convert string to enum value
       }
@@ -164,6 +197,31 @@ export function TimesheetForm({ onClose, editingTimesheet, onSuccess }: Timeshee
 
           <FormField
             control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Category</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a category" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="Present">Present</SelectItem>
+                    <SelectItem value="Absent">Absent</SelectItem>
+                    <SelectItem value="Leave">Leave</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        {selectedCategory !== 'Absent' && (
+          <FormField
+            control={form.control}
             name="workingHours"
             render={({ field }) => (
               <FormItem>
@@ -182,58 +240,37 @@ export function TimesheetForm({ onClose, editingTimesheet, onSuccess }: Timeshee
               </FormItem>
             )}
           />
-        </div>
+        )}
 
-        <FormField
-          control={form.control}
-          name="category"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Category</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+        {selectedCategory !== 'Absent' && (
+          <FormField
+            control={form.control}
+            name="task"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Task</FormLabel>
                 <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a category" />
-                  </SelectTrigger>
+                  <Textarea
+                    placeholder="Describe the work done..."
+                    className="resize-none"
+                    {...field}
+                  />
                 </FormControl>
-                <SelectContent>
-                  <SelectItem value="Present">Present</SelectItem>
-                  <SelectItem value="Absent">Absent</SelectItem>
-                  <SelectItem value="Leave">Leave</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="task"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Task Description</FormLabel>
-              <FormControl>
-                <Textarea
-                  placeholder="Describe the tasks you worked on today..."
-                  className="resize-none"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
 
         <FormField
           control={form.control}
           name="comment"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Comments (Optional)</FormLabel>
+              <FormLabel>Comment (Optional)</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Any additional comments or notes..."
+                  placeholder="Add any additional comments..."
                   className="resize-none"
                   {...field}
                 />
@@ -248,7 +285,7 @@ export function TimesheetForm({ onClose, editingTimesheet, onSuccess }: Timeshee
             Cancel
           </Button>
           <Button type="submit">
-            {editingTimesheet ? 'Update Timesheet' : 'Add Timesheet'}
+            {editingTimesheet ? 'Update' : 'Add'} Timesheet
           </Button>
         </div>
       </form>

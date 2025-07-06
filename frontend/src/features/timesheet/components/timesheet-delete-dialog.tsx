@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -9,38 +8,30 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Trash2, AlertTriangle } from 'lucide-react'
-import { toast } from 'sonner'
-import http from '@/hooks/http'
 import { Timesheet } from '../types'
+import { useDeleteTimesheet } from '../hooks/useTimesheets'
 
 interface TimesheetDeleteDialogProps {
   timesheet: Timesheet | null
   isOpen: boolean
   onClose: () => void
-  onSuccess: () => void
 }
 
 export function TimesheetDeleteDialog({ 
   timesheet, 
   isOpen, 
-  onClose, 
-  onSuccess 
+  onClose
 }: TimesheetDeleteDialogProps) {
-  const [isDeleting, setIsDeleting] = useState(false)
+  const deleteTimesheet = useDeleteTimesheet()
 
   const handleDelete = async () => {
     if (!timesheet) return
 
     try {
-      setIsDeleting(true)
-      await http.delete(`/api/timesheet/delete/${timesheet.id}`)
-      toast.success('Timesheet deleted successfully')
-      onSuccess()
+      await deleteTimesheet.mutateAsync(timesheet.id)
       onClose()
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Failed to delete timesheet')
-    } finally {
-      setIsDeleting(false)
+    } catch (error) {
+      // Error handling is done in the mutation
     }
   }
 
@@ -79,17 +70,17 @@ export function TimesheetDeleteDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isDeleting}>
+          <Button variant="outline" onClick={onClose} disabled={deleteTimesheet.isPending}>
             Cancel
           </Button>
           <Button 
             variant="destructive" 
             onClick={handleDelete} 
-            disabled={isDeleting}
+            disabled={deleteTimesheet.isPending}
             className="flex items-center gap-2"
           >
             <Trash2 className="h-4 w-4" />
-            {isDeleting ? 'Deleting...' : 'Delete'}
+            {deleteTimesheet.isPending ? 'Deleting...' : 'Delete'}
           </Button>
         </DialogFooter>
       </DialogContent>

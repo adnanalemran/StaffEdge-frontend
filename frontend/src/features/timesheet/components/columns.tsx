@@ -4,7 +4,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Calendar, Clock, FileText, User } from 'lucide-react'
 import { format } from 'date-fns'
 import { Timesheet, categoryDisplayMap } from '../types'
-import { DataTableColumnHeader } from './data-table-column-header'
+import { DataTableColumnHeader } from '@/components/ui/data-table-column-header'
 import { DataTableRowActions } from './data-table-row-actions'
 
 export const columns: ColumnDef<Timesheet>[] = [

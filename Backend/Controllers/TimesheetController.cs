@@ -128,6 +128,16 @@ namespace Backend.Controllers
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
             }
 
+            // Handle Absent category logic
+            if (timesheetDto.Category == Category.Absent)
+            {
+                timesheetDto.WorkingHours = 0;
+                if (string.IsNullOrWhiteSpace(timesheetDto.Task))
+                {
+                    timesheetDto.Task = "Absent";
+                }
+            }
+
             // Create Timesheet entity from DTO
             var timesheet = new Timesheet
             {
@@ -176,6 +186,16 @@ namespace Backend.Controllers
             else if (existingTimesheet.UserId != userId)
             {
                 return CustomResult("You can only update your own timesheets", HttpStatusCode.Forbidden);
+            }
+
+            // Handle Absent category logic
+            if (timesheetDto.Category == Category.Absent)
+            {
+                timesheetDto.WorkingHours = 0;
+                if (string.IsNullOrWhiteSpace(timesheetDto.Task))
+                {
+                    timesheetDto.Task = "Absent";
+                }
             }
 
             if (!ModelState.IsValid)

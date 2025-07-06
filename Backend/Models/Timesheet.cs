@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Backend.Models
 {
+    [TimesheetValidation]
     public class Timesheet
     {
         public int Id { get; set; }
@@ -10,11 +11,9 @@ namespace Backend.Models
         [Required(ErrorMessage = "Date is required")]
         public DateTime Date { get; set; }
         
-        [Required(ErrorMessage = "Working hours is required")]
         [Range(0, 24, ErrorMessage = "Working hours must be between 0 and 24")]
         public decimal WorkingHours { get; set; }
         
-        [Required(ErrorMessage = "Task is required")]
         [StringLength(500, ErrorMessage = "Task cannot exceed 500 characters")]
         public string Task { get; set; } = string.Empty;
         

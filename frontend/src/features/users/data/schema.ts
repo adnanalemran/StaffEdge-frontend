@@ -1,10 +1,10 @@
 import { z } from 'zod'
 
-const userRoleSchema = z.union([
-  z.literal('Admin'),
-  z.literal('User'),
-  z.literal('Guest'),
-])
+// const userRoleSchema = z.union([
+//   z.literal('Admin'),
+//   z.literal('User'),
+//   z.literal('Guest'),
+// ])
 
 const userSchema = z.object({
   id: z.number(),

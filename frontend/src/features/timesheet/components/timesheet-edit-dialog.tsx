@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -20,20 +20,48 @@ import {
 import { CalendarIcon, Edit } from 'lucide-react'
 import { format } from 'date-fns'
 import { cn } from '@/lib/utils'
-import { toast } from 'sonner'
-import http from '@/hooks/http'
 import { Timesheet, categoryMap } from '../types'
+import { useUpdateTimesheet } from '../hooks/useTimesheets'
 
 const timesheetSchema = z.object({
   date: z.date({
     required_error: "Please select a date",
   }),
-  workingHours: z.number().min(0, 'Working hours must be at least 0').max(24, 'Working hours cannot exceed 24'),
-  task: z.string().min(1, 'Task is required').max(500, 'Task cannot exceed 500 characters'),
-  comment: z.string().max(1000, 'Comment cannot exceed 1000 characters').optional(),
   category: z.enum(['Present', 'Absent', 'Leave'], {
     required_error: "Please select a category",
   }),
+  workingHours: z.number().min(0).max(24),
+  task: z.string().min(1).max(500),
+  comment: z.string().max(1000).optional(),
+}).superRefine((data, ctx) => {
+  // Custom validation logic
+  if (data.category === 'Absent') {
+    // For Absent, working hours should be 0
+    if (data.workingHours !== 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Working hours should be 0 when absent",
+        path: ["workingHours"]
+      })
+    }
+    // For Absent, task is not required (will be set to "Absent")
+  } else {
+    // For Present/Leave, validate working hours and task
+    if (data.workingHours < 0 || data.workingHours > 24) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Working hours must be between 0 and 24",
+        path: ["workingHours"]
+      })
+    }
+    if (!data.task || data.task.trim().length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Task is required",
+        path: ["task"]
+      })
+    }
+  }
 })
 
 type TimesheetFormValues = z.infer<typeof timesheetSchema>
@@ -42,15 +70,14 @@ interface TimesheetEditDialogProps {
   timesheet: Timesheet | null
   isOpen: boolean
   onClose: () => void
-  onSuccess: () => void
 }
 
 export function TimesheetEditDialog({ 
   timesheet, 
   isOpen, 
-  onClose, 
-  onSuccess 
+  onClose
 }: TimesheetEditDialogProps) {
+  const updateTimesheet = useUpdateTimesheet()
   
   // Convert backend enum number to frontend string for form
   const getCategoryString = (categoryNumber: number): 'Present' | 'Absent' | 'Leave' => {
@@ -73,6 +100,9 @@ export function TimesheetEditDialog({
     },
   })
 
+  // Watch the category to show/hide fields
+  const selectedCategory = form.watch('category')
+
   // Reset form when timesheet changes
   React.useEffect(() => {
     if (timesheet) {
@@ -91,23 +121,18 @@ export function TimesheetEditDialog({
 
     try {
       const timesheetData = {
+        id: timesheet.id,
         date: data.date.toISOString().split('T')[0], // Format as YYYY-MM-DD
-        workingHours: data.workingHours,
-        task: data.task,
+        workingHours: data.category === 'Absent' ? 0 : data.workingHours,
+        task: data.category === 'Absent' ? 'Absent' : data.task,
         comment: data.comment || '',
         category: categoryMap[data.category], // Convert string to enum value
       }
 
-      const response = await http.put(`/api/timesheet/update/${timesheet.id}`, timesheetData)
-      if (response.status === 200) {
-        toast.success('Timesheet updated successfully!')
-        onSuccess()
-        onClose()
-      } else {
-        toast.error('Failed to update timesheet.')
-      }
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Error updating timesheet')
+      await updateTimesheet.mutateAsync(timesheetData)
+      onClose()
+    } catch (error) {
+      // Error handling is done in the mutation
     }
   }
 
@@ -173,6 +198,31 @@ export function TimesheetEditDialog({
 
               <FormField
                 control={form.control}
+                name="category"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Category</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a category" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Present">Present</SelectItem>
+                        <SelectItem value="Absent">Absent</SelectItem>
+                        <SelectItem value="Leave">Leave</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            {selectedCategory !== 'Absent' && (
+              <FormField
+                control={form.control}
                 name="workingHours"
                 render={({ field }) => (
                   <FormItem>
@@ -191,48 +241,29 @@ export function TimesheetEditDialog({
                   </FormItem>
                 )}
               />
-            </div>
+            )}
 
-            <FormField
-              control={form.control}
-              name="category"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Category</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+            {selectedCategory !== 'Absent' && (
+              <FormField
+                control={form.control}
+                name="task"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Task</FormLabel>
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a category" />
-                      </SelectTrigger>
+                      <Textarea
+                        placeholder="Describe the work done..."
+                        className="resize-none"
+                        {...field}
+                      />
                     </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Present">Present</SelectItem>
-                      <SelectItem value="Absent">Absent</SelectItem>
-                      <SelectItem value="Leave">Leave</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
-            <FormField
-              control={form.control}
-              name="task"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Task</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Describe the work done..."
-                      className="resize-none"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+
 
             <FormField
               control={form.control}
@@ -256,9 +287,13 @@ export function TimesheetEditDialog({
               <Button type="button" variant="outline" onClick={onClose}>
                 Cancel
               </Button>
-              <Button type="submit" className="flex items-center gap-2">
+              <Button 
+                type="submit" 
+                disabled={updateTimesheet.isPending}
+                className="flex items-center gap-2"
+              >
                 <Edit className="h-4 w-4" />
-                Update Timesheet
+                {updateTimesheet.isPending ? 'Updating...' : 'Update Timesheet'}
               </Button>
             </DialogFooter>
           </form>

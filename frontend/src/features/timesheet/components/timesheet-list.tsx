@@ -172,14 +172,12 @@ export function TimesheetList() {
         timesheet={editingTimesheet}
         isOpen={!!editingTimesheet}
         onClose={() => setEditingTimesheet(null)}
-        onSuccess={fetchTimesheets}
       />
       
       <TimesheetDeleteDialog
         timesheet={deletingTimesheet}
         isOpen={!!deletingTimesheet}
         onClose={() => setDeletingTimesheet(null)}
-        onSuccess={fetchTimesheets}
       />
     </Card>
   )
