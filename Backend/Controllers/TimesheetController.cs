@@ -25,8 +25,28 @@ namespace Backend.Controllers
         [HttpGet]
         public IActionResult GetAll()
         {
-            var timesheets = _timesheetManager.GetAll().ToList();
-            return CustomResult(timesheets);
+            // Extract user ID and role from JWT token
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+            
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+            }
+
+            // Check if user is Admin
+            if (roleClaim != null && roleClaim.Value == "Admin")
+            {
+                // Admin can see all timesheets
+                var timesheets = _timesheetManager.GetAll().ToList();
+                return CustomResult(timesheets);
+            }
+            else
+            {
+                // Regular users can only see their own timesheets
+                var timesheets = _timesheetManager.GetByUserId(userId).ToList();
+                return CustomResult(timesheets);
+            }
         }
 
         // GET: api/timesheet/getbyid/{id}
@@ -139,14 +159,21 @@ namespace Backend.Controllers
                 return CustomResult("Timesheet not found", HttpStatusCode.NotFound);
             }
 
-            // Extract user ID from JWT token and verify ownership
+            // Extract user ID and role from JWT token
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+            
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
             {
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
             }
 
-            if (existingTimesheet.UserId != userId)
+            // Check if user is Admin or the owner of the timesheet
+            if (roleClaim != null && roleClaim.Value == "Admin")
+            {
+                // Admin can edit any timesheet
+            }
+            else if (existingTimesheet.UserId != userId)
             {
                 return CustomResult("You can only update your own timesheets", HttpStatusCode.Forbidden);
             }
@@ -179,14 +206,21 @@ namespace Backend.Controllers
                 return CustomResult("Timesheet not found", HttpStatusCode.NotFound);
             }
 
-            // Extract user ID from JWT token and verify ownership
+            // Extract user ID and role from JWT token
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+            
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
             {
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
             }
 
-            if (timesheet.UserId != userId)
+            // Check if user is Admin or the owner of the timesheet
+            if (roleClaim != null && roleClaim.Value == "Admin")
+            {
+                // Admin can delete any timesheet
+            }
+            else if (timesheet.UserId != userId)
             {
                 return CustomResult("You can only delete your own timesheets", HttpStatusCode.Forbidden);
             }

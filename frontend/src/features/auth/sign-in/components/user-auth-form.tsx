@@ -51,19 +51,27 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   const loginMutation = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
       const { email, password } = data;
+      console.log('Attempting login with:', { email, password: '***' });
       const response = await http.post('/api/user/login', { email, password });
+      console.log('Login response:', response);
       return response.data;
-
     },
     onSuccess: (result) => {
-      localStorage.setItem('user', JSON.stringify(result.data));
-      localStorage.setItem('token', result.data?.token || '');
+      console.log('Login success result:', result);
+      // The backend returns { data: { ... }, message: "...", statusCode: 200 }
+      const userData = result.data || result;
+      console.log('User data to store:', userData);
+      localStorage.setItem('user', JSON.stringify(userData));
+      localStorage.setItem('token', userData?.token || '');
+      toast.success('Login successful!');
       navigate({ to: '/' });
     },
     onError: (error: import('axios').AxiosError) => {
+      console.error('Login error:', error);
+      console.error('Error response:', error.response?.data);
       toast.error(
         (error.response?.data as { message?: string })?.message ||
-        'Registration failed. Please try again.', { duration: 2000 }
+        'Login failed. Please try again.', { duration: 2000 }
       );
     },
     onSettled: () => {

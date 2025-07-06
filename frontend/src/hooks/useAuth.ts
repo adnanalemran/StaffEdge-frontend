@@ -16,7 +16,7 @@ const useAuth = () => {
 
   const getRole = () => {
     const user = JSON.parse(localStorage.getItem('user') || '{}')
-    return user.role || 0
+    return user.role || 'User'
   }
 
   const setToken = (token: string) => {

@@ -3,7 +3,7 @@ import axios from 'axios';
 // TODO: Replace with your actual config import
 // import env from '@/config';
 // const { BaseUrl } = env();
-const BaseUrl = import.meta.env.VITE_API_BASE_URL || 'https://localhost:7299';
+const BaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5059';
 
 const http = axios.create({
   baseURL: BaseUrl,
