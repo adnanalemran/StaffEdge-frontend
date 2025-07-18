@@ -5,9 +5,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using System.Security.Claims;
-using TimesheetManagement.API.Models;
-using TimesheetManagement.BLL.Interface.Manager;
+using Timesheet.DTO;
+using TimesheetManagement.BLL.Interface;
 using TimesheetManagement.DAL.Domain;
+using AutoMapper;
 
 namespace TimesheetManagement.API.Controllers
 {
@@ -16,16 +17,18 @@ namespace TimesheetManagement.API.Controllers
     [Authorize]
     public class TimesheetController : BaseController
     {
-        private readonly ITimesheetManager _timesheetManager;
+        private readonly ITimesheetService _timesheetService;
+        private readonly IMapper _mapper;
 
-        public TimesheetController(ITimesheetManager timesheetManager)
+        public TimesheetController(ITimesheetService timesheetService, IMapper mapper)
         {
-            _timesheetManager = timesheetManager;
+            _timesheetService = timesheetService;
+            _mapper = mapper;
         }
 
         // GET: api/timesheet/getall
         [HttpGet]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll()
         {
             // Extract user ID and role from JWT token
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -40,22 +43,22 @@ namespace TimesheetManagement.API.Controllers
             if (roleClaim != null && roleClaim.Value == "Admin")
             {
                 // Admin can see all timesheets
-                var timesheets = _timesheetManager.GetAll().ToList();
+                var timesheets = (await _timesheetService.GetAllAsync()).ToList();
                 return CustomResult(timesheets);
             }
             else
             {
                 // Regular users can only see their own timesheets
-                var timesheets = _timesheetManager.GetByUserId(userId).ToList();
+                var timesheets = (await _timesheetService.GetByUserIdAsync(userId)).ToList();
                 return CustomResult(timesheets);
             }
         }
 
         // GET: api/timesheet/getbyid/{id}
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
-            var timesheet = _timesheetManager.GetById(id);
+            var timesheet = await _timesheetService.GetByIdAsync(id);
             if (timesheet == null)
             {
                 return CustomResult("Timesheet not found", HttpStatusCode.NotFound);
@@ -65,7 +68,7 @@ namespace TimesheetManagement.API.Controllers
 
         // GET: api/timesheet/getbyuserid
         [HttpGet]
-        public IActionResult GetByUserId()
+        public async Task<IActionResult> GetByUserId()
         {
             // Extract user ID from JWT token
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -74,13 +77,13 @@ namespace TimesheetManagement.API.Controllers
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
             }
 
-            var timesheets = _timesheetManager.GetByUserId(userId).ToList();
+            var timesheets = (await _timesheetService.GetByUserIdAsync(userId)).ToList();
             return CustomResult(timesheets);
         }
 
         // GET: api/timesheet/getbydaterange
         [HttpGet]
-        public IActionResult GetByDateRange(DateTime startDate, DateTime endDate)
+        public async Task<IActionResult> GetByDateRange(DateTime startDate, DateTime endDate)
         {
             // Extract user ID from JWT token
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -89,13 +92,13 @@ namespace TimesheetManagement.API.Controllers
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
             }
 
-            var timesheets = _timesheetManager.GetByDateRange(userId, startDate, endDate).ToList();
+            var timesheets = (await _timesheetService.GetByDateRangeAsync(userId, startDate, endDate)).ToList();
             return CustomResult(timesheets);
         }
 
         // GET: api/timesheet/getbycategory
         [HttpGet]
-        public IActionResult GetByCategory(Category category)
+        public async Task<IActionResult> GetByCategory(Category category)
         {
             // Extract user ID from JWT token
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -104,150 +107,45 @@ namespace TimesheetManagement.API.Controllers
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
             }
 
-            var timesheets = _timesheetManager.GetByCategory(userId, category).ToList();
+            var timesheets = (await _timesheetService.GetByCategoryAsync(userId, category)).ToList();
             return CustomResult(timesheets);
         }
 
         // POST: api/timesheet/create
         [HttpPost]
-        public IActionResult Create([FromBody] TimesheetDto timesheetDto)
+        public async Task<IActionResult> Create([FromBody] TimesheetDto timesheetDto)
         {
             if (timesheetDto == null)
-            {
                 return BadRequest("Timesheet data is null");
-            }
-
             if (!ModelState.IsValid)
-            {
-                // Return detailed validation errors
                 return CustomResult(ModelState, HttpStatusCode.BadRequest);
-            }
-
-            // Extract user ID from JWT token
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
-            {
-                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
-            }
-
-            // Handle Absent category logic
-            if (timesheetDto.Category == Category.Absent)
-            {
-                timesheetDto.WorkingHours = 0;
-                if (string.IsNullOrWhiteSpace(timesheetDto.Task))
-                {
-                    timesheetDto.Task = "Absent";
-                }
-            }
-
-            // Create Timesheet entity from DTO
-            var timesheet = new Timesheet
-            {
-                Date = timesheetDto.Date,
-                WorkingHours = timesheetDto.WorkingHours,
-                Task = timesheetDto.Task,
-                Comment = timesheetDto.Comment,
-                Category = timesheetDto.Category,
-                UserId = userId,
-                CreatedDate = DateTime.Now
-            };
-
-            _timesheetManager.Add(timesheet);
-            return CustomResult(timesheet, HttpStatusCode.Created);
+            var (success, error, result) = await _timesheetService.CreateTimesheetAsync(timesheetDto, User);
+            if (!success)
+                return CustomResult(error, HttpStatusCode.BadRequest);
+            return CustomResult(result, HttpStatusCode.Created);
         }
 
         // PUT: api/timesheet/update/{id}
         [HttpPut("{id}")]
-        public IActionResult Update(int id, [FromBody] TimesheetDto timesheetDto)
+        public async Task<IActionResult> Update(int id, [FromBody] TimesheetDto timesheetDto)
         {
             if (timesheetDto == null)
-            {
                 return BadRequest("Timesheet data is null");
-            }
-
-            var existingTimesheet = _timesheetManager.GetById(id);
-            if (existingTimesheet == null)
-            {
-                return CustomResult("Timesheet not found", HttpStatusCode.NotFound);
-            }
-
-            // Extract user ID and role from JWT token
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-            var roleClaim = User.FindFirst(ClaimTypes.Role);
-            
-            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
-            {
-                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
-            }
-
-            // Check if user is Admin or the owner of the timesheet
-            if (roleClaim != null && roleClaim.Value == "Admin")
-            {
-                // Admin can edit any timesheet
-            }
-            else if (existingTimesheet.UserId != userId)
-            {
-                return CustomResult("You can only update your own timesheets", HttpStatusCode.Forbidden);
-            }
-
-            // Handle Absent category logic
-            if (timesheetDto.Category == Category.Absent)
-            {
-                timesheetDto.WorkingHours = 0;
-                if (string.IsNullOrWhiteSpace(timesheetDto.Task))
-                {
-                    timesheetDto.Task = "Absent";
-                }
-            }
-
             if (!ModelState.IsValid)
-            {
-                // Return detailed validation errors
                 return CustomResult(ModelState, HttpStatusCode.BadRequest);
-            }
-
-            // Update the existing timesheet
-            existingTimesheet.Date = timesheetDto.Date;
-            existingTimesheet.WorkingHours = timesheetDto.WorkingHours;
-            existingTimesheet.Task = timesheetDto.Task;
-            existingTimesheet.Comment = timesheetDto.Comment;
-            existingTimesheet.Category = timesheetDto.Category;
-            existingTimesheet.UpdatedDate = DateTime.Now;
-
-            _timesheetManager.Update(existingTimesheet);
-            return CustomResult(existingTimesheet, HttpStatusCode.OK);
+            var (success, error, result) = await _timesheetService.UpdateTimesheetAsync(id, timesheetDto, User);
+            if (!success)
+                return CustomResult(error, HttpStatusCode.BadRequest);
+            return CustomResult(result, HttpStatusCode.OK);
         }
 
         // DELETE: api/timesheet/delete/{id}
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var timesheet = _timesheetManager.GetById(id);
-            if (timesheet == null)
-            {
-                return CustomResult("Timesheet not found", HttpStatusCode.NotFound);
-            }
-
-            // Extract user ID and role from JWT token
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-            var roleClaim = User.FindFirst(ClaimTypes.Role);
-            
-            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
-            {
-                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
-            }
-
-            // Check if user is Admin or the owner of the timesheet
-            if (roleClaim != null && roleClaim.Value == "Admin")
-            {
-                // Admin can delete any timesheet
-            }
-            else if (timesheet.UserId != userId)
-            {
-                return CustomResult("You can only delete your own timesheets", HttpStatusCode.Forbidden);
-            }
-
-            _timesheetManager.Delete(timesheet);
+            var (success, error) = await _timesheetService.DeleteTimesheetAsync(id, User);
+            if (!success)
+                return CustomResult(error, HttpStatusCode.BadRequest);
             return CustomResult("Timesheet deleted successfully", HttpStatusCode.OK);
         }
 

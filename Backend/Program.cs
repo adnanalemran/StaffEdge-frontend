@@ -1,14 +1,16 @@
-
+ 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using System.Text;
 using TimesheetManagement.API.Models;
-using TimesheetManagement.BLL.Interface.Manager;
+using TimesheetManagement.BLL.Interface;
+using TimesheetManagement.BLL.Services;
 using TimesheetManagement.DAL.Domain;
 using TimesheetManagement.DAL.Domain.Context;
 using TimesheetManagement.DAL.Interface;
+using Timesheet.DTO;
 
 namespace TimesheetManagement.API
 {
@@ -42,9 +44,12 @@ namespace TimesheetManagement.API
             builder.Services.AddTransient<IUserRepository, UserRepository>();
             builder.Services.AddTransient<ITimesheetRepository, TimesheetRepository>();
 
-            // Register managers
-            builder.Services.AddTransient<IUserManager, UserManager>();
-            builder.Services.AddTransient<ITimesheetManager, TimesheetManager>();
+            // Register services
+            builder.Services.AddTransient<IUserService, UserService>();
+            builder.Services.AddTransient<ITimesheetService, TimesheetService>();
+
+            // Register AutoMapper
+            builder.Services.AddAutoMapper(typeof(Program));
 
             // Configure JWT
             var jwtSection = builder.Configuration.GetSection("JwtSettings");
@@ -90,6 +95,8 @@ namespace TimesheetManagement.API
 
             // Enable CORS (must be before authentication)
             app.UseCors("AllowAll");
+
+            app.UseMiddleware<GlobalExceptionMiddleware>();
 
             app.UseAuthentication();
             app.UseAuthorization();

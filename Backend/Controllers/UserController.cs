@@ -7,9 +7,11 @@ using Microsoft.Extensions.Options;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
-using TimesheetManagement.API.Models;
-using TimesheetManagement.BLL.Interface.Manager;
+using Timesheet.DTO;
+using TimesheetManagement.BLL.Interface;
 using TimesheetManagement.DAL.Domain;
+using AutoMapper;
+using TimesheetManagement.Common;
 
 namespace TimesheetManagement.API.Controllers
 {
@@ -17,160 +19,93 @@ namespace TimesheetManagement.API.Controllers
     [ApiController]
     public class UserController : BaseController
     {
-        private readonly IUserManager _userManager;
+        private readonly IUserService _userService;
         private readonly JwtSettings _jwtSettings;
+        private readonly IMapper _mapper;
 
-        public UserController(IUserManager userManager, IOptions<JwtSettings> jwtSettings)
+        public UserController(IUserService userService, IOptions<JwtSettings> jwtSettings, IMapper mapper)
         {
-            _userManager = userManager;
+            _userService = userService;
             _jwtSettings = jwtSettings.Value;
+            _mapper = mapper;
         }
 
         // GET: api/user/getall
         [HttpGet]
         [Authorize]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll()
         {
-            var users = _userManager.GetAllUsers().Select(u => new UserResponseDto
-            {
-                Id = u.Id,
-                Email = u.Email,
-                Name = u.Name,
-                PhotoURL = u.PhotoURL,
-                Gender = u.Gender,
-                Bio = u.Bio,
-                Role = u.UserRole,
-                Token = string.Empty // Not returned here
-            }).ToList();
+            var users = (await _userService.GetAllUsersAsync()).Select(u => _mapper.Map<UserResponseDto>(u)).ToList();
             return CustomResult(users);
         }
 
         // POST: api/user/register
         [HttpPost]
-        public IActionResult Register([FromBody] RegisterUserDto dto)
+        public async Task<IActionResult> Register([FromBody] RegisterUserDto dto)
         {
             if (dto == null)
                 return BadRequest("User data is null");
-
             if (!ModelState.IsValid)
                 return CustomResult(ModelState, HttpStatusCode.BadRequest);
-
-            if (string.IsNullOrWhiteSpace(dto.Password))
-                return CustomResult("Password is required", HttpStatusCode.BadRequest);
-
-            if (_userManager.EmailExists(dto.Email))
-                return CustomResult("Email already exists", HttpStatusCode.BadRequest);
-
-            var user = new User
-            {
-                Email = dto.Email,
-                Password = HashPassword(dto.Password),
-                Name = dto.Name,
-                PhotoURL = dto.PhotoURL,
-                Gender = dto.Gender,
-                Bio = dto.Bio
-            };
-            _userManager.Add(user);
+            var (success, error, user) = await _userService.RegisterUserAsync(dto);
+            if (!success)
+                return CustomResult(error, HttpStatusCode.BadRequest);
             return CustomResult(new { user.Id, user.Email, user.Name, user.PhotoURL, user.Gender, user.Bio, role = user.UserRole }, HttpStatusCode.Created);
         }
 
         // POST: api/user/login
         [HttpPost]
-        public IActionResult Login([FromBody] LoginUserDto dto)
+        public async Task<IActionResult> Login([FromBody] LoginUserDto dto)
         {
             if (dto == null)
                 return BadRequest("Login data is null");
-
             if (!ModelState.IsValid)
                 return CustomResult(ModelState, HttpStatusCode.BadRequest);
-
-            var user = _userManager.GetByEmail(dto.Email);
-            if (user == null || !VerifyPassword(dto.Password, user.Password))
-                return CustomResult("Invalid email or password", HttpStatusCode.Unauthorized);
-
-            var token = JwtTokenHelper.GenerateToken(user, _jwtSettings);
-            var response = new UserResponseDto
-            {
-                Id = user.Id,
-                Email = user.Email,
-                Name = user.Name,
-                PhotoURL = user.PhotoURL,
-                Gender = user.Gender,
-                Bio = user.Bio,
-                Role = user.UserRole,
-                Token = token
-            };
+            var (success, error, user, token) = await _userService.LoginUserAsync(dto, _jwtSettings);
+            if (!success)
+                return CustomResult(error, HttpStatusCode.Unauthorized);
+            var response = _mapper.Map<UserResponseDto>(user);
+            response.Token = token;
             return CustomResult(response);
         }
 
         // GET: api/user/getbyid/{id}
         [HttpGet("{id}")]
         [Authorize]
-        public IActionResult GetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
-            var user = _userManager.GetById(id);
+            var user = await _userService.GetByIdAsync(id);
             if (user == null)
                 return CustomResult("User not found", HttpStatusCode.NotFound);
 
-            var response = new UserResponseDto
-            {
-                Id = user.Id,
-                Email = user.Email,
-                Name = user.Name,
-                PhotoURL = user.PhotoURL,
-                Gender = user.Gender,
-                Bio = user.Bio,
-                Role = user.UserRole,
-                Token = string.Empty // Not returned here
-            };
+            var response = _mapper.Map<UserResponseDto>(user);
+            response.Token = string.Empty; // Not returned here
             return CustomResult(response);
         }
 
         // PUT: api/user/update/{id}
         [HttpPut("{id}")]
         [Authorize]
-        public IActionResult Update(int id, [FromBody] RegisterUserDto dto)
+        public async Task<IActionResult> Update(int id, [FromBody] RegisterUserDto dto)
         {
             if (dto == null)
                 return BadRequest("User data is null");
-
             if (!ModelState.IsValid)
                 return CustomResult(ModelState, HttpStatusCode.BadRequest);
-
-            var existingUser = _userManager.GetById(id);
-            if (existingUser == null)
-                return CustomResult("User not found", HttpStatusCode.NotFound);
-
-            // Check if email is being changed and if it already exists
-            if (dto.Email != existingUser.Email && _userManager.EmailExists(dto.Email))
-                return CustomResult("Email already exists", HttpStatusCode.BadRequest);
-
-            existingUser.Email = dto.Email;
-            existingUser.Name = dto.Name;
-            existingUser.PhotoURL = dto.PhotoURL;
-            existingUser.Gender = dto.Gender;
-            existingUser.Bio = dto.Bio;
-
-            // Only update password if provided
-            if (!string.IsNullOrEmpty(dto.Password))
-            {
-                existingUser.Password = HashPassword(dto.Password);
-            }
-
-            _userManager.Update(existingUser);
-            return CustomResult(new { existingUser.Id, existingUser.Email, existingUser.Name, existingUser.PhotoURL, existingUser.Gender, existingUser.Bio, role = existingUser.UserRole });
+            var (success, error, user) = await _userService.UpdateUserAsync(id, dto);
+            if (!success)
+                return CustomResult(error, HttpStatusCode.BadRequest);
+            return CustomResult(new { user.Id, user.Email, user.Name, user.PhotoURL, user.Gender, user.Bio, role = user.UserRole });
         }
 
         // DELETE: api/user/delete/{id}
         [HttpDelete("{id}")]
         [Authorize]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var user = _userManager.GetById(id);
-            if (user == null)
-                return CustomResult("User not found", HttpStatusCode.NotFound);
-
-            _userManager.Delete(user);
+            var (success, error) = await _userService.DeleteUserAsync(id);
+            if (!success)
+                return CustomResult(error, HttpStatusCode.BadRequest);
             return CustomResult("User deleted successfully", HttpStatusCode.OK);
         }
 

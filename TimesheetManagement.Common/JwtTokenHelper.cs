@@ -1,10 +1,12 @@
-using Microsoft.IdentityModel.Tokens;
+using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.IdentityModel.Tokens;
 using TimesheetManagement.DAL.Domain;
+using Timesheet.DTO;
 
-namespace TimesheetManagement.API.Models
+namespace TimesheetManagement.Common
 {
     public static class JwtTokenHelper
     {
@@ -12,15 +14,16 @@ namespace TimesheetManagement.API.Models
         {
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(jwtSettings.Secret);
+            var claims = new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Role, user.UserRole.ToString()),
+                new Claim("name", user.Name ?? string.Empty)
+            };
             var tokenDescriptor = new SecurityTokenDescriptor
             {
-                Subject = new ClaimsIdentity(new[]
-                {
-                    new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                    new Claim(ClaimTypes.Email, user.Email),
-                    new Claim(ClaimTypes.Name, user.Name ?? ""),
-                    new Claim(ClaimTypes.Role, user.UserRole.ToString())
-                }),
+                Subject = new ClaimsIdentity(claims),
                 Expires = DateTime.UtcNow.AddMinutes(jwtSettings.ExpiryMinutes),
                 Issuer = jwtSettings.Issuer,
                 Audience = jwtSettings.Audience,
@@ -30,4 +33,4 @@ namespace TimesheetManagement.API.Models
             return tokenHandler.WriteToken(token);
         }
     }
-} 
+}

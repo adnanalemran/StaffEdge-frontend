@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Timesheet.DAL\TimesheetManagement.DAL.csproj" />
+    <ProjectReference Include="..\Timesheet.DTO\Timesheet.DTO.csproj" />
+    <ProjectReference Include="..\TimesheetManagement.Common\TimesheetManagement.Common.csproj" />
   </ItemGroup>
 
 </Project>
