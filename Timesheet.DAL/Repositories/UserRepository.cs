@@ -1,9 +1,9 @@
-﻿using Backend.Context;
-using Backend.Interface.Repository;
-using Backend.Models;
+﻿
 using EF.Core.Repository.Repository;
+using TimesheetManagement.DAL.Domain.Context;
+using TimesheetManagement.DAL.Interface;
 
-namespace Backend.Repository
+namespace TimesheetManagement.DAL.Domain
 {
     public class UserRepository : CommonRepository<User>, IUserRepository
     {

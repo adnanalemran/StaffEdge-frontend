@@ -1,4 +1,4 @@
-namespace Backend.Models
+namespace TimesheetManagement.API.Models
 {
     public class JwtSettings
     {

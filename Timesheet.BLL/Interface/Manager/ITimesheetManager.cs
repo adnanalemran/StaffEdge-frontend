@@ -1,7 +1,8 @@
-using Backend.Models;
+ 
 using EF.Core.Repository.Interface.Manager;
+using TimesheetManagement.DAL.Domain;
 
-namespace Backend.Interface.Manager
+namespace TimesheetManagement.BLL.Interface.Manager
 {
     public interface ITimesheetManager : ICommonManager<Timesheet>
     {

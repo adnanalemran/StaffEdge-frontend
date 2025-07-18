@@ -1,16 +1,16 @@
-using Backend.Context;
-using Backend.Interface.Manager;
-using Backend.Interface.Repository;
-using Backend.Manager;
-using Backend.Models;
-using Backend.Repository;
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using System.Text;
+using TimesheetManagement.API.Models;
+using TimesheetManagement.BLL.Interface.Manager;
+using TimesheetManagement.DAL.Domain;
+using TimesheetManagement.DAL.Domain.Context;
+using TimesheetManagement.DAL.Interface;
 
-namespace Backend
+namespace TimesheetManagement.API
 {
     public class Program
     {

@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using Backend.Models;
+using TimesheetManagement.DAL.Domain;
 
-namespace Backend.Models
+namespace TimesheetManagement.API.Models
 {
     public class TimesheetValidationAttribute : ValidationAttribute
     {

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using TimesheetManagement.DAL.Domain;
 
-namespace Backend.Models
+namespace TimesheetManagement.API.Models
 {
     public class RegisterUserDto
     {
@@ -36,6 +37,6 @@ namespace Backend.Models
         public string? Gender { get; set; }
         public string? Bio { get; set; }
         public string Token { get; set; } = string.Empty;
-        public User.Role Role { get; set; }
+        public Role Role { get; set; }
     }
 } 

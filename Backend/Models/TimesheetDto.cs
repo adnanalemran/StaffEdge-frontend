@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using TimesheetManagement.DAL.Domain;
 
-namespace Backend.Models
+namespace TimesheetManagement.API.Models
 {
     [TimesheetValidation]
     public class TimesheetDto

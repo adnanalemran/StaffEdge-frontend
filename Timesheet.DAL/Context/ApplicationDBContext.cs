@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.SqlServer; // Add this using directive for UseSqlServer extension method
 
-namespace Backend.Context
+namespace TimesheetManagement.DAL.Domain.Context
 {
     public class ApplicationDBContext:DbContext
     {
@@ -11,8 +12,8 @@ namespace Backend.Context
         // Parameterless constructor for design-time support
         public ApplicationDBContext() { }
 
-        public DbSet<Models.User> Users { get; set; }
-        public DbSet<Models.Timesheet> Timesheets { get; set; }
+        public DbSet<User> Users { get; set; }
+        public DbSet<Timesheet> Timesheets { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -23,5 +24,4 @@ namespace Backend.Context
             }
         }
     }
-   
 }

@@ -20,4 +20,9 @@
     <PackageReference Include="Scalar.AspNetCore" Version="2.5.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Timesheet.BLL\TimesheetManagement.BLL.csproj" />
+    <ProjectReference Include="..\Timesheet.DAL\TimesheetManagement.DAL.csproj" />
+  </ItemGroup>
+
 </Project>

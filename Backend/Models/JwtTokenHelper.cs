@@ -2,8 +2,9 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using TimesheetManagement.DAL.Domain;
 
-namespace Backend.Models
+namespace TimesheetManagement.API.Models
 {
     public static class JwtTokenHelper
     {

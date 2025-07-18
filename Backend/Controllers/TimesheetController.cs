@@ -1,13 +1,15 @@
-using Backend.Interface.Manager;
-using Backend.Models;
+
 using CoreApiResponse;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using System.Security.Claims;
+using TimesheetManagement.API.Models;
+using TimesheetManagement.BLL.Interface.Manager;
+using TimesheetManagement.DAL.Domain;
 
-namespace Backend.Controllers
+namespace TimesheetManagement.API.Controllers
 {
     [Route("api/[controller]/[action]")]
     [ApiController]
