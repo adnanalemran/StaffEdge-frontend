@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using System.Text;
-using TimesheetManagement.API.Models;
 using TimesheetManagement.BLL.Interface;
 using TimesheetManagement.BLL.Services;
 using TimesheetManagement.DAL.Domain;

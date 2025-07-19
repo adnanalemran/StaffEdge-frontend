@@ -1,9 +1,6 @@
 @Backend_HostAddress = http://localhost:5059
-
-GET {{Backend_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
+@auth_token  = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiIyIiwiZW1haWwiOiJ0ZXN0QGV4YW1wbGUuY29tIiwicm9sZSI6IlVzZXIiLCJuYW1lIjoiVGVzdCBVc2VyIiwibmJmIjoxNzUyODY1Mzg5LCJleHAiOjE3NTI4Njg5ODksImlhdCI6MTc1Mjg2NTM4OSwiaXNzIjoiVGltZXNoZWV0QXBwIiwiYXVkIjoiVGltZXNoZWV0QXBwVXNlcnMifQ.0gpaZ9znIMcZz5MSyWGghYU77gvNFLd5GzZ2r32mU2Y
+ 
 
 ### 1. Register a new user
 POST {{Backend_HostAddress}}/api/user/register
@@ -73,7 +70,7 @@ Authorization: Bearer {{auth_token}}
 Content-Type: application/json
 
 {
-  "email": "test@example.com",
+  "email": "tesrt@example.com",
   "password": "newpassword123",
   "name": "Updated Test User",
   "photoURL": "https://example.com/updated-photo.jpg",
