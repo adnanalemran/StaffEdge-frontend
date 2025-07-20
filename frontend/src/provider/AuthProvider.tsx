@@ -1,9 +1,9 @@
-import { createContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useEffect, useState, ReactNode, useCallback } from "react";
 import http from "../utils/http";
 import { useNavigate } from "react-router-dom";
 
-// Define a User type for clarity and type safety
-interface User {
+// Unified User type
+export interface User {
   id: string;
   name: string;
   email: string;
@@ -17,9 +17,9 @@ interface AuthContextType {
   createUser: (email: string, password: string) => Promise<any>;
   logOut: () => void;
   signIn: (email: string, password: string) => Promise<any>;
+  refreshUser: () => Promise<void>;
 }
 
-// Create AuthContext with proper type
 export const AuthContext = createContext<AuthContextType | null>(null);
 
 const USER_KEY = "user";
@@ -33,6 +33,36 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+
+  // Keep user and token in sync with localStorage
+  const syncUserFromStorage = useCallback(() => {
+    const storedUser = localStorage.getItem(USER_KEY);
+    setUser(storedUser ? JSON.parse(storedUser) : null);
+  }, []);
+
+  // Fetch user profile from backend
+  const refreshUser = useCallback(async () => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) {
+      setUser(null);
+      localStorage.removeItem(USER_KEY);
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await http.get("/me", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setUser(res.data);
+      localStorage.setItem(USER_KEY, JSON.stringify(res.data));
+    } catch {
+      setUser(null);
+      localStorage.removeItem(USER_KEY);
+      localStorage.removeItem(TOKEN_KEY);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   // Register a new user
   const createUser = async (email: string, password: string) => {
@@ -59,7 +89,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
         localStorage.setItem(TOKEN_KEY, res.data.token);
         localStorage.setItem(USER_KEY, JSON.stringify(res.data.user));
         setUser(res.data.user);
-        navigate("/", { replace: true }); // Redirect to home after login
+        navigate("/", { replace: true });
       } else {
         setError("Invalid login response");
       }
@@ -77,32 +107,22 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     setUser(null);
-    navigate("/signin", { replace: true }); // Redirect to signin after logout
+    navigate("/signin", { replace: true });
   };
 
   // On mount, check for token and fetch user info if needed
   useEffect(() => {
     const token = localStorage.getItem(TOKEN_KEY);
-    const storedUser = localStorage.getItem(USER_KEY);
-    if (token && !storedUser) {
-      // If token exists but no user, fetch user info
-      http.get("/me", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-        .then((res) => {
-          setUser(res.data);
-          localStorage.setItem(USER_KEY, JSON.stringify(res.data));
-        })
-        .catch(() => {
-          setUser(null);
-          localStorage.removeItem(TOKEN_KEY);
-          localStorage.removeItem(USER_KEY);
-        })
-        .finally(() => setLoading(false));
+    if (token) {
+      refreshUser();
     } else {
       setLoading(false);
+      setUser(null);
     }
-  }, []);
+    // Listen for storage changes (multi-tab logout/login)
+    window.addEventListener("storage", syncUserFromStorage);
+    return () => window.removeEventListener("storage", syncUserFromStorage);
+  }, [refreshUser, syncUserFromStorage]);
 
   const value: AuthContextType = {
     user,
@@ -111,11 +131,10 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     createUser,
     logOut,
     signIn,
+    refreshUser,
   };
 
-  return (
-    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export default AuthProvider;
