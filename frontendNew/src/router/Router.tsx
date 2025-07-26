@@ -4,7 +4,7 @@ import SignUp from "../pages/AuthPages/SignUp";
 import NotFound from "../pages/OtherPage/NotFound";
 import UserProfiles from "../pages/UserProfiles";
 import EditProfilePage from "../pages/EditProfile";
-import Videos from "../pages/UiElements/Videos";
+ 
 import Images from "../pages/UiElements/Images";
 import Alerts from "../pages/UiElements/Alerts";
 import Badges from "../pages/UiElements/Badges";
@@ -22,7 +22,6 @@ import Home from "../pages/Dashboard/Home";
 import PrivateRoute from "./PrivateRoute";
 import useAuth from "../hooks/useAuth";
 
- 
 import WeatherPage from "../pages/Weather/WeatherPage";
 import HelpInfoPage from "../pages/HelpInfo/HelpInfoPage";
 import AboutUsPage from "../pages/AboutUs/AboutUsPage";
@@ -40,7 +39,6 @@ export default function App() {
       <ScrollToTop />
       <Routes>
 
-        {/* Protected (Private) Routes */}
         <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
           <Route index path="/" element={<Home />} />
           {
@@ -103,7 +101,7 @@ export default function App() {
           {/* Ui Elements */}
 
           <Route path="/images" element={<Images />} />
-          <Route path="/videos" element={<Videos />} />
+           
 
           {/* Charts */}
 
