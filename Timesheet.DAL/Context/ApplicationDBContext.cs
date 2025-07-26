@@ -14,6 +14,7 @@ namespace TimesheetManagement.DAL.Domain.Context
 
         public DbSet<User> Users { get; set; }
         public DbSet<Timesheet> Timesheets { get; set; }
+        public DbSet<WorkingDay> WorkingDays { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -22,6 +23,16 @@ namespace TimesheetManagement.DAL.Domain.Context
                 // Fallback connection string for design-time
                 optionsBuilder.UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=TimesheetDb;Trusted_Connection=True;");
             }
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // Configure decimal precision for WorkingHours
+            modelBuilder.Entity<Timesheet>()
+                .Property(e => e.WorkingHours)
+                .HasPrecision(18, 2); // 18 digits total, 2 decimal places
+
+            base.OnModelCreating(modelBuilder);
         }
     }
 }

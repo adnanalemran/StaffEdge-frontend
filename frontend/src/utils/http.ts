@@ -6,7 +6,7 @@ import axios from 'axios';
 const BaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5059';
 
 const http = axios.create({
-  baseURL: BaseUrl,
+  baseURL: BaseUrl ,
 });
 
 http.interceptors.request.use(
@@ -14,10 +14,6 @@ http.interceptors.request.use(
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-      config.baseURL = BaseUrl + '/';
-    } else {
-      config.baseURL = BaseUrl;
-      delete config.headers.Authorization;
     }
     return config;
   },

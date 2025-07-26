@@ -106,6 +106,32 @@ namespace TimesheetManagement.DAL.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("TimesheetManagement.DAL.Domain.WorkingDay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DayOfWeek")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsWorkingDay")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WorkingDays");
+                });
+
             modelBuilder.Entity("TimesheetManagement.DAL.Domain.Timesheet", b =>
                 {
                     b.HasOne("TimesheetManagement.DAL.Domain.User", "User")

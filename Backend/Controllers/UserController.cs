@@ -50,6 +50,8 @@ namespace TimesheetManagement.API.Controllers
             var (success, error, user) = await _userService.RegisterUserAsync(dto);
             if (!success)
                 return CustomResult(error, HttpStatusCode.BadRequest);
+            if (user == null)
+                return CustomResult("User creation failed", HttpStatusCode.InternalServerError);
             return CustomResult(new { user.Id, user.Email, user.Name, user.PhotoURL, user.Gender, user.Bio, role = user.UserRole }, HttpStatusCode.Created);
         }
 
@@ -64,6 +66,8 @@ namespace TimesheetManagement.API.Controllers
             var (success, error, user, token) = await _userService.LoginUserAsync(dto, _jwtSettings);
             if (!success)
                 return CustomResult(error, HttpStatusCode.Unauthorized);
+            if (user == null || token == null)
+                return CustomResult("Login failed", HttpStatusCode.InternalServerError);
             var response = _mapper.Map<UserResponseDto>(user);
             response.Token = token;
             return CustomResult(response);
@@ -95,6 +99,8 @@ namespace TimesheetManagement.API.Controllers
             var (success, error, user) = await _userService.UpdateUserAsync(id, dto);
             if (!success)
                 return CustomResult(error, HttpStatusCode.BadRequest);
+            if (user == null)
+                return CustomResult("User update failed", HttpStatusCode.InternalServerError);
             return CustomResult(new { user.Id, user.Email, user.Name, user.PhotoURL, user.Gender, user.Bio, role = user.UserRole });
         }
 

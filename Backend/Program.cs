@@ -9,6 +9,7 @@ using TimesheetManagement.BLL.Services;
 using TimesheetManagement.DAL.Domain;
 using TimesheetManagement.DAL.Domain.Context;
 using TimesheetManagement.DAL.Interface;
+using TimesheetManagement.DAL.Repositories;
 using Timesheet.DTO;
 
 namespace TimesheetManagement.API
@@ -42,10 +43,12 @@ namespace TimesheetManagement.API
             // Register repositories
             builder.Services.AddTransient<IUserRepository, UserRepository>();
             builder.Services.AddTransient<ITimesheetRepository, TimesheetRepository>();
+            builder.Services.AddTransient<IWorkingDayRepository, WorkingDayRepository>();
 
             // Register services
             builder.Services.AddTransient<IUserService, UserService>();
             builder.Services.AddTransient<ITimesheetService, TimesheetService>();
+            builder.Services.AddTransient<IWorkingDayService, WorkingDayService>();
 
             // Register AutoMapper
             builder.Services.AddAutoMapper(typeof(Program));
@@ -90,7 +93,11 @@ namespace TimesheetManagement.API
                 app.MapScalarApiReference();
             }
 
-            app.UseHttpsRedirection();
+            // Only use HTTPS redirection in production to avoid CORS preflight issues
+            if (!app.Environment.IsDevelopment())
+            {
+                app.UseHttpsRedirection();
+            }
 
             // Enable CORS (must be before authentication)
             app.UseCors("AllowAll");
