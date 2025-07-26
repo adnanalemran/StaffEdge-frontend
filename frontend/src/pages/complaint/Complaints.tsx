@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CiEdit } from "react-icons/ci";
-import { toast } from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 
@@ -31,7 +30,7 @@ interface Complaint {
 
 const Complaints = () => {
   const navigate = useNavigate();
-  const { getRole, isAuth, user } = useAuth();
+  const { getRole, isAuth } = useAuth();
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const isAdmin = getRole() === 1;
