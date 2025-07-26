@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useModal } from "../../hooks/useModal";
 import { Modal } from "../ui/modal";
 import Button from "../ui/button/Button";
@@ -6,40 +7,91 @@ import Label from "../form/Label";
 import useAuth from "../../hooks/useAuth";
 import RoleIntToText from "../role/RoleIntToText";
 import UserAvatar from "../ui/UserAvatar";
+import { useUserProfile } from "../../hooks/useUserProfile";
 
 export default function UserMetaCard() {
-  const { user, } = useAuth() || {};
+  const { user } = useAuth() || {};
+  const { profileData, loading, error, updateProfile } = useUserProfile();
   const { isOpen, openModal, closeModal } = useModal();
-  const handleSave = () => {
-    // Handle save logic here
-    console.log("Saving changes...");
-    closeModal();
+  
+  // Form state for editing
+  const [formData, setFormData] = useState({
+    name: profileData?.name || '',
+    email: profileData?.email || '',
+    bio: profileData?.bio || '',
+  });
+
+  // Update form data when profile data changes
+  useEffect(() => {
+    if (profileData) {
+      setFormData({
+        name: profileData.name || '',
+        email: profileData.email || '',
+        bio: profileData.bio || '',
+      });
+    }
+  }, [profileData]);
+
+  const handleSave = async () => {
+    try {
+      const success = await updateProfile(formData);
+      if (success) {
+        closeModal();
+      }
+    } catch (err) {
+      console.error("Error updating profile:", err);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
+        <div className="flex items-center justify-center h-32">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-5 border border-red-200 rounded-2xl bg-red-50 dark:border-red-800 lg:p-6">
+        <div className="text-center text-red-600 dark:text-red-400">
+          <p>Error loading profile: {error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const displayData = profileData || user;
   return (
     <>
       <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
         <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-col items-center w-full gap-6 xl:flex-row">
             <UserAvatar 
-              src={user?.photoURL} 
-              alt={user?.name || "User"} 
+              src={displayData?.photoURL} 
+              alt={displayData?.name || "User"} 
               size="xl"
             />
             <div className="order-3 xl:order-2">
               <h4 className="mb-2 text-lg font-semibold text-center text-gray-800 dark:text-white/90 xl:text-left">
-                {user?.name || user?.email?.split('@')[0] || "User"}
+                {displayData?.name || displayData?.email?.split('@')[0] || "User"}
               </h4>
-              <div className="flex flex-col items-center  text-center xl:flex-row xl:gap-1 xl:text-left">
+              <div className="flex flex-col items-center text-center xl:flex-row xl:gap-1 xl:text-left">
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                 <RoleIntToText prop={user?.role} />
+                  <RoleIntToText prop={displayData?.role} />
                 </p>
-                 
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                {user?.city && "of "}    {user?.city || "Please add your city"} {user?.city && ", Bangladesh"}  
+                  {displayData?.gender && ` • ${displayData.gender}`}
                 </p>
+                {displayData?.bio && (
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 xl:mt-0">
+                    {displayData.bio}
+                  </p>
+                )}
               </div>
             </div>
-
           </div>
           <button
             onClick={openModal}
@@ -84,33 +136,51 @@ export default function UserMetaCard() {
 
                 <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
                   <div className="col-span-2 lg:col-span-1">
-                    <Label>First Name</Label>
-                    <Input type="text" value="Adnan" />
-                  </div>
-
-                  <div className="col-span-2 lg:col-span-1">
-                    <Label>Last Name</Label>
-                    <Input type="text" value="Chowdhury" />
+                    <Label>Full Name</Label>
+                    <Input 
+                      type="text" 
+                      value={formData.name}
+                      onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                      placeholder="Enter your full name"
+                    />
                   </div>
 
                   <div className="col-span-2 lg:col-span-1">
                     <Label>Email Address</Label>
-                    <Input type="text" value="adnanaemran@hotmail.com" />
-                  </div>
-
-                  <div className="col-span-2 lg:col-span-1">
-                    <Label>Phone</Label>
-                    <Input type="text" value="+09 363 398 46" />
-                  </div>
-                  <div className="col-span-2 lg:col-span-1">
-                    <Label>Phone</Label>
-                    <Input type="text" value="+09 363 398 46" />
+                    <Input 
+                      type="email" 
+                      value={formData.email}
+                      onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                      placeholder="Enter your email address"
+                    />
                   </div>
 
                   <div className="col-span-2">
                     <Label>Bio</Label>
-                    <Input type="text" value="Team Manager" />
+                    <Input 
+                      type="text" 
+                      value={formData.bio}
+                      onChange={(e) => setFormData(prev => ({ ...prev, bio: e.target.value }))}
+                      placeholder="Tell us about yourself"
+                    />
                   </div>
+
+                  {profileData && (
+                    <div className="col-span-2 grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
+                      <div>
+                        <Label>Gender</Label>
+                        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                          {profileData.gender || 'Not specified'}
+                        </p>
+                      </div>
+                      <div>
+                        <Label>User ID</Label>
+                        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                          #{profileData.id}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
