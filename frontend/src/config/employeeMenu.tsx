@@ -1,7 +1,5 @@
 import { IoSettingsOutline } from "react-icons/io5";
 import { AiOutlineInfoCircle } from "react-icons/ai";
-import { TiWeatherCloudy } from "react-icons/ti";
-import { PiChatTeardrop } from "react-icons/pi";
 import { IoMdHelpCircleOutline } from "react-icons/io";
 import { GridIcon, UserCircleIcon } from "../icons";
 
@@ -26,14 +24,12 @@ export const employeeMainMenu: NavItem[] = [
       { name: "Employee Handbook", path: "/handbook" },
     ],
   },
-  { name: "Weather Info", icon: <TiWeatherCloudy />, path: "/Weather" },
-  { name: "Submit Complaint", icon: <PiChatTeardrop />, path: "/submit-complaint" },
   { name: "My Profile", icon: <UserCircleIcon />, path: "/profile" },
 ];
 
 export const employeeOthersMenu: NavItem[] = [
   { name: "Employee Help", icon: <IoMdHelpCircleOutline />, path: "/employee-help" },
-  { name: "About Company", icon: <PiChatTeardrop />, path: "/about-us" },
+  { name: "About Company", icon: <AiOutlineInfoCircle />, path: "/about-us" },
 ];
 
 export const employeeMenuTitles = {

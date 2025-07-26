@@ -1,6 +1,4 @@
 import { AiOutlineInfoCircle } from "react-icons/ai";
-import { TiWeatherCloudy } from "react-icons/ti";
-import { PiChatTeardrop } from "react-icons/pi";
 import { IoMdHelpCircleOutline } from "react-icons/io";
 import { GridIcon, UserCircleIcon } from "../icons";
 
@@ -16,13 +14,12 @@ type NavItem = {
 export const guestMainMenu: NavItem[] = [
   { name: "Dashboard", icon: <GridIcon />, path: "/" },
   { name: "Public Information", icon: <AiOutlineInfoCircle />, path: "/public-info" },
-  { name: "Weather", icon: <TiWeatherCloudy />, path: "/Weather" },
   { name: "Guest Profile", icon: <UserCircleIcon />, path: "/profile" },
 ];
 
 export const guestOthersMenu: NavItem[] = [
   { name: "Public Help", icon: <IoMdHelpCircleOutline />, path: "/public-help" },
-  { name: "About Us", icon: <PiChatTeardrop />, path: "/about-us" },
+  { name: "About Us", icon: <AiOutlineInfoCircle />, path: "/about-us" },
 ];
 
 export const guestMenuTitles = {

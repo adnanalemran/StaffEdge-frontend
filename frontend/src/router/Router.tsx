@@ -21,7 +21,6 @@ import Home from "../pages/Dashboard/Home";
 import PrivateRoute from "./PrivateRoute";
 import useAuth from "../hooks/useAuth";
 
-import WeatherPage from "../pages/Weather/WeatherPage";
 import HelpInfoPage from "../pages/HelpInfo/HelpInfoPage";
 import AboutUsPage from "../pages/AboutUs/AboutUsPage";
 
@@ -61,7 +60,6 @@ export default function App() {
           <Route path="/profile" element={<UserProfiles />} />
           <Route path="/edit-profile" element={<EditProfilePage />} />
           <Route path="/edit-profile/:userId" element={<EditProfilePage />} />
-          <Route path="/weather" element={<WeatherPage />} />
           <Route path="/help-info" element={<HelpInfoPage />} />
           <Route path="/about-us" element={<AboutUsPage />} />
 

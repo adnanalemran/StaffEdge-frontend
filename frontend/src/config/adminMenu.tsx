@@ -1,7 +1,5 @@
 import { IoSettingsOutline } from "react-icons/io5";
 import { AiOutlineInfoCircle } from "react-icons/ai";
-import { TiWeatherCloudy } from "react-icons/ti";
-import { PiTrafficSign, PiChatTeardrop } from "react-icons/pi";
 import { IoMdHelpCircleOutline } from "react-icons/io";
 import { HiOutlineUserGroup } from "react-icons/hi";
 import { GridIcon, UserCircleIcon } from "../icons";
@@ -44,17 +42,13 @@ export const adminMainMenu: NavItem[] = [
       { name: "Announcements", path: "/announcements" },
     ],
   },
-  { name: "Weather System", icon: <TiWeatherCloudy />, path: "/Weather" },
-  { name: "Complaint Management", icon: <PiChatTeardrop />, path: "/complaints" },
-  { name: "Traffic Management", icon: <PiTrafficSign />, path: "/traffic" },
-  { name: "Reports & Analytics", icon: <AiOutlineInfoCircle />, path: "/reports" },
   { name: "Admin Profile", icon: <UserCircleIcon />, path: "/profile" },
 ];
 
 export const adminOthersMenu: NavItem[] = [
   { name: "System Help", icon: <IoMdHelpCircleOutline />, path: "/help-info" },
-  { name: "Admin Documentation", icon: <PiChatTeardrop />, path: "/admin-docs" },
-  { name: "About System", icon: <PiChatTeardrop />, path: "/about-us" },
+  { name: "Admin Documentation", icon: <AiOutlineInfoCircle />, path: "/admin-docs" },
+  { name: "About System", icon: <AiOutlineInfoCircle />, path: "/about-us" },
 ];
 
 export const adminMenuTitles = {
