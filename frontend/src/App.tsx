@@ -21,7 +21,7 @@ import Home from "./pages/Dashboard/Home";
 import { AuthProvider } from "./context/AuthContext";
 import PrivateRoute from "./components/auth/PrivateRoute";
 import TimeSheet from "./pages/custom/TimeSheet/TimeSheet";
-import IconGallery from "./icons/IconGallery";
+import IconGallery from "./pages/UiElements/IconGallery";
 import HolidayManagement from "./pages/custom/HolidayManagement/HolidayManagement";
 import EnhancedPrivateRoute from "./components/auth/EnhancedPrivateRoute";
 import { ROUTES } from "./router";

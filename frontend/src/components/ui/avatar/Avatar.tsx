@@ -1,8 +1,11 @@
+import { FaUser } from "react-icons/fa";
+
 interface AvatarProps {
-  src: string; // URL of the avatar image
+  src?: string; // URL of the avatar image (now optional)
   alt?: string; // Alt text for the avatar
   size?: "xsmall" | "small" | "medium" | "large" | "xlarge" | "xxlarge"; // Avatar size
   status?: "online" | "offline" | "busy" | "none"; // Status indicator
+  useIcon?: boolean; // Whether to use icon instead of image
 }
 
 const sizeClasses = {
@@ -34,11 +37,24 @@ const Avatar: React.FC<AvatarProps> = ({
   alt = "User Avatar",
   size = "medium",
   status = "none",
+  useIcon = false,
 }) => {
   return (
-    <div className={`relative  rounded-full ${sizeClasses[size]}`}>
-      {/* Avatar Image */}
-      <img src={src} alt={alt} className="object-cover rounded-full" />
+    <div className={`relative rounded-full ${sizeClasses[size]}`}>
+      {/* Avatar Image or Icon */}
+      {!useIcon && src ? (
+        <img src={src} alt={alt} className="object-cover rounded-full w-full h-full" />
+      ) : (
+        <div className={`flex items-center justify-center bg-gray-200 dark:bg-gray-700 rounded-full w-full h-full`}>
+          <FaUser className={`text-gray-500 dark:text-gray-400 ${
+            size === 'xsmall' ? 'w-3 h-3' :
+            size === 'small' ? 'w-4 h-4' :
+            size === 'medium' ? 'w-5 h-5' :
+            size === 'large' ? 'w-6 h-6' :
+            size === 'xlarge' ? 'w-7 h-7' : 'w-8 h-8'
+          }`} />
+        </div>
+      )}
 
       {/* Status Indicator */}
       {status !== "none" && (

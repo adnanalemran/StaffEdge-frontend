@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { 
+  FaBusinessTime, 
+  FaTh, 
+  FaTable, 
+  FaCalendarAlt, 
+  FaUser, 
+  FaList, 
+  FaFileAlt,
+  FaChevronDown,
+  FaEllipsisH
+} from "react-icons/fa";
 
-// Assume these icons are imported from an icon library
-import {
-  CalenderIcon,
-  ChevronDownIcon,
-  GridIcon,
-  HorizontaLDots,
-  ListIcon,
-  PageIcon,
-  TableIcon,
-  UserCircleIcon,
-} from "../icons";
 import { useSidebar } from "../context/SidebarContext";
 import SidebarWidget from "./SidebarWidget";
 import { ROUTES, type NavItem } from "../router";
@@ -31,44 +31,44 @@ const AppSidebar: React.FC = () => {
   // Define navigation items inside the component to avoid circular dependencies
   const navItems: NavItem[] = useMemo(() => [
     {
-      icon: <GridIcon />,
+      icon: <FaTh />,
       name: "Dashboard",
       path: ROUTES.HOME,
       // subItems: [{ name: "Ecommerce", path: ROUTES.HOME, }],
     },
     {
       name: "Time Sheet",
-      icon: <TableIcon />,
+      icon: <FaTable />,
       path: ROUTES.TIME_SHEET,
     },
     {
       name: "Holiday Management",
-      icon: <CalenderIcon />,
+      icon: <FaCalendarAlt />,
       path: ROUTES.HOLIDAY_MANAGEMENT,
     },
     {
-      icon: <CalenderIcon />,
+      icon: <FaCalendarAlt />,
       name: "Calendar",
       path: ROUTES.CALENDAR,
     },
     {
-      icon: <UserCircleIcon />,
+      icon: <FaUser />,
       name: "User Profile",
       path: ROUTES.PROFILE,
     },
     {
       name: "Forms",
-      icon: <ListIcon />,
+      icon: <FaList />,
       subItems: [{ name: "Form Elements", path: ROUTES.FORM_ELEMENTS, }],
     },
     {
       name: "Tables",
-      icon: <TableIcon />,
+      icon: <FaTable />,
       subItems: [{ name: "Basic Tables", path: ROUTES.BASIC_TABLES, }],
     },
     {
       name: "Pages",
-      icon: <PageIcon />,
+      icon: <FaFileAlt />,
       subItems: [
         { name: "Blank Page", path: ROUTES.BLANK, },
         { name: "404 Error", path: ROUTES.ERROR_404, },
@@ -160,7 +160,7 @@ const AppSidebar: React.FC = () => {
                 <span className="menu-item-text">{nav.name}</span>
               )}
               {(isExpanded || isHovered || isMobileOpen) && (
-                <ChevronDownIcon
+                <FaChevronDown
                   className={`ml-auto w-5 h-5 transition-transform duration-200 ${
                     openSubmenu?.type === "main" &&
                     openSubmenu?.index === index
@@ -252,29 +252,14 @@ const AppSidebar: React.FC = () => {
       >
         <Link to="/">
           {isExpanded || isHovered || isMobileOpen ? (
-            <>
-              <img
-                className="dark:hidden"
-                src="/images/logo/logo.svg"
-                alt="Logo"
-                width={150}
-                height={40}
-              />
-              <img
-                className="hidden dark:block"
-                src="/images/logo/logo-dark.svg"
-                alt="Logo"
-                width={150}
-                height={40}
-              />
-            </>
+            <div className="flex items-center gap-2">
+              <FaBusinessTime className="w-8 h-8 text-primary" />
+              <span className="text-xl font-bold text-primary dark:text-white">
+                TimeSheet
+              </span>
+            </div>
           ) : (
-            <img
-              src="/images/logo/logo-icon.svg"
-              alt="Logo"
-              width={32}
-              height={32}
-            />
+            <FaBusinessTime className="w-8 h-8 text-primary" />
           )}
         </Link>
       </div>
@@ -292,7 +277,7 @@ const AppSidebar: React.FC = () => {
                 {isExpanded || isHovered || isMobileOpen ? (
                   "Menu"
                 ) : (
-                  <HorizontaLDots className="size-6" />
+                  <FaEllipsisH className="size-6" />
                 )}
               </h2>
               {renderMenuItems(navItems)}

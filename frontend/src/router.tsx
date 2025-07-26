@@ -18,7 +18,7 @@ import Images from "./pages/UiElements/Images";
 import Videos from "./pages/UiElements/Videos";
 import LineChart from "./pages/Charts/LineChart";
 import BarChart from "./pages/Charts/BarChart";
-import IconGallery from "./icons/IconGallery";
+import IconGallery from "./pages/UiElements/IconGallery";
 import TimeSheet from "./pages/custom/TimeSheet/TimeSheet";
 import HolidayManagement from "./pages/custom/HolidayManagement/HolidayManagement";
 
