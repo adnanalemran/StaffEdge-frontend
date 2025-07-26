@@ -71,8 +71,32 @@ namespace TimesheetManagement.DAL.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ApprovalComment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ApprovedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ApprovedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<TimeOnly?>("BreakEndTime")
+                        .HasColumnType("time");
+
+                    b.Property<decimal>("BreakHours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<TimeOnly?>("BreakStartTime")
+                        .HasColumnType("time");
+
                     b.Property<int>("Category")
                         .HasColumnType("int");
+
+                    b.Property<TimeOnly?>("CheckInTime")
+                        .HasColumnType("time");
+
+                    b.Property<TimeOnly?>("CheckOutTime")
+                        .HasColumnType("time");
 
                     b.Property<string>("Comment")
                         .HasMaxLength(1000)
@@ -84,6 +108,24 @@ namespace TimesheetManagement.DAL.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("HolidayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IPAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsHoliday")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsWeekend")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("OvertimeHours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.Property<string>("Task")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -94,6 +136,9 @@ namespace TimesheetManagement.DAL.Migrations
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
+
+                    b.Property<string>("WorkLocation")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("WorkingHours")
                         .HasPrecision(18, 2)

@@ -49,17 +49,31 @@ namespace TimesheetManagement.BLL.Services
                     dto.Task = "Absent";
             }
 
-            // Map DTO to entity
+            // Map DTO to entity with enhanced fields
             var timesheet = new TimesheetManagement.DAL.Domain.Timesheet
             {
                 Date = dto.Date,
                 WorkingHours = dto.WorkingHours,
+                OvertimeHours = dto.OvertimeHours,
                 Task = dto.Task,
                 Comment = dto.Comment,
                 Category = dto.Category,
                 UserId = userId,
+                CheckInTime = dto.CheckInTime,
+                CheckOutTime = dto.CheckOutTime,
+                BreakStartTime = dto.BreakStartTime,
+                BreakEndTime = dto.BreakEndTime,
+                BreakHours = dto.BreakHours,
+                WorkLocation = dto.WorkLocation,
+                IsWeekend = await IsWeekendAsync(dto.Date),
+                Status = TimesheetStatus.Draft,
                 CreatedDate = DateTime.Now
             };
+
+            // Set holiday information
+            var (isHoliday, holidayName) = await IsHolidayAsync(dto.Date);
+            timesheet.IsHoliday = isHoliday;
+            timesheet.HolidayName = holidayName;
 
             await AddAsync(timesheet);
             return (true, null, timesheet);
@@ -94,13 +108,26 @@ namespace TimesheetManagement.BLL.Services
                     dto.Task = "Absent";
             }
 
-            // Update the existing timesheet
+            // Update the existing timesheet with enhanced fields
             existingTimesheet.Date = dto.Date;
             existingTimesheet.WorkingHours = dto.WorkingHours;
+            existingTimesheet.OvertimeHours = dto.OvertimeHours;
             existingTimesheet.Task = dto.Task;
             existingTimesheet.Comment = dto.Comment;
             existingTimesheet.Category = dto.Category;
+            existingTimesheet.CheckInTime = dto.CheckInTime;
+            existingTimesheet.CheckOutTime = dto.CheckOutTime;
+            existingTimesheet.BreakStartTime = dto.BreakStartTime;
+            existingTimesheet.BreakEndTime = dto.BreakEndTime;
+            existingTimesheet.BreakHours = dto.BreakHours;
+            existingTimesheet.WorkLocation = dto.WorkLocation;
+            existingTimesheet.IsWeekend = await IsWeekendAsync(dto.Date);
             existingTimesheet.UpdatedDate = DateTime.Now;
+
+            // Update holiday information
+            var (isHoliday, holidayName) = await IsHolidayAsync(dto.Date);
+            existingTimesheet.IsHoliday = isHoliday;
+            existingTimesheet.HolidayName = holidayName;
 
             await UpdateAsync(existingTimesheet);
             return (true, null, existingTimesheet);
@@ -129,6 +156,125 @@ namespace TimesheetManagement.BLL.Services
 
             await DeleteAsync(timesheet);
             return (true, null);
+        }
+
+        // Enhanced methods implementation
+        public async Task<bool> IsWeekendAsync(DateTime date)
+        {
+            return await Task.FromResult(date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday);
+        }
+
+        public async Task<(bool IsHoliday, string? HolidayName)> IsHolidayAsync(DateTime date)
+        {
+            // TODO: Implement holiday checking logic against Holiday table
+            // For now, return false - this should be enhanced to check against a holidays database
+            return await Task.FromResult<(bool IsHoliday, string? HolidayName)>((false, null));
+        }
+
+        public async Task<(bool Success, string? Error)> ApproveTimesheetAsync(int timesheetId, int approverId, string? comment = null)
+        {
+            var timesheet = await GetByIdAsync(timesheetId);
+            if (timesheet == null)
+                return (false, "Timesheet not found");
+
+            if (timesheet.Status != TimesheetStatus.Submitted)
+                return (false, "Only submitted timesheets can be approved");
+
+            timesheet.Status = TimesheetStatus.Approved;
+            timesheet.ApprovedBy = approverId;
+            timesheet.ApprovedDate = DateTime.Now;
+            timesheet.ApprovalComment = comment;
+            timesheet.UpdatedDate = DateTime.Now;
+
+            await UpdateAsync(timesheet);
+            return (true, null);
+        }
+
+        public async Task<(bool Success, string? Error)> RejectTimesheetAsync(int timesheetId, int approverId, string? comment = null)
+        {
+            var timesheet = await GetByIdAsync(timesheetId);
+            if (timesheet == null)
+                return (false, "Timesheet not found");
+
+            if (timesheet.Status != TimesheetStatus.Submitted)
+                return (false, "Only submitted timesheets can be rejected");
+
+            timesheet.Status = TimesheetStatus.Rejected;
+            timesheet.ApprovedBy = approverId;
+            timesheet.ApprovedDate = DateTime.Now;
+            timesheet.ApprovalComment = comment;
+            timesheet.UpdatedDate = DateTime.Now;
+
+            await UpdateAsync(timesheet);
+            return (true, null);
+        }
+
+        public async Task<(bool Success, string? Error)> BulkApproveTimesheetsAsync(List<int> timesheetIds, int approverId, string? comment = null)
+        {
+            var timesheets = Get(t => timesheetIds.Contains(t.Id) && t.Status == TimesheetStatus.Submitted);
+            
+            if (!timesheets.Any())
+                return (false, "No valid timesheets found for approval");
+
+            foreach (var timesheet in timesheets)
+            {
+                timesheet.Status = TimesheetStatus.Approved;
+                timesheet.ApprovedBy = approverId;
+                timesheet.ApprovedDate = DateTime.Now;
+                timesheet.ApprovalComment = comment;
+                timesheet.UpdatedDate = DateTime.Now;
+            }
+
+            foreach (var timesheet in timesheets)
+            {
+                await UpdateAsync(timesheet);
+            }
+
+            return (true, null);
+        }
+
+        public async Task<decimal> CalculateWorkingHoursAsync(DateTime date, TimeOnly? checkIn, TimeOnly? checkOut, TimeOnly? breakStart = null, TimeOnly? breakEnd = null)
+        {
+            if (!checkIn.HasValue || !checkOut.HasValue)
+                return 0;
+
+            var totalMinutes = (checkOut.Value - checkIn.Value).TotalMinutes;
+            
+            // Subtract break time if provided
+            if (breakStart.HasValue && breakEnd.HasValue && breakEnd > breakStart)
+            {
+                var breakMinutes = (breakEnd.Value - breakStart.Value).TotalMinutes;
+                totalMinutes -= breakMinutes;
+            }
+
+            return await Task.FromResult((decimal)(totalMinutes / 60));
+        }
+
+        public async Task<decimal> CalculateOvertimeHoursAsync(decimal workingHours, DateTime date)
+        {
+            // Standard working hours per day (8 hours)
+            const decimal standardHours = 8;
+            
+            // Check if it's weekend (usually overtime)
+            var isWeekend = await IsWeekendAsync(date);
+            if (isWeekend)
+                return workingHours; // All weekend hours are overtime
+
+            // Calculate overtime for weekdays
+            return await Task.FromResult(workingHours > standardHours ? workingHours - standardHours : 0);
+        }
+
+        public async Task<(decimal TotalHours, decimal OvertimeHours)> GetMonthlyHoursAsync(int userId, int year, int month)
+        {
+            var startDate = new DateTime(year, month, 1);
+            var endDate = startDate.AddMonths(1).AddDays(-1);
+            
+            var timesheets = await GetByDateRangeAsync(userId, startDate, endDate);
+            
+            var totalHours = timesheets.Sum(t => t.WorkingHours);
+            var overtimeHours = timesheets.Sum(t => t.OvertimeHours);
+            
+            return (totalHours, overtimeHours);
         }
     }
 } 

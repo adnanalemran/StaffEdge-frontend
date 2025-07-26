@@ -18,6 +18,9 @@ namespace TimesheetManagement.DAL.Domain
         [Range(0, 24, ErrorMessage = "Working hours must be between 0 and 24")]
         public decimal WorkingHours { get; set; }
 
+        [Range(0, 24, ErrorMessage = "Overtime hours must be between 0 and 24")]
+        public decimal OvertimeHours { get; set; } = 0;
+
         [StringLength(500, ErrorMessage = "Task cannot exceed 500 characters")]
         public string Task { get; set; } = string.Empty;
 
@@ -32,6 +35,28 @@ namespace TimesheetManagement.DAL.Domain
 
         [ForeignKey("UserId")]
         public User? User { get; set; }
+
+        // Additional metadata fields
+        public bool IsWeekend { get; set; } = false;
+        public bool IsHoliday { get; set; } = false;
+        public string? HolidayName { get; set; }
+        
+        // Time tracking
+        public TimeOnly? CheckInTime { get; set; }
+        public TimeOnly? CheckOutTime { get; set; }
+        public TimeOnly? BreakStartTime { get; set; }
+        public TimeOnly? BreakEndTime { get; set; }
+        public decimal BreakHours { get; set; } = 0;
+        
+        // Location tracking (optional)
+        public string? WorkLocation { get; set; }
+        public string? IPAddress { get; set; }
+        
+        // Approval workflow
+        public TimesheetStatus Status { get; set; } = TimesheetStatus.Draft;
+        public int? ApprovedBy { get; set; }
+        public DateTime? ApprovedDate { get; set; }
+        public string? ApprovalComment { get; set; }
 
         public DateTime CreatedDate { get; set; } = DateTime.Now;
         public DateTime? UpdatedDate { get; set; }

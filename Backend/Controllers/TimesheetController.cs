@@ -160,5 +160,168 @@ namespace TimesheetManagement.API.Controllers
             
             return CustomResult(categories);
         }
+
+        // GET: api/timesheet/getstatuses
+        [HttpGet]
+        public IActionResult GetStatuses()
+        {
+            var statuses = Enum.GetValues(typeof(TimesheetStatus))
+                .Cast<TimesheetStatus>()
+                .Select(s => new { Value = (int)s, Name = s.ToString() })
+                .ToList();
+            
+            return CustomResult(statuses);
+        }
+
+        // GET: api/timesheet/getsummary/{userId}/{year}/{month}
+        [HttpGet("{userId}/{year}/{month}")]
+        [Authorize(Roles = "Admin,Employee")]
+        public async Task<IActionResult> GetSummary(int userId, int year, int month)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+            
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int currentUserId))
+            {
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+            }
+
+            // Non-admin users can only view their own summary
+            if (roleClaim?.Value != "Admin" && currentUserId != userId)
+            {
+                return CustomResult("You can only view your own timesheet summary", HttpStatusCode.Forbidden);
+            }
+
+            var (totalHours, overtimeHours) = await _timesheetService.GetMonthlyHoursAsync(userId, year, month);
+            var summary = new
+            {
+                UserId = userId,
+                Year = year,
+                Month = month,
+                TotalHours = totalHours,
+                OvertimeHours = overtimeHours,
+                RegularHours = totalHours - overtimeHours
+            };
+
+            return CustomResult(summary);
+        }
+
+        // POST: api/timesheet/approve
+        [HttpPost]
+        [Authorize(Roles = "Admin,Manager")]
+        public async Task<IActionResult> Approve([FromBody] TimesheetApprovalDto dto)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int approverId))
+            {
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+            }
+
+            var (success, error) = await _timesheetService.ApproveTimesheetAsync(dto.TimesheetId, approverId, dto.ApprovalComment);
+            
+            if (!success)
+            {
+                return CustomResult(error, HttpStatusCode.BadRequest);
+            }
+
+            return CustomResult("Timesheet approved successfully");
+        }
+
+        // POST: api/timesheet/reject
+        [HttpPost]
+        [Authorize(Roles = "Admin,Manager")]
+        public async Task<IActionResult> Reject([FromBody] TimesheetApprovalDto dto)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int approverId))
+            {
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+            }
+
+            var (success, error) = await _timesheetService.RejectTimesheetAsync(dto.TimesheetId, approverId, dto.ApprovalComment);
+            
+            if (!success)
+            {
+                return CustomResult(error, HttpStatusCode.BadRequest);
+            }
+
+            return CustomResult("Timesheet rejected successfully");
+        }
+
+        // POST: api/timesheet/bulkapprove
+        [HttpPost]
+        [Authorize(Roles = "Admin,Manager")]
+        public async Task<IActionResult> BulkApprove([FromBody] BulkTimesheetApprovalDto dto)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int approverId))
+            {
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+            }
+
+            var (success, error) = await _timesheetService.BulkApproveTimesheetsAsync(dto.TimesheetIds, approverId, dto.ApprovalComment);
+            
+            if (!success)
+            {
+                return CustomResult(error, HttpStatusCode.BadRequest);
+            }
+
+            return CustomResult($"{dto.TimesheetIds.Count} timesheets processed successfully");
+        }
+
+        // GET: api/timesheet/calculatehours
+        [HttpGet]
+        public async Task<IActionResult> CalculateHours([FromQuery] DateTime date, [FromQuery] string? checkIn, [FromQuery] string? checkOut, [FromQuery] string? breakStart = null, [FromQuery] string? breakEnd = null)
+        {
+            try
+            {
+                TimeOnly? checkInTime = string.IsNullOrEmpty(checkIn) ? null : TimeOnly.Parse(checkIn);
+                TimeOnly? checkOutTime = string.IsNullOrEmpty(checkOut) ? null : TimeOnly.Parse(checkOut);
+                TimeOnly? breakStartTime = string.IsNullOrEmpty(breakStart) ? null : TimeOnly.Parse(breakStart);
+                TimeOnly? breakEndTime = string.IsNullOrEmpty(breakEnd) ? null : TimeOnly.Parse(breakEnd);
+
+                var workingHours = await _timesheetService.CalculateWorkingHoursAsync(date, checkInTime, checkOutTime, breakStartTime, breakEndTime);
+                var overtimeHours = await _timesheetService.CalculateOvertimeHoursAsync(workingHours, date);
+                var isWeekend = await _timesheetService.IsWeekendAsync(date);
+                var (isHoliday, holidayName) = await _timesheetService.IsHolidayAsync(date);
+
+                var result = new
+                {
+                    WorkingHours = workingHours,
+                    OvertimeHours = overtimeHours,
+                    RegularHours = workingHours - overtimeHours,
+                    IsWeekend = isWeekend,
+                    IsHoliday = isHoliday,
+                    HolidayName = holidayName,
+                    BreakHours = breakStartTime.HasValue && breakEndTime.HasValue ? 
+                        (decimal)(breakEndTime.Value - breakStartTime.Value).TotalHours : 0
+                };
+
+                return CustomResult(result);
+            }
+            catch (FormatException)
+            {
+                return CustomResult("Invalid time format. Please use HH:mm format.", HttpStatusCode.BadRequest);
+            }
+        }
+
+        // GET: api/timesheet/checkweekendholiday/{date}
+        [HttpGet("{date}")]
+        public async Task<IActionResult> CheckWeekendHoliday(DateTime date)
+        {
+            var isWeekend = await _timesheetService.IsWeekendAsync(date);
+            var (isHoliday, holidayName) = await _timesheetService.IsHolidayAsync(date);
+
+            var result = new
+            {
+                Date = date.ToString("yyyy-MM-dd"),
+                IsWeekend = isWeekend,
+                IsHoliday = isHoliday,
+                HolidayName = holidayName,
+                IsWorkingDay = !isWeekend && !isHoliday
+            };
+
+            return CustomResult(result);
+        }
     }
 } 

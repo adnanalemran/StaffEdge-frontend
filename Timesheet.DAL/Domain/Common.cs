@@ -10,6 +10,29 @@ namespace TimesheetManagement.DAL.Domain
     {
         Absent = 1,
         Present = 2,
-        Leave = 3
+        Leave = 3,
+        Sick = 4,
+        Vacation = 5,
+        Training = 6,
+        Meeting = 7,
+        Remote = 8
+    }
+
+    public enum TimesheetStatus
+    {
+        Draft = 1,
+        Submitted = 2,
+        Approved = 3,
+        Rejected = 4,
+        Revised = 5
+    }
+
+    public enum WorkLocation
+    {
+        Office = 1,
+        Home = 2,
+        Client = 3,
+        Travel = 4,
+        Other = 5
     }
 }
