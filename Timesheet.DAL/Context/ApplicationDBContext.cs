@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.SqlServer; // Add this using directive for UseSqlServer extension method
+using TimesheetManagement.DAL.Domain;
 
 namespace TimesheetManagement.DAL.Domain.Context
 {
@@ -15,6 +16,7 @@ namespace TimesheetManagement.DAL.Domain.Context
         public DbSet<User> Users { get; set; }
         public DbSet<Timesheet> Timesheets { get; set; }
         public DbSet<WorkingDay> WorkingDays { get; set; }
+        public DbSet<Holiday> Holidays { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

@@ -45,12 +45,14 @@ namespace TimesheetManagement.API
             builder.Services.AddTransient<ITimesheetRepository, TimesheetRepository>();
             builder.Services.AddTransient<IWorkingDayRepository, WorkingDayRepository>();
             builder.Services.AddTransient<IRoleManagementRepository, RoleManagementRepository>();
+            builder.Services.AddTransient<TimesheetManagement.DAL.Interface.IHolidayRepository, TimesheetManagement.DAL.Repositories.HolidayRepository>();
 
             // Register services
             builder.Services.AddTransient<IUserService, UserService>();
             builder.Services.AddTransient<ITimesheetService, TimesheetService>();
             builder.Services.AddTransient<IWorkingDayService, WorkingDayService>();
             builder.Services.AddTransient<IRoleManagementService, RoleManagementService>();
+            builder.Services.AddTransient<TimesheetManagement.BLL.Interface.IHolidayService, TimesheetManagement.BLL.Services.HolidayService>();
 
             // Register AutoMapper
             builder.Services.AddAutoMapper(typeof(Program));
