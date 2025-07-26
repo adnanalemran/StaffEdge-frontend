@@ -185,8 +185,8 @@ namespace TimesheetManagement.BLL.Services
             return role switch
             {
                 Role.Admin => "Administrator",
+                Role.Manager => "Manager",
                 Role.User => "User",
-                Role.Guest => "Guest",
                 _ => "Unknown"
             };
         }
@@ -196,8 +196,8 @@ namespace TimesheetManagement.BLL.Services
             return role switch
             {
                 Role.Admin => "Full system access with administrative privileges",
+                Role.Manager => "Management access with team oversight privileges",
                 Role.User => "Standard user with basic system access",
-                Role.Guest => "Limited access with read-only permissions",
                 _ => "Unknown role"
             };
         }
