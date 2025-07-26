@@ -347,6 +347,11 @@ const RoleManagement: React.FC = () => {
             loading={loading}
             emptyMessage="No users found. Try adjusting your search criteria or add new users to the system."
             className="min-h-[400px]"
+            pagination={true}
+            pageSize={10}
+            showSerialNumber={true}
+            pageSizeOptions={[5, 10, 25, 50]}
+            showPaginationInfo={true}
           />
         </div>
 

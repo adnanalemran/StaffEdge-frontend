@@ -25,9 +25,7 @@ import WeatherPage from "../pages/Weather/WeatherPage";
 import HelpInfoPage from "../pages/HelpInfo/HelpInfoPage";
 import AboutUsPage from "../pages/AboutUs/AboutUsPage";
 
-import Complaints from "../pages/complaint/Complaints";
-import AddComplaint from "../pages/complaint/AddComplaint";
-import EditComplaint from "../pages/complaint/EditComplaint";
+
 import { WeekendPage } from "../pages/Weekend/WeekendPage";
 import RoleManagement from "../pages/RoleManagement";
 
@@ -48,11 +46,7 @@ export default function App() {
           <Route path="/weekend" element={<WeekendPage />} />
           <Route path="/role-management" element={<RoleManagement />} />
           <Route path="/bar-chart" element={<BarChart />} />
-          
-          {/* Common routes for all roles */}
-          <Route path="/complaints" element={<Complaints />} />
-          <Route path="/complaints/add" element={<AddComplaint />} />
-          <Route path="/complaints/:id/edit" element={<EditComplaint />} />
+         
           
           {/* UI Elements routes */}
           {/* UI Elements routes */}

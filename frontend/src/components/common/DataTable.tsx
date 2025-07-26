@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { LuInbox } from 'react-icons/lu';
+import { LuInbox, LuChevronLeft, LuChevronRight, LuChevronsLeft, LuChevronsRight } from 'react-icons/lu';
 import Loader from './Loader';
 
 // Define interfaces for TypeScript
@@ -17,6 +17,14 @@ interface TablesProps<T = object> {
   emptyMessage?: string;
   showSerialNumber?: boolean;
   className?: string;
+  // Pagination props
+  pagination?: boolean;
+  pageSize?: number;
+  currentPage?: number;
+  onPageChange?: (page: number) => void;
+  pageSizeOptions?: number[];
+  onPageSizeChange?: (pageSize: number) => void;
+  showPaginationInfo?: boolean;
 }
 
 const DataTable = <T extends object>({
@@ -25,8 +33,60 @@ const DataTable = <T extends object>({
   loading = false,
   emptyMessage = "No data available",
   showSerialNumber = false,
-  className = ""
+  className = "",
+  // Pagination props with defaults
+  pagination = false,
+  pageSize = 10,
+  currentPage = 1,
+  onPageChange,
+  pageSizeOptions = [5, 10, 25, 50, 100],
+  onPageSizeChange,
+  showPaginationInfo = true
 }: TablesProps<T>) => {
+  // Internal pagination state if not controlled externally
+  const [internalCurrentPage, setInternalCurrentPage] = useState(currentPage);
+  const [internalPageSize, setInternalPageSize] = useState(pageSize);
+
+  // Use internal state if external handlers not provided
+  const currentPageValue = onPageChange ? currentPage : internalCurrentPage;
+  const currentPageSize = onPageSizeChange ? pageSize : internalPageSize;
+
+  // Calculate pagination values
+  const totalItems = data.length;
+  const totalPages = Math.ceil(totalItems / currentPageSize);
+  const startIndex = (currentPageValue - 1) * currentPageSize;
+  const endIndex = Math.min(startIndex + currentPageSize, totalItems);
+  
+  // Get current page data
+  const paginatedData = pagination ? data.slice(startIndex, endIndex) : data;
+  
+  // Update internal state when props change
+  useEffect(() => {
+    setInternalCurrentPage(currentPage);
+  }, [currentPage]);
+
+  useEffect(() => {
+    setInternalPageSize(pageSize);
+  }, [pageSize]);
+
+  // Handle page change
+  const handlePageChange = (newPage: number) => {
+    if (onPageChange) {
+      onPageChange(newPage);
+    } else {
+      setInternalCurrentPage(newPage);
+    }
+  };
+
+  // Handle page size change
+  const handlePageSizeChange = (newPageSize: number) => {
+    if (onPageSizeChange) {
+      onPageSizeChange(newPageSize);
+    } else {
+      setInternalPageSize(newPageSize);
+      setInternalCurrentPage(1); // Reset to first page when page size changes
+    }
+  };
   if (loading) {
     return (
       <div className="flex justify-center items-center py-8">
@@ -45,48 +105,153 @@ const DataTable = <T extends object>({
   }
 
   return (
-    <div className={`overflow-x-auto ${className}`}>
-      <table className="min-w-full bg-white border border-gray-200 rounded-lg shadow-sm">
-        <thead className="bg-gray-50">
-          <tr>
-            {showSerialNumber && (
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                #
-              </th>
-            )}
-            {columns.map((column) => (
-              <th
-                key={column.key}
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                {typeof column.header === 'string' ? column.header : column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
-          {data.map((row, index) => (
-            <tr key={index} className="hover:bg-gray-50 transition-colors duration-200">
+    <div className={className}>
+      <div className="overflow-x-auto">
+        <table className="min-w-full bg-white border border-gray-200 rounded-lg shadow-sm">
+          <thead className="bg-gray-50">
+            <tr>
               {showSerialNumber && (
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {index + 1}
-                </td>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  #
+                </th>
               )}
               {columns.map((column) => (
-                <td
+                <th
                   key={column.key}
-                  className="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
-                  {column.render 
-                    ? column.render((row as Record<string, unknown>)[column.key], row)
-                    : String((row as Record<string, unknown>)[column.key] ?? '')
-                  }
-                </td>
+                  {typeof column.header === 'string' ? column.header : column.header}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {paginatedData.map((row, index) => (
+              <tr key={index} className="hover:bg-gray-50 transition-colors duration-200">
+                {showSerialNumber && (
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {pagination ? startIndex + index + 1 : index + 1}
+                  </td>
+                )}
+                {columns.map((column) => (
+                  <td
+                    key={column.key}
+                    className="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+                  >
+                    {column.render 
+                      ? column.render((row as Record<string, unknown>)[column.key], row)
+                      : String((row as Record<string, unknown>)[column.key] ?? '')
+                    }
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination Controls */}
+      {pagination && totalItems > 0 && (
+        <div className="bg-white px-4 py-3 border-t border-gray-200 sm:px-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            {/* Pagination Info */}
+            {showPaginationInfo && (
+              <div className="flex items-center gap-4">
+                <div className="text-sm text-gray-700">
+                  Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
+                  <span className="font-medium">{endIndex}</span> of{' '}
+                  <span className="font-medium">{totalItems}</span> results
+                </div>
+                
+                {/* Page Size Selector */}
+                <div className="flex items-center gap-2">
+                  <label className="text-sm text-gray-700">Show:</label>
+                  <select
+                    value={currentPageSize}
+                    onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                    className="border border-gray-300 rounded-md px-2 py-1 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    {pageSizeOptions.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {/* Navigation Buttons */}
+            <div className="flex items-center gap-2">
+              {/* First Page */}
+              <button
+                onClick={() => handlePageChange(1)}
+                disabled={currentPageValue === 1}
+                className="p-2 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <LuChevronsLeft className="w-4 h-4" />
+              </button>
+
+              {/* Previous Page */}
+              <button
+                onClick={() => handlePageChange(currentPageValue - 1)}
+                disabled={currentPageValue === 1}
+                className="p-2 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <LuChevronLeft className="w-4 h-4" />
+              </button>
+
+              {/* Page Numbers */}
+              <div className="flex items-center gap-1">
+                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  let pageNumber;
+                  if (totalPages <= 5) {
+                    pageNumber = i + 1;
+                  } else if (currentPageValue <= 3) {
+                    pageNumber = i + 1;
+                  } else if (currentPageValue >= totalPages - 2) {
+                    pageNumber = totalPages - 4 + i;
+                  } else {
+                    pageNumber = currentPageValue - 2 + i;
+                  }
+
+                  return (
+                    <button
+                      key={pageNumber}
+                      onClick={() => handlePageChange(pageNumber)}
+                      className={`px-3 py-1 text-sm rounded-md ${
+                        currentPageValue === pageNumber
+                          ? 'bg-blue-600 text-white'
+                          : 'text-gray-700 hover:bg-gray-100'
+                      }`}
+                    >
+                      {pageNumber}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Next Page */}
+              <button
+                onClick={() => handlePageChange(currentPageValue + 1)}
+                disabled={currentPageValue === totalPages}
+                className="p-2 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <LuChevronRight className="w-4 h-4" />
+              </button>
+
+              {/* Last Page */}
+              <button
+                onClick={() => handlePageChange(totalPages)}
+                disabled={currentPageValue === totalPages}
+                className="p-2 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <LuChevronsRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -104,7 +269,15 @@ DataTable.propTypes = {
   loading: PropTypes.bool,
   emptyMessage: PropTypes.string,
   showSerialNumber: PropTypes.bool,
-  className: PropTypes.string
+  className: PropTypes.string,
+  // Pagination PropTypes
+  pagination: PropTypes.bool,
+  pageSize: PropTypes.number,
+  currentPage: PropTypes.number,
+  onPageChange: PropTypes.func,
+  pageSizeOptions: PropTypes.arrayOf(PropTypes.number),
+  onPageSizeChange: PropTypes.func,
+  showPaginationInfo: PropTypes.bool
 };
 
 export default DataTable;
