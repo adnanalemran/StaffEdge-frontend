@@ -276,5 +276,64 @@ namespace TimesheetManagement.BLL.Services
             
             return (totalHours, overtimeHours);
         }
+
+        // TimeSheet Module specific methods
+        public async Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetCurrentMonthTimesheetsAsync(int userId)
+        {
+            var now = DateTime.Now;
+            var startDate = new DateTime(now.Year, now.Month, 1);
+            var endDate = startDate.AddMonths(1).AddDays(-1);
+            
+            return await GetByDateRangeAsync(userId, startDate, endDate);
+        }
+
+        public async Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetAllUsersTimesheetsAsync(DateTime startDate, DateTime endDate)
+        {
+            return await Task.FromResult(Get(t => t.Date >= startDate && t.Date <= endDate)
+                .OrderByDescending(t => t.Date)
+                .ThenBy(t => t.UserId));
+        }
+
+        public async Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetTimesheetsByMonthAsync(int? userId, int year, int month)
+        {
+            var startDate = new DateTime(year, month, 1);
+            var endDate = startDate.AddMonths(1).AddDays(-1);
+            
+            if (userId.HasValue)
+            {
+                return await GetByDateRangeAsync(userId.Value, startDate, endDate);
+            }
+            else
+            {
+                return await GetAllUsersTimesheetsAsync(startDate, endDate);
+            }
+        }
+
+        public async Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetTimesheetsByDateRangeAsync(int? userId, DateTime startDate, DateTime endDate)
+        {
+            if (userId.HasValue)
+            {
+                return await GetByDateRangeAsync(userId.Value, startDate, endDate);
+            }
+            else
+            {
+                return await GetAllUsersTimesheetsAsync(startDate, endDate);
+            }
+        }
+
+        public async Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetTimesheetsBySpecificDateAsync(int? userId, DateTime specificDate)
+        {
+            if (userId.HasValue)
+            {
+                return await Task.FromResult(Get(t => t.UserId == userId.Value && t.Date.Date == specificDate.Date)
+                    .OrderByDescending(t => t.CreatedDate));
+            }
+            else
+            {
+                return await Task.FromResult(Get(t => t.Date.Date == specificDate.Date)
+                    .OrderBy(t => t.UserId)
+                    .ThenByDescending(t => t.CreatedDate));
+            }
+        }
     }
 } 

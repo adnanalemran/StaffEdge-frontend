@@ -33,5 +33,12 @@ namespace TimesheetManagement.BLL.Interface
         
         // Reporting
         Task<(decimal TotalHours, decimal OvertimeHours)> GetMonthlyHoursAsync(int userId, int year, int month);
+        
+        // TimeSheet Module specific methods
+        Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetCurrentMonthTimesheetsAsync(int userId);
+        Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetAllUsersTimesheetsAsync(DateTime startDate, DateTime endDate);
+        Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetTimesheetsByMonthAsync(int? userId, int year, int month);
+        Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetTimesheetsByDateRangeAsync(int? userId, DateTime startDate, DateTime endDate);
+        Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetTimesheetsBySpecificDateAsync(int? userId, DateTime specificDate);
     }
 } 
