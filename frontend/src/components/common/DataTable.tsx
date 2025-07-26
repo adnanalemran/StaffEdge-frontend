@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import PropTypes from 'prop-types';
-import { LuInbox, LuChevronLeft, LuChevronRight, LuChevronsLeft, LuChevronsRight } from 'react-icons/lu';
+import { LuInbox, LuChevronLeft, LuChevronRight, LuChevronsLeft, LuChevronsRight, LuSearch, LuX } from 'react-icons/lu';
 import Loader from './Loader';
 
 // Define interfaces for TypeScript
@@ -25,6 +25,13 @@ interface TablesProps<T = object> {
   pageSizeOptions?: number[];
   onPageSizeChange?: (pageSize: number) => void;
   showPaginationInfo?: boolean;
+  // Search props
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
+  searchableColumns?: string[];
+  showSearchBar?: boolean;
 }
 
 const DataTable = <T extends object>({
@@ -41,24 +48,55 @@ const DataTable = <T extends object>({
   onPageChange,
   pageSizeOptions = [5, 10, 25, 50, 100],
   onPageSizeChange,
-  showPaginationInfo = true
+  showPaginationInfo = true,
+  // Search props with defaults
+  searchable = false,
+  searchPlaceholder = "Search...",
+  searchValue = "",
+  onSearchChange,
+  searchableColumns = [],
+  showSearchBar = true
 }: TablesProps<T>) => {
   // Internal pagination state if not controlled externally
   const [internalCurrentPage, setInternalCurrentPage] = useState(currentPage);
   const [internalPageSize, setInternalPageSize] = useState(pageSize);
+  
+  // Internal search state if not controlled externally
+  const [internalSearchValue, setInternalSearchValue] = useState(searchValue);
 
   // Use internal state if external handlers not provided
   const currentPageValue = onPageChange ? currentPage : internalCurrentPage;
   const currentPageSize = onPageSizeChange ? pageSize : internalPageSize;
+  const currentSearchValue = onSearchChange ? searchValue : internalSearchValue;
 
-  // Calculate pagination values
-  const totalItems = data.length;
+  // Filter data based on search
+  const filteredData = useMemo(() => {
+    if (!searchable || !currentSearchValue.trim()) {
+      return data;
+    }
+
+    const searchTerm = currentSearchValue.toLowerCase();
+    const columnsToSearch = searchableColumns.length > 0 
+      ? searchableColumns 
+      : columns.map(col => col.key);
+
+    return data.filter((row) => {
+      return columnsToSearch.some((columnKey) => {
+        const value = (row as Record<string, unknown>)[columnKey];
+        if (value == null) return false;
+        return String(value).toLowerCase().includes(searchTerm);
+      });
+    });
+  }, [data, currentSearchValue, searchable, searchableColumns, columns]);
+
+  // Calculate pagination values using filtered data
+  const totalItems = filteredData.length;
   const totalPages = Math.ceil(totalItems / currentPageSize);
   const startIndex = (currentPageValue - 1) * currentPageSize;
   const endIndex = Math.min(startIndex + currentPageSize, totalItems);
   
-  // Get current page data
-  const paginatedData = pagination ? data.slice(startIndex, endIndex) : data;
+  // Get current page data from filtered data
+  const paginatedData = pagination ? filteredData.slice(startIndex, endIndex) : filteredData;
   
   // Update internal state when props change
   useEffect(() => {
@@ -68,6 +106,21 @@ const DataTable = <T extends object>({
   useEffect(() => {
     setInternalPageSize(pageSize);
   }, [pageSize]);
+
+  useEffect(() => {
+    setInternalSearchValue(searchValue);
+  }, [searchValue]);
+
+  // Reset to first page when search changes
+  useEffect(() => {
+    if (searchable && currentSearchValue) {
+      if (onPageChange) {
+        onPageChange(1);
+      } else {
+        setInternalCurrentPage(1);
+      }
+    }
+  }, [currentSearchValue, searchable, onPageChange]);
 
   // Handle page change
   const handlePageChange = (newPage: number) => {
@@ -87,6 +140,15 @@ const DataTable = <T extends object>({
       setInternalCurrentPage(1); // Reset to first page when page size changes
     }
   };
+
+  // Handle search change
+  const handleSearchChange = (newSearchValue: string) => {
+    if (onSearchChange) {
+      onSearchChange(newSearchValue);
+    } else {
+      setInternalSearchValue(newSearchValue);
+    }
+  };
   if (loading) {
     return (
       <div className="flex justify-center items-center py-8">
@@ -95,20 +157,66 @@ const DataTable = <T extends object>({
     );
   }
 
-  if (!data || data.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center py-12 text-gray-500">
-        <LuInbox className="w-16 h-16 mb-4 text-gray-300" />
-        <p className="text-lg font-medium">{emptyMessage}</p>
-      </div>
-    );
-  }
-
   return (
     <div className={className}>
-      <div className="overflow-x-auto">
-        <table className="min-w-full bg-white border border-gray-200 rounded-lg shadow-sm">
-          <thead className="bg-gray-50">
+      {/* Search Bar */}
+      {searchable && showSearchBar && (
+        <div className="mb-4">
+          <div className="relative max-w-md">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <LuSearch className="h-5 w-5 text-gray-400" />
+            </div>
+            <input
+              type="text"
+              placeholder={searchPlaceholder}
+              value={currentSearchValue}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            />
+            {currentSearchValue && (
+              <button
+                onClick={() => handleSearchChange("")}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+              >
+                <LuX className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+              </button>
+            )}
+          </div>
+          {searchable && currentSearchValue && (
+            <p className="mt-2 text-sm text-gray-600">
+              Found {totalItems} result{totalItems !== 1 ? 's' : ''} for "{currentSearchValue}"
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Empty State */}
+      {(!filteredData || filteredData.length === 0) && !loading && (
+        <div className="flex flex-col items-center justify-center py-12 text-gray-500">
+          <LuInbox className="w-16 h-16 mb-4 text-gray-300" />
+          <p className="text-lg font-medium">
+            {searchable && currentSearchValue 
+              ? `No results found for "${currentSearchValue}"` 
+              : emptyMessage
+            }
+          </p>
+          {searchable && currentSearchValue && (
+            <button
+              onClick={() => handleSearchChange("")}
+              className="mt-2 text-blue-600 hover:text-blue-800 text-sm"
+            >
+              Clear search
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Table */}
+      {filteredData && filteredData.length > 0 && (
+        <>
+          <div className="overflow-x-auto">
+            <table className="min-w-full bg-white border border-gray-200 rounded-lg shadow-sm">
+              <thead className="bg-gray-50">
             <tr>
               {showSerialNumber && (
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -252,6 +360,8 @@ const DataTable = <T extends object>({
           </div>
         </div>
       )}
+        </>
+      )}
     </div>
   );
 };
@@ -277,7 +387,14 @@ DataTable.propTypes = {
   onPageChange: PropTypes.func,
   pageSizeOptions: PropTypes.arrayOf(PropTypes.number),
   onPageSizeChange: PropTypes.func,
-  showPaginationInfo: PropTypes.bool
+  showPaginationInfo: PropTypes.bool,
+  // Search PropTypes
+  searchable: PropTypes.bool,
+  searchPlaceholder: PropTypes.string,
+  searchValue: PropTypes.string,
+  onSearchChange: PropTypes.func,
+  searchableColumns: PropTypes.arrayOf(PropTypes.string),
+  showSearchBar: PropTypes.bool
 };
 
 export default DataTable;
