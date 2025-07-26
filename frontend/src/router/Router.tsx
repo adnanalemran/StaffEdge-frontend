@@ -34,7 +34,8 @@ import RoleManagement from "../pages/RoleManagement";
 
 export default function App() {
   const { getRole } = useAuth();
-  console.log("getRole", getRole());
+  console.log("Current user role:", getRole());
+
   return (
     <Router>
       <ScrollToTop />
@@ -42,46 +43,23 @@ export default function App() {
 
         <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
           <Route index path="/" element={<Home />} />
-          {
-            //Administrator
-            getRole() === 1 && (<>
-
-              <Route path="/weekend" element={<WeekendPage />} />
-              <Route path="/role-management" element={<RoleManagement />} />
-              <Route path="/bar-chart" element={<BarChart />} />
-              <Route path="/complaints" element={<Complaints />} />
-              <Route path="/complaints/add" element={<AddComplaint />} />
-              <Route path="/complaints/:id/edit" element={<EditComplaint />} />
-            </>
-            )}
-
-          {
-            getRole() === 2 && (<>
-              <Route path="/alerts" element={<Alerts />} />
-              <Route path="/avatars" element={<Avatars />} />
-              <Route path="/badge" element={<Badges />} />
-              <Route path="/buttons" element={<Buttons />} />
-              <Route path="/complaints" element={<Complaints />} />
-              <Route path="/complaints/add" element={<AddComplaint />} />
-              <Route path="/complaints/:id/edit" element={<EditComplaint />} />
-            </>
-            )}
-
-          {
-            getRole() === 3 && (<>
-              <Route path="/alerts" element={<Alerts />} />
-              <Route path="/avatars" element={<Avatars />} />
-              <Route path="/badge" element={<Badges />} />
-              <Route path="/buttons" element={<Buttons />} />
-              <Route path="/complaints" element={<Complaints />} />
-              <Route path="/complaints/add" element={<AddComplaint />} />
-              <Route path="/complaints/:id/edit" element={<EditComplaint />} />
-            </>
-            )}
-
-
-
-
+          
+          {/* Admin-only routes */}
+          <Route path="/weekend" element={<WeekendPage />} />
+          <Route path="/role-management" element={<RoleManagement />} />
+          <Route path="/bar-chart" element={<BarChart />} />
+          
+          {/* Common routes for all roles */}
+          <Route path="/complaints" element={<Complaints />} />
+          <Route path="/complaints/add" element={<AddComplaint />} />
+          <Route path="/complaints/:id/edit" element={<EditComplaint />} />
+          
+          {/* UI Elements routes */}
+          {/* UI Elements routes */}
+          <Route path="/alerts" element={<Alerts />} />
+          <Route path="/avatars" element={<Avatars />} />
+          <Route path="/badge" element={<Badges />} />
+          <Route path="/buttons" element={<Buttons />} />
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />
@@ -92,18 +70,13 @@ export default function App() {
           <Route path="/about-us" element={<AboutUsPage />} />
 
           {/* Ui Elements */}
-
           <Route path="/soon" element={<Blank />} />
 
           {/* Forms */}
           <Route path="/form-elements" element={<FormElements />} />
 
-
-
           {/* Ui Elements */}
-
           <Route path="/images" element={<Images />} />
-
 
           {/* Charts */}
 

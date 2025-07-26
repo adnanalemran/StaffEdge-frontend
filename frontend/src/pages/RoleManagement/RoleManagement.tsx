@@ -43,9 +43,17 @@ const RoleManagement: React.FC = () => {
       setFilteredUsers(usersData);
       setAvailableRoles(rolesData);
       setRoleStats(statsData);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error loading role management data:', error);
-      alert('Failed to load role management data');
+      const err = error as { response?: { status?: number } };
+      if (err.response?.status === 401) {
+        alert('Authentication required. Please login as an administrator.');
+        window.location.href = '/signin';
+      } else if (err.response?.status === 403) {
+        alert('Access denied. Only administrators can access role management.');
+      } else {
+        alert('Failed to load role management data. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
