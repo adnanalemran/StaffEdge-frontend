@@ -31,7 +31,7 @@ export const adminMainMenu: NavItem[] = [
     icon: <IoSettingsOutline />,
     subItems: [
       { name: "Weekend Settings", path: "/weekend" },
-      { name: "Holiday Management", path: "/holidays" },
+      { name: "Holiday Management", path: "/holiday-management" },
       
     ],
   },

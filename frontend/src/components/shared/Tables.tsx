@@ -7,7 +7,7 @@ import React from 'react';
 interface Column {
   title: string;
   dataIndex: string;
-  render?: (row: any) => JSX.Element;
+  render?: (row: any) => React.ReactElement;
 }
 
 interface Props extends React.HTMLAttributes<HTMLDivElement> {

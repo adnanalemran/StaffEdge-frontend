@@ -28,6 +28,7 @@ import AboutUsPage from "../pages/AboutUs/AboutUsPage";
 
 import { WeekendPage } from "../pages/Weekend/WeekendPage";
 import RoleManagement from "../pages/RoleManagement";
+import HolidayManagement from "../pages/HolidayManagement";
 
 
 export default function App() {
@@ -45,6 +46,7 @@ export default function App() {
           {/* Admin-only routes */}
           <Route path="/weekend" element={<WeekendPage />} />
           <Route path="/role-management" element={<RoleManagement />} />
+          <Route path="/holiday-management" element={<HolidayManagement />} />
           <Route path="/bar-chart" element={<BarChart />} />
          
           
