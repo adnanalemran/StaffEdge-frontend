@@ -1,4 +1,4 @@
-import { PencilIcon, TrashBinIcon } from '../../icons';
+import { FaEdit, FaTrash } from 'react-icons/fa';
 import { Holiday } from '../../pages/Holiday/HolidayManagement';
 
 interface HolidayTableProps {
@@ -153,7 +153,7 @@ export default function HolidayTable({ holidays, isLoading, onEdit, onDelete }: 
                         className="text-brand-600 hover:text-brand-900 dark:text-brand-400 dark:hover:text-brand-300"
                         title="Edit holiday"
                       >
-                        <PencilIcon className="w-4 h-4" />
+                        <FaEdit className="w-4 h-4" />
                       </button>
                     )}
                     {onDelete && (
@@ -162,7 +162,7 @@ export default function HolidayTable({ holidays, isLoading, onEdit, onDelete }: 
                         className="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
                         title="Delete holiday"
                       >
-                        <TrashBinIcon className="w-4 h-4" />
+                        <FaTrash className="w-4 h-4" />
                       </button>
                     )}
                   </div>

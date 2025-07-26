@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'react-toastify';
 import PageMeta from '../../components/common/PageMeta';
 import Button from '../../components/ui/button/Button';
-import { PlusIcon } from '../../icons';
+import { FaPlus } from 'react-icons/fa';
 import HolidayForm from '../../components/holiday/HolidayForm';
 import HolidayTable from '../../components/holiday/HolidayTable';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
@@ -159,7 +159,7 @@ export default function HolidayManagement() {
               onClick={handleCreateHoliday}
               className="flex items-center gap-2"
             >
-              <PlusIcon className="w-4 h-4" />
+              <FaPlus className="w-4 h-4" />
               Add Holiday
             </Button>
           )}

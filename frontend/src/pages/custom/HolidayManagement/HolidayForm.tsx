@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CloseIcon } from '../../../icons';
+import { FaTimes } from 'react-icons/fa';
 import Button from '../../../components/ui/button/Button';
 import Input from '../../../components/form/input/InputField';
 import Label from '../../../components/form/Label';
@@ -81,7 +81,7 @@ export default function HolidayForm({ holiday, onSubmit, onCancel }: HolidayForm
             onClick={onCancel}
             className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
           >
-            <CloseIcon className="w-6 h-6" />
+            <FaTimes className="w-6 h-6" />
           </button>
         </div>
 

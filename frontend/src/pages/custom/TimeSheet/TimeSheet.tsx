@@ -4,7 +4,7 @@ import ComponentCard from "../../../components/common/ComponentCard";
 import PageMeta from "../../../components/common/PageMeta";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "../../../components/ui/table";
 import axios from "axios";
-import { PencilIcon, TrashBinIcon } from "../../../icons";
+import { FaEdit, FaTrash } from 'react-icons/fa';
 import { Modal } from "../../../components/ui/modal";
 import { useModal } from "../../../hooks/useModal";
 import Label from "../../../components/form/Label";
@@ -265,8 +265,8 @@ export default function TimeSheet() {
                                             </TableCell>
                                             <TableCell className="px-4 py-3 text-gray-500 text-theme-sm dark:text-gray-400">
                                                 <div className="flex gap-2 items-center">
-                                                    <PencilIcon onClick={() => handleEdit(order)} className="w-6 h-6 text-gray-700 cursor-pointer" />
-                                                    <TrashBinIcon onClick={() => handleDelete(order?.id)} className="w-6 h-6 text-red-700 cursor-pointer" />
+                                                    <FaEdit onClick={() => handleEdit(order)} className="w-6 h-6 text-gray-700 cursor-pointer" />
+                                                    <FaTrash onClick={() => handleDelete(order?.id)} className="w-6 h-6 text-red-700 cursor-pointer" />
                                                 </div>
                                             </TableCell>
                                         </TableRow>
