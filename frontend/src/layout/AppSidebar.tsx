@@ -17,52 +17,51 @@ import {
 } from "../icons";
 import { useSidebar } from "../context/SidebarContext";
 import SidebarWidget from "./SidebarWidget";
-
-type NavItem = {
-  name: string;
-  icon: React.ReactNode;
-  path?: string;
-  subItems?: { name: string; path: string;}[];
-};
+import { ROUTES, type NavItem } from "../routes";
 
 const navItems: NavItem[] = [
   {
     icon: <GridIcon />,
     name: "Dashboard",
-    path:"/"
-    // subItems: [{ name: "Ecommerce", path: "/", }],
+    path: ROUTES.HOME
+    // subItems: [{ name: "Ecommerce", path: ROUTES.HOME, }],
   },
   {
     name: "Time Sheet",
     icon: <TableIcon />,
-    path:"/time-sheet"
+    path: ROUTES.TIME_SHEET
+  },
+  {
+    name: "Holiday Management",
+    icon: <CalenderIcon />,
+    path: ROUTES.HOLIDAY_MANAGEMENT
   },
   {
     icon: <CalenderIcon />,
     name: "Calendar",
-    path: "/calendar",
+    path: ROUTES.CALENDAR,
   },
   {
     icon: <UserCircleIcon />,
     name: "User Profile",
-    path: "/profile",
+    path: ROUTES.PROFILE,
   },
   {
     name: "Forms",
     icon: <ListIcon />,
-    subItems: [{ name: "Form Elements", path: "/form-elements", }],
+    subItems: [{ name: "Form Elements", path: ROUTES.FORM_ELEMENTS, }],
   },
   {
     name: "Tables",
     icon: <TableIcon />,
-    subItems: [{ name: "Basic Tables", path: "/basic-tables", }],
+    subItems: [{ name: "Basic Tables", path: ROUTES.BASIC_TABLES, }],
   },
   {
     name: "Pages",
     icon: <PageIcon />,
     subItems: [
-      { name: "Blank Page", path: "/blank", },
-      { name: "404 Error", path: "/error-404", },
+      { name: "Blank Page", path: ROUTES.BLANK, },
+      { name: "404 Error", path: ROUTES.ERROR_404, },
     ],
   },
 ];
@@ -72,28 +71,28 @@ const othersItems: NavItem[] = [
     icon: <PieChartIcon />,
     name: "Charts",
     subItems: [
-      { name: "Line Chart", path: "/line-chart", },
-      { name: "Bar Chart", path: "/bar-chart", },
+      { name: "Line Chart", path: ROUTES.LINE_CHART, },
+      { name: "Bar Chart", path: ROUTES.BAR_CHART, },
     ],
   },
   {
     icon: <BoxCubeIcon />,
     name: "UI Elements",
     subItems: [
-      { name: "Alerts", path: "/alerts", },
-      { name: "Avatar", path: "/avatars", },
-      { name: "Badge", path: "/badge", },
-      { name: "Buttons", path: "/buttons", },
-      { name: "Images", path: "/images", },
-      { name: "Videos", path: "/videos", },
+      { name: "Alerts", path: ROUTES.ALERTS, },
+      { name: "Avatar", path: ROUTES.AVATARS, },
+      { name: "Badge", path: ROUTES.BADGES, },
+      { name: "Buttons", path: ROUTES.BUTTONS, },
+      { name: "Images", path: ROUTES.IMAGES, },
+      { name: "Videos", path: ROUTES.VIDEOS, },
     ],
   },
   {
     icon: <PlugInIcon />,
     name: "Authentication",
     subItems: [
-      { name: "Sign In", path: "/signin", },
-      { name: "Sign Up", path: "/signup", },
+      { name: "Sign In", path: ROUTES.LOGIN, },
+      { name: "Sign Up", path: ROUTES.SIGNUP, },
     ],
   },
 ];

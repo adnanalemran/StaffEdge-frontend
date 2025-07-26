@@ -23,6 +23,9 @@ import PrivateRoute from "./components/auth/PrivateRoute";
 import TimeSheet from "./pages/custom/TimeSheet/TimeSheet";
 import IconGallery from "./icons/IconGallery";
 import HolidayManagement from "./pages/custom/HolidayManagement/HolidayManagement";
+import EnhancedPrivateRoute from "./components/auth/EnhancedPrivateRoute";
+import { ROUTES } from "./routes/routes";
+import { USER_ROLES } from "./constants/roles";
 
 export default function App() {
   return (
@@ -32,41 +35,50 @@ export default function App() {
         <Routes>
           {/* Dashboard Layout */}
           <Route element={<AppLayout />}>
-            <Route index path="/" element={<PrivateRoute><Home /></PrivateRoute>} />
-            {/* <Route index path="/time-sheet" element={<PrivateRoute><TimeSheet /></PrivateRoute>} /> */}
-            <Route index path="/time-sheet" element={<TimeSheet />} />
+            <Route index path={ROUTES.HOME} element={<PrivateRoute><Home /></PrivateRoute>} />
+            {/* <Route index path={ROUTES.TIME_SHEET} element={<PrivateRoute><TimeSheet /></PrivateRoute>} /> */}
+            <Route index path={ROUTES.TIME_SHEET} element={<TimeSheet />} />
+            <Route path={ROUTES.HOLIDAY_MANAGEMENT} element={
+              <EnhancedPrivateRoute 
+                requiredRoles={[USER_ROLES.ADMIN, USER_ROLES.USER]}
+                autoLogout={true}
+                showUnauthorizedToast={true}
+              >
+                <HolidayManagement />
+              </EnhancedPrivateRoute>
+            } />
 
             {/* Others Page */}
-            <Route path="/profile" element={<UserProfiles />} />
-            <Route path="/calendar" element={<Calendar />} />
-            <Route path="/blank" element={<Blank />} />
-            <Route path="/icons" element={<IconGallery />} />
+            <Route path={ROUTES.PROFILE} element={<UserProfiles />} />
+            <Route path={ROUTES.CALENDAR} element={<Calendar />} />
+            <Route path={ROUTES.BLANK} element={<Blank />} />
+            <Route path={ROUTES.ICONS} element={<IconGallery />} />
 
             {/* Forms */}
-            <Route path="/form-elements" element={<FormElements />} />
+            <Route path={ROUTES.FORM_ELEMENTS} element={<FormElements />} />
 
             {/* Tables */}
-            <Route path="/basic-tables" element={<BasicTables />} />
+            <Route path={ROUTES.BASIC_TABLES} element={<BasicTables />} />
 
             {/* Ui Elements */}
-            <Route path="/alerts" element={<Alerts />} />
-            <Route path="/avatars" element={<Avatars />} />
-            <Route path="/badge" element={<Badges />} />
-            <Route path="/buttons" element={<Buttons />} />
-            <Route path="/images" element={<Images />} />
-            <Route path="/videos" element={<Videos />} />
+            <Route path={ROUTES.ALERTS} element={<Alerts />} />
+            <Route path={ROUTES.AVATARS} element={<Avatars />} />
+            <Route path={ROUTES.BADGES} element={<Badges />} />
+            <Route path={ROUTES.BUTTONS} element={<Buttons />} />
+            <Route path={ROUTES.IMAGES} element={<Images />} />
+            <Route path={ROUTES.VIDEOS} element={<Videos />} />
 
             {/* Charts */}
-            <Route path="/line-chart" element={<LineChart />} />
-            <Route path="/bar-chart" element={<BarChart />} />
+            <Route path={ROUTES.LINE_CHART} element={<LineChart />} />
+            <Route path={ROUTES.BAR_CHART} element={<BarChart />} />
           </Route>
 
           {/* Auth Layout */}
-          <Route path="/login" element={<SignIn />} />
-          <Route path="/signup" element={<SignUp />} />
+          <Route path={ROUTES.LOGIN} element={<SignIn />} />
+          <Route path={ROUTES.SIGNUP} element={<SignUp />} />
 
           {/* Fallback Route */}
-          <Route path="*" element={<NotFound />} />
+          <Route path={ROUTES.NOT_FOUND} element={<NotFound />} />
         </Routes>
       </Router>
     </AuthProvider>
