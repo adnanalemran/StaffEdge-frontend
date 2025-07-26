@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom"; // Fix: Change to react-router-dom
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom"; // Fix: Change to react-router-dom
 import SignIn from "../pages/AuthPages/SignIn";
 import SignUp from "../pages/AuthPages/SignUp";
 import NotFound from "../pages/OtherPage/NotFound";
@@ -12,7 +12,6 @@ import Avatars from "../pages/UiElements/Avatars";
 import Buttons from "../pages/UiElements/Buttons";
 import BarChart from "../pages/Charts/BarChart";
 
-
 import FormElements from "../pages/Forms/FormElements";
 import Blank from "../pages/Blank";
 import AppLayout from "../layout/AppLayout";
@@ -24,10 +23,26 @@ import useAuth from "../hooks/useAuth";
 import HelpInfoPage from "../pages/HelpInfo/HelpInfoPage";
 import AboutUsPage from "../pages/AboutUs/AboutUsPage";
 
-
 import { WeekendPage } from "../pages/Weekend/WeekendPage";
 import RoleManagement from "../pages/RoleManagement";
 import HolidayManagement from "../pages/HolidayManagement";
+
+// Timesheet Pages
+import TimesheetDashboard from "../pages/Timesheet/TimesheetDashboard";
+import TimesheetReports from "../pages/TimesheetReports";
+import TimesheetApproval from "../pages/TimesheetApproval";
+
+// Role-based Route Component
+const RoleBasedRoute = ({ children, allowedRoles }: { children: React.ReactNode; allowedRoles: number[] }) => {
+  const { getRole } = useAuth();
+  const userRole = getRole();
+  
+  if (!allowedRoles.includes(userRole)) {
+    return <Navigate to="/" replace />;
+  }
+  
+  return <>{children}</>;
+};
 
 
 export default function App() {
@@ -42,11 +57,38 @@ export default function App() {
         <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
           <Route index path="/" element={<Home />} />
           
+          {/* Timesheet Routes - Available to all authenticated users */}
+          <Route path="/timesheet" element={<TimesheetDashboard />} />
+          <Route path="/timesheet/reports" element={<TimesheetReports />} />
+          
+          {/* Admin-only Timesheet Routes */}
+          <Route path="/timesheet/approval" element={
+            <RoleBasedRoute allowedRoles={[1]}>
+              <TimesheetApproval />
+            </RoleBasedRoute>
+          } />
+          
           {/* Admin-only routes */}
-          <Route path="/weekend" element={<WeekendPage />} />
-          <Route path="/role-management" element={<RoleManagement />} />
-          <Route path="/holiday-management" element={<HolidayManagement />} />
-          <Route path="/bar-chart" element={<BarChart />} />
+          <Route path="/weekend" element={
+            <RoleBasedRoute allowedRoles={[1]}>
+              <WeekendPage />
+            </RoleBasedRoute>
+          } />
+          <Route path="/role-management" element={
+            <RoleBasedRoute allowedRoles={[1]}>
+              <RoleManagement />
+            </RoleBasedRoute>
+          } />
+          <Route path="/holiday-management" element={
+            <RoleBasedRoute allowedRoles={[1]}>
+              <HolidayManagement />
+            </RoleBasedRoute>
+          } />
+          <Route path="/bar-chart" element={
+            <RoleBasedRoute allowedRoles={[1]}>
+              <BarChart />
+            </RoleBasedRoute>
+          } />
          
           
           {/* UI Elements routes */}

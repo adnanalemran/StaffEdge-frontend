@@ -1,6 +1,7 @@
 import { IoSettingsOutline } from "react-icons/io5";
 import { AiOutlineInfoCircle } from "react-icons/ai";
 import { IoMdHelpCircleOutline } from "react-icons/io";
+import { MdAccessTime } from "react-icons/md";
 import { GridIcon, UserCircleIcon } from "../icons";
 
 // Type definitions for menu items
@@ -14,6 +15,14 @@ type NavItem = {
 
 export const employeeMainMenu: NavItem[] = [
   { name: "Dashboard", icon: <GridIcon />, path: "/" },
+  {
+    name: "My Timesheet",
+    icon: <MdAccessTime />,
+    subItems: [
+      { name: "Timesheet Entry", path: "/timesheet" },
+      { name: "My Reports", path: "/timesheet/reports" },
+    ],
+  },
   { name: "My Tasks", icon: <IoSettingsOutline />, path: "/my-tasks" },
   {
     name: "Information Center",

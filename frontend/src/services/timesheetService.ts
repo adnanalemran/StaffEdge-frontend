@@ -168,7 +168,7 @@ export interface FilterByDateRangeResponse {
   presentDays: number;
   absentDays: number;
   leaveDays: number;
-  userSummaries?: any[];
+  userSummaries?: UserSummary[];
   timesheets: TimesheetData[];
 }
 
@@ -177,6 +177,20 @@ export interface ApiResponse<T> {
   message: string;
   data: T;
 }
+
+export interface TimesheetReport extends TimesheetData {
+  categoryName: string;
+}
+
+export interface ReportSummary {
+  totalHours: number;
+  overtimeHours: number;
+  workingDays: number;
+  averageHoursPerDay: number;
+}
+
+// Add Status alias for TimesheetStatus for backward compatibility
+export const Status = TimesheetStatus;
 
 export const timesheetService = {
   // Utility endpoints (no auth required)
@@ -280,7 +294,7 @@ export const timesheetService = {
     return response.data;
   },
 
-  filterBySpecificDate: async (date: string, userId?: number): Promise<ApiResponse<any>> => {
+  filterBySpecificDate: async (date: string, userId?: number): Promise<ApiResponse<DateFilterResponse>> => {
     const params = userId ? `?userId=${userId}` : '';
     const response = await http.get(`/api/timesheet/filterbyspecificdate/${date}${params}`);
     return response.data;
@@ -297,8 +311,13 @@ export const timesheetService = {
     return response.data;
   },
 
+  getByStatus: async (status: TimesheetStatus): Promise<ApiResponse<TimesheetData[]>> => {
+    const response = await http.get(`/api/timesheet/getbystatus?status=${status}`);
+    return response.data;
+  },
+
   // Admin/Manager endpoints
-  getSummary: async (userId: number, year: number, month: number): Promise<ApiResponse<any>> => {
+  getSummary: async (userId: number, year: number, month: number): Promise<ApiResponse<MonthlySummaryData>> => {
     const response = await http.get(`/api/timesheet/getsummary/${userId}/${year}/${month}`);
     return response.data;
   },
@@ -316,5 +335,35 @@ export const timesheetService = {
   bulkApprove: async (data: BulkTimesheetApprovalRequest): Promise<ApiResponse<void>> => {
     const response = await http.post('/api/timesheet/bulkapprove', data);
     return response.data;
+  },
+
+  // Report endpoints
+  getTimesheetReports: async (startDate: string, endDate: string): Promise<ApiResponse<TimesheetReport[]>> => {
+    const response = await http.get(`/api/timesheet/getall?startDate=${startDate}&endDate=${endDate}`);
+    return response.data;
+  },
+
+  getTimesheetSummary: async (startDate: string, endDate: string): Promise<ApiResponse<ReportSummary>> => {
+    const response = await http.get(`/api/timesheet/summary?startDate=${startDate}&endDate=${endDate}`);
+    return response.data;
+  },
+
+  exportTimesheetData: async (startDate: string, endDate: string): Promise<void> => {
+    const response = await http.get(`/api/timesheet/export?startDate=${startDate}&endDate=${endDate}`, {
+      responseType: 'blob'
+    });
+    
+    // Create blob and download
+    const blob = new Blob([response.data], { 
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+    });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `timesheet-report-${startDate}-to-${endDate}.xlsx`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
   },
 };
