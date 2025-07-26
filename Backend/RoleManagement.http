@@ -1,0 +1,82 @@
+### Role Management API Testing
+
+# First, login to get an admin token
+POST http://localhost:5059/api/user/login
+Content-Type: application/json
+
+{
+  "email": "ontor@gmail.com",
+  "password": "ontor123"
+}
+
+###
+
+# Get all users with their roles (Admin only)
+GET http://localhost:5059/api/rolemanagement/getallusers
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiI5IiwiZW1haWwiOiJvbnRvckBnbWFpbC5jb20iLCJyb2xlIjoiVXNlciIsIm5hbWUiOiJvbnRvciIsIm5iZiI6MTc1MzU2MTYzMywiZXhwIjoxNzUzNTY1MjMzLCJpYXQiOjE3NTM1NjE2MzMsImlzcyI6IlRpbWVzaGVldEFwcCIsImF1ZCI6IlRpbWVzaGVldEFwcFVzZXJzIn0.tB95QGCldN5CpwUv0X3dTnreF1_lXK9nHsHmIpHDcSk
+
+###
+
+# Get current user's role
+GET http://localhost:5059/api/rolemanagement/myrole
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiI5IiwiZW1haWwiOiJvbnRvckBnbWFpbC5jb20iLCJyb2xlIjoiVXNlciIsIm5hbWUiOiJvbnRvciIsIm5iZiI6MTc1MzU2MTYzMywiZXhwIjoxNzUzNTY1MjMzLCJpYXQiOjE3NTM1NjE2MzMsImlzcyI6IlRpbWVzaGVldEFwcCIsImF1ZCI6IlRpbWVzaGVldEFwcFVzZXJzIn0.tB95QGCldN5CpwUv0X3dTnreF1_lXK9nHsHmIpHDcSk
+
+###
+
+# Get user by ID
+GET http://localhost:5059/api/rolemanagement/getuser/1
+Authorization: Bearer YOUR_JWT_TOKEN
+
+###
+
+# Change a user's role
+POST http://localhost:5059/api/rolemanagement/changerole
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+
+{
+  "userId": 2,
+  "newRole": 1
+}
+
+###
+
+# Bulk change user roles
+POST http://localhost:5059/api/rolemanagement/bulkchangeroles
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+
+{
+  "userIds": [3, 4, 5],
+  "newRole": 2
+}
+
+###
+
+# Get users by role (Admin = 1, User = 2, Guest = 3)
+GET http://localhost:5059/api/rolemanagement/getbyrole/1
+Authorization: Bearer YOUR_JWT_TOKEN
+
+###
+
+# Get role statistics
+GET http://localhost:5059/api/rolemanagement/statistics
+Authorization: Bearer YOUR_JWT_TOKEN
+
+###
+
+# Get available roles
+GET http://localhost:5059/api/rolemanagement/availableroles
+Authorization: Bearer YOUR_JWT_TOKEN
+
+###
+
+# Search users
+GET http://localhost:5059/api/rolemanagement/search?searchTerm=admin
+Authorization: Bearer YOUR_JWT_TOKEN
+
+###
+
+# Search all users (empty search term)
+GET http://localhost:5059/api/rolemanagement/search
+Authorization: Bearer YOUR_JWT_TOKEN

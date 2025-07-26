@@ -3,6 +3,7 @@ import { AiOutlineInfoCircle } from "react-icons/ai";
 import { TiWeatherCloudy } from "react-icons/ti";
 import { PiTrafficSign, PiChatTeardrop } from "react-icons/pi";
 import { IoMdHelpCircleOutline } from "react-icons/io";
+import { HiOutlineUserGroup } from "react-icons/hi";
 import { GridIcon, UserCircleIcon } from "../icons";
 
 // Type definitions for menu items
@@ -16,6 +17,15 @@ type NavItem = {
 
 export const adminMainMenu: NavItem[] = [
   { name: "Dashboard", icon: <GridIcon />, path: "/" },
+  {
+    name: "User Management",
+    icon: <HiOutlineUserGroup />,
+    subItems: [
+      { name: "Role Management", path: "/role-management" },
+      { name: "User Permissions", path: "/user-permissions" },
+      { name: "User Activity", path: "/user-activity" },
+    ],
+  },
   {
     name: "Admin Setup",
     icon: <IoSettingsOutline />,

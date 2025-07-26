@@ -29,6 +29,7 @@ import Complaints from "../pages/complaint/Complaints";
 import AddComplaint from "../pages/complaint/AddComplaint";
 import EditComplaint from "../pages/complaint/EditComplaint";
 import { WeekendPage } from "../pages/Weekend/WeekendPage";
+import RoleManagement from "../pages/RoleManagement";
 
 
 export default function App() {
@@ -46,6 +47,7 @@ export default function App() {
             getRole() === 1 && (<>
 
               <Route path="/weekend" element={<WeekendPage />} />
+              <Route path="/role-management" element={<RoleManagement />} />
               <Route path="/bar-chart" element={<BarChart />} />
               <Route path="/complaints" element={<Complaints />} />
               <Route path="/complaints/add" element={<AddComplaint />} />

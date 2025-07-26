@@ -10,6 +10,13 @@ namespace TimesheetManagement.API.Models
         {
             CreateMap<User, UserResponseDto>().ReverseMap();
             CreateMap<User, RegisterUserDto>().ReverseMap();
+            
+            // Role Management mappings
+            CreateMap<User, UserRoleDto>().ReverseMap();
+            CreateMap<User, UserWithRoleDetailsDto>()
+                .ForMember(dest => dest.RoleName, opt => opt.Ignore())
+                .ForMember(dest => dest.LastUpdated, opt => opt.MapFrom(src => DateTime.Now))
+                .ReverseMap();
         }
     }
 } 
