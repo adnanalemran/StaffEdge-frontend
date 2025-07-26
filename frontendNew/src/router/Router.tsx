@@ -3,6 +3,7 @@ import SignIn from "../pages/AuthPages/SignIn";
 import SignUp from "../pages/AuthPages/SignUp";
 import NotFound from "../pages/OtherPage/NotFound";
 import UserProfiles from "../pages/UserProfiles";
+import EditProfilePage from "../pages/EditProfile";
 import Videos from "../pages/UiElements/Videos";
 import Images from "../pages/UiElements/Images";
 import Alerts from "../pages/UiElements/Alerts";
@@ -20,12 +21,12 @@ import { ScrollToTop } from "../components/common/ScrollToTop";
 import Home from "../pages/Dashboard/Home";
 import PrivateRoute from "./PrivateRoute";
 import useAuth from "../hooks/useAuth";
-import Citys from "../pages/Citys/Citys";
+
  
 import WeatherPage from "../pages/Weather/WeatherPage";
 import HelpInfoPage from "../pages/HelpInfo/HelpInfoPage";
 import AboutUsPage from "../pages/AboutUs/AboutUsPage";
-import AddCity from "../pages/Citys/AddCity";
+
 import Complaints from "../pages/complaint/Complaints";
 import AddComplaint from "../pages/complaint/AddComplaint";
 import EditComplaint from "../pages/complaint/EditComplaint";
@@ -45,8 +46,7 @@ export default function App() {
           {
             //Administrator
             getRole() === 1 && (<>
-              <Route path="/citys" element={<Citys />} />
-              <Route path="/add-city" element={<AddCity />} />
+            
               <Route path="/line-chart" element={<LineChart />} />
               <Route path="/bar-chart" element={<BarChart />} />
               <Route path="/complaints" element={<Complaints />} />
@@ -55,7 +55,6 @@ export default function App() {
             </>
             )}
 
-            // Citizen
           {
             getRole() === 2 && (<>
               <Route path="/alerts" element={<Alerts />} />
@@ -67,7 +66,7 @@ export default function App() {
               <Route path="/complaints/:id/edit" element={<EditComplaint />} />
             </>
             )}
-            // Staff
+        
           {
             getRole() === 3 && (<>
               <Route path="/alerts" element={<Alerts />} />
@@ -86,6 +85,8 @@ export default function App() {
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />
+          <Route path="/edit-profile" element={<EditProfilePage />} />
+          <Route path="/edit-profile/:userId" element={<EditProfilePage />} />
           <Route path="/weather" element={<WeatherPage />} />
           <Route path="/help-info" element={<HelpInfoPage/>} />
           <Route path="/about-us" element={<AboutUsPage/>} />
