@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 // Assume these icons are imported from an icon library
@@ -19,84 +19,6 @@ import { useSidebar } from "../context/SidebarContext";
 import SidebarWidget from "./SidebarWidget";
 import { ROUTES, type NavItem } from "../router";
 
-const navItems: NavItem[] = [
-  {
-    icon: <GridIcon />,
-    name: "Dashboard",
-    path: ROUTES.HOME,
-    // subItems: [{ name: "Ecommerce", path: ROUTES.HOME, }],
-  },
-  {
-    name: "Time Sheet",
-    icon: <TableIcon />,
-    path: ROUTES.TIME_SHEET,
-  },
-  {
-    name: "Holiday Management",
-    icon: <CalenderIcon />,
-    path: ROUTES.HOLIDAY_MANAGEMENT,
-  },
-  {
-    icon: <CalenderIcon />,
-    name: "Calendar",
-    path: ROUTES.CALENDAR,
-  },
-  {
-    icon: <UserCircleIcon />,
-    name: "User Profile",
-    path: ROUTES.PROFILE,
-  },
-  {
-    name: "Forms",
-    icon: <ListIcon />,
-    subItems: [{ name: "Form Elements", path: ROUTES.FORM_ELEMENTS, }],
-  },
-  {
-    name: "Tables",
-    icon: <TableIcon />,
-    subItems: [{ name: "Basic Tables", path: ROUTES.BASIC_TABLES, }],
-  },
-  {
-    name: "Pages",
-    icon: <PageIcon />,
-    subItems: [
-      { name: "Blank Page", path: ROUTES.BLANK, },
-      { name: "404 Error", path: ROUTES.ERROR_404, },
-    ],
-  },
-];
-
-const othersItems: NavItem[] = [
-  {
-    icon: <PieChartIcon />,
-    name: "Charts",
-    subItems: [
-      { name: "Line Chart", path: ROUTES.LINE_CHART, },
-      { name: "Bar Chart", path: ROUTES.BAR_CHART, },
-    ],
-  },
-  {
-    icon: <BoxCubeIcon />,
-    name: "UI Elements",
-    subItems: [
-      { name: "Alerts", path: ROUTES.ALERTS, },
-      { name: "Avatar", path: ROUTES.AVATARS, },
-      { name: "Badge", path: ROUTES.BADGES, },
-      { name: "Buttons", path: ROUTES.BUTTONS, },
-      { name: "Images", path: ROUTES.IMAGES, },
-      { name: "Videos", path: ROUTES.VIDEOS, },
-    ],
-  },
-  {
-    icon: <PlugInIcon />,
-    name: "Authentication",
-    subItems: [
-      { name: "Sign In", path: ROUTES.LOGIN, },
-      { name: "Sign Up", path: ROUTES.SIGNUP, },
-    ],
-  },
-];
-
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const location = useLocation();
@@ -108,6 +30,85 @@ const AppSidebar: React.FC = () => {
   const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>(
     {}
   );
+
+  // Define navigation items inside the component to avoid circular dependencies
+  const navItems: NavItem[] = useMemo(() => [
+    {
+      icon: <GridIcon />,
+      name: "Dashboard",
+      path: ROUTES.HOME,
+      // subItems: [{ name: "Ecommerce", path: ROUTES.HOME, }],
+    },
+    {
+      name: "Time Sheet",
+      icon: <TableIcon />,
+      path: ROUTES.TIME_SHEET,
+    },
+    {
+      name: "Holiday Management",
+      icon: <CalenderIcon />,
+      path: ROUTES.HOLIDAY_MANAGEMENT,
+    },
+    {
+      icon: <CalenderIcon />,
+      name: "Calendar",
+      path: ROUTES.CALENDAR,
+    },
+    {
+      icon: <UserCircleIcon />,
+      name: "User Profile",
+      path: ROUTES.PROFILE,
+    },
+    {
+      name: "Forms",
+      icon: <ListIcon />,
+      subItems: [{ name: "Form Elements", path: ROUTES.FORM_ELEMENTS, }],
+    },
+    {
+      name: "Tables",
+      icon: <TableIcon />,
+      subItems: [{ name: "Basic Tables", path: ROUTES.BASIC_TABLES, }],
+    },
+    {
+      name: "Pages",
+      icon: <PageIcon />,
+      subItems: [
+        { name: "Blank Page", path: ROUTES.BLANK, },
+        { name: "404 Error", path: ROUTES.ERROR_404, },
+      ],
+    },
+  ], []);
+
+  const othersItems: NavItem[] = useMemo(() => [
+    {
+      icon: <PieChartIcon />,
+      name: "Charts",
+      subItems: [
+        { name: "Line Chart", path: ROUTES.LINE_CHART, },
+        { name: "Bar Chart", path: ROUTES.BAR_CHART, },
+      ],
+    },
+    {
+      icon: <BoxCubeIcon />,
+      name: "UI Elements",
+      subItems: [
+        { name: "Alerts", path: ROUTES.ALERTS, },
+        { name: "Avatar", path: ROUTES.AVATARS, },
+        { name: "Badge", path: ROUTES.BADGES, },
+        { name: "Buttons", path: ROUTES.BUTTONS, },
+        { name: "Images", path: ROUTES.IMAGES, },
+        { name: "Videos", path: ROUTES.VIDEOS, },
+      ],
+    },
+    {
+      icon: <PlugInIcon />,
+      name: "Authentication",
+      subItems: [
+        { name: "Sign In", path: ROUTES.LOGIN, },
+        { name: "Sign Up", path: ROUTES.SIGNUP, },
+      ],
+    },
+  ], []);
   const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   // const isActive = (path: string) => location.pathname === path;
