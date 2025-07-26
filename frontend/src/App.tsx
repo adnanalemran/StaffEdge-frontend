@@ -24,7 +24,7 @@ import TimeSheet from "./pages/custom/TimeSheet/TimeSheet";
 import IconGallery from "./icons/IconGallery";
 import HolidayManagement from "./pages/custom/HolidayManagement/HolidayManagement";
 import EnhancedPrivateRoute from "./components/auth/EnhancedPrivateRoute";
-import { ROUTES } from "./routes";
+import { ROUTES } from "./router";
 import { USER_ROLES } from "./constants/roles";
 
 export default function App() {

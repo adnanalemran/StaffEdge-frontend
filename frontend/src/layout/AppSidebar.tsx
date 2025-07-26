@@ -17,24 +17,24 @@ import {
 } from "../icons";
 import { useSidebar } from "../context/SidebarContext";
 import SidebarWidget from "./SidebarWidget";
-import { ROUTES, type NavItem } from "../routes";
+import { ROUTES, type NavItem } from "../router";
 
 const navItems: NavItem[] = [
   {
     icon: <GridIcon />,
     name: "Dashboard",
-    path: ROUTES.HOME
+    path: ROUTES.HOME,
     // subItems: [{ name: "Ecommerce", path: ROUTES.HOME, }],
   },
   {
     name: "Time Sheet",
     icon: <TableIcon />,
-    path: ROUTES.TIME_SHEET
+    path: ROUTES.TIME_SHEET,
   },
   {
     name: "Holiday Management",
     icon: <CalenderIcon />,
-    path: ROUTES.HOLIDAY_MANAGEMENT
+    path: ROUTES.HOLIDAY_MANAGEMENT,
   },
   {
     icon: <CalenderIcon />,

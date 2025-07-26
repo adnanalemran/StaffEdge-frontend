@@ -8,7 +8,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { checkRouteAccess, type RoutePaths } from '../routes';
+import { checkRouteAccess, type RoutePaths } from '../router';
 import { toast } from 'react-toastify';
 
 interface UseRouteProtectionOptions {
@@ -21,7 +21,7 @@ interface UseRouteProtectionOptions {
 /**
  * Hook for protecting routes with automatic logout on unauthorized access
  */
-export const useRouteProtection = (
+const useRouteProtection = (
   currentPath: RoutePaths,
   options: UseRouteProtectionOptions = {}
 ) => {
@@ -40,15 +40,16 @@ export const useRouteProtection = (
     if (!currentPath || currentPath === '/login' || currentPath === '/signup') {
       return;
     }
-
-    const logoutFunction = autoLogout ? logout : undefined;
     
     const accessResult = checkRouteAccess(
       currentPath,
-      isAuthenticated,
-      user?.role,
-      logoutFunction
+      isAuthenticated
     );
+
+    // Handle logout if autoLogout is enabled and access is denied
+    if (!accessResult.canAccess && autoLogout && accessResult.reason === 'not_authenticated') {
+      logout();
+    }
 
     if (!accessResult.canAccess) {
       // Show toast notification for unauthorized access
@@ -76,7 +77,7 @@ export const useRouteProtection = (
   }, [currentPath, isAuthenticated, user?.role, navigate, location, logout, autoLogout, showToast, redirectTo]);
 
   return {
-    isAuthorized: isAuthenticated && checkRouteAccess(currentPath, isAuthenticated, user?.role).canAccess,
+    isAuthorized: isAuthenticated && checkRouteAccess(currentPath, isAuthenticated).canAccess,
     user,
     isAuthenticated,
   };
@@ -87,17 +88,18 @@ export const useRouteProtection = (
  */
 export const withRouteProtection = <P extends object>(
   WrappedComponent: React.ComponentType<P>,
-  requiredRoles?: number[],
-  options: UseRouteProtectionOptions = {}
+  requiredRoles?: number[]
 ): React.FC<P> => {
   const ProtectedComponent: React.FC<P> = (props) => {
     const location = useLocation();
-    const { isAuthorized } = useRouteProtection(
-      location.pathname as RoutePaths, 
-      { ...options, requiredRoles }
+    const { isAuthenticated } = useAuth();
+    
+    const accessResult = checkRouteAccess(
+      location.pathname, 
+      isAuthenticated
     );
 
-    if (!isAuthorized) {
+    if (!accessResult.canAccess) {
       return null; // Component will be unmounted during redirect
     }
 
@@ -113,12 +115,11 @@ export const withRouteProtection = <P extends object>(
  * Hook for checking if user can access a specific route
  */
 export const useCanAccessRoute = (path: RoutePaths) => {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   
   const accessResult = checkRouteAccess(
     path,
-    isAuthenticated,
-    user?.role
+    isAuthenticated
   );
 
   return {

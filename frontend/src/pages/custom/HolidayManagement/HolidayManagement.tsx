@@ -7,9 +7,9 @@ import HolidayForm from './HolidayForm';
 import HolidayTable from './HolidayTable';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import { useAuthUtils } from '../../../hooks/useAuthUtils';
-import { useRouteProtection } from '../../../hooks/useRouteProtection';
-import { ROUTES } from '../../../routes';
-import { USER_ROLES } from '../../../constants/roles';
+import { useAuth } from '../../../context/AuthContext';
+import { checkRouteAccess } from '../../../router';
+import { ROUTES } from '../../../router';
 import http from '../../../utils/http';
 
 export interface Holiday {
@@ -40,12 +40,10 @@ interface HolidayError {
 }
 
 export default function HolidayManagement() {
-  // Route protection with auto-logout for unauthorized access
-  const { isAuthorized } = useRouteProtection(ROUTES.HOLIDAY_MANAGEMENT, {
-    requiredRoles: [USER_ROLES.ADMIN, USER_ROLES.USER],
-    autoLogout: true,
-    showToast: true,
-  });
+  // Route protection
+  const { isAuthenticated } = useAuth();
+  const accessResult = checkRouteAccess(ROUTES.HOLIDAY_MANAGEMENT, isAuthenticated);
+  const canAccess = accessResult.canAccess;
 
   const [holidays, setHolidays] = useState<Holiday[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -146,7 +144,7 @@ export default function HolidayManagement() {
   };
 
   // Return null if not authorized (route protection will handle redirect)
-  if (!isAuthorized) {
+  if (!canAccess) {
     return null;
   }
 

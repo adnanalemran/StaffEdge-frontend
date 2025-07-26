@@ -8,7 +8,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { checkRouteAccess, ROUTES, type RoutePaths } from '../../routes';
+import { checkRouteAccess, ROUTES, type RoutePaths } from '../../router';
 import Loading from '../ui/Loading';
 import { toast } from 'react-toastify';
 
@@ -42,26 +42,28 @@ const EnhancedPrivateRoute: React.FC<EnhancedPrivateRouteProps> = ({
 
   // Check route access with current user role
   const currentPath = location.pathname as RoutePaths;
-  const logoutFunction = autoLogout ? logout : undefined;
-  
   const accessResult = checkRouteAccess(
     currentPath,
-    isAuthenticated,
-    user?.role,
-    logoutFunction
+    isAuthenticated
   );
+
+  // Handle logout if autoLogout is enabled and access is denied
+  if (!accessResult.canAccess && autoLogout && accessResult.reason === 'not_authenticated') {
+    logout();
+  }
 
   // If access is denied
   if (!accessResult.canAccess) {
     // Show toast notification if enabled
     if (showUnauthorizedToast) {
-      const messages = {
+      const messages: { [key: string]: string } = {
         'insufficient_permissions': 'Access denied. You have been logged out due to insufficient permissions.',
         'not_authenticated': 'Authentication required.',
         'unknown': 'Page not found.',
       };
       
-      const message = messages[accessResult.reason || 'unknown'];
+      const reason = accessResult.reason || 'unknown';
+      const message = messages[reason] || messages['unknown'];
       toast.error(message);
     }
 
