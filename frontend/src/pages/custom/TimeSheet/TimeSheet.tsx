@@ -1,6 +1,6 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import ComponentCard from "../../../components/common/ComponentCard";
-import PageBreadcrumb from "../../../components/common/PageBreadCrumb";
+// import PageBreadcrumb from "../../../components/common/PageBreadCrumb";
 import PageMeta from "../../../components/common/PageMeta";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "../../../components/ui/table";
 import axios from "axios";
@@ -149,7 +149,7 @@ export default function TimeSheet() {
             }
         }
     };
-    const handleSearch = (e: string) => {
+    const handleSearch = (_e: string) => {
 
     }
     const modalClose = () => {
@@ -301,7 +301,7 @@ export default function TimeSheet() {
                                             label="Date"
                                             placeholder="Select a date"
                                             defaultDate={singleSheet?.date || new Date()}
-                                            onChange={(dates, currentDateString) => {
+                                            onChange={(_dates, currentDateString) => {
                                                 setSingleSheet({...singleSheet, date:currentDateString})
                                             }}
                                         />

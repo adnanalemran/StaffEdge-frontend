@@ -1,4 +1,4 @@
-import React from "react";
+// import React from "react";
 import * as Icons from "./index"; // Update this path
 
 const IconGallery = () => {
