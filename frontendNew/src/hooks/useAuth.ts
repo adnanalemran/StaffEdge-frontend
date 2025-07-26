@@ -3,7 +3,14 @@ import { useState, useLayoutEffect } from 'react'
 const useAuth = () => {
   const [user, setUser] = useState(() => {
     const storedUser = localStorage.getItem('user')
-    return storedUser ? JSON.parse(storedUser) : null
+    if (!storedUser) return null
+    try {
+      return JSON.parse(storedUser)
+    } catch (error) {
+      console.error('Error parsing user data from localStorage:', error)
+      localStorage.removeItem('user') // Remove corrupted data
+      return null
+    }
   })
 
   const isAuth = () => {
@@ -15,8 +22,15 @@ const useAuth = () => {
   }
 
   const getRole = () => {
-    const user = JSON.parse(localStorage.getItem('user') || '{}')
-    return user.role || 0
+    const storedUser = localStorage.getItem('user')
+    if (!storedUser) return 0
+    try {
+      const user = JSON.parse(storedUser)
+      return user.role || 0
+    } catch (error) {
+      console.error('Error parsing user data from localStorage:', error)
+      return 0
+    }
   }
 
   const setToken = (token: string) => {
@@ -39,7 +53,17 @@ const useAuth = () => {
 
   useLayoutEffect(() => {
     const storedUser = localStorage.getItem('user')
-    setUser(storedUser ? JSON.parse(storedUser) : null)
+    if (!storedUser) {
+      setUser(null)
+      return
+    }
+    try {
+      setUser(JSON.parse(storedUser))
+    } catch (error) {
+      console.error('Error parsing user data from localStorage:', error)
+      localStorage.removeItem('user') // Remove corrupted data
+      setUser(null)
+    }
   }, [])
 
   return {

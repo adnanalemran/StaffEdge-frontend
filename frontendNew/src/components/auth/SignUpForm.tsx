@@ -4,25 +4,43 @@ import { EyeCloseIcon, EyeIcon } from "../../icons";
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
 import Checkbox from "../form/input/Checkbox";
-import http from "../../utils/http"; // Assuming you have this http client like axios instance
+import http from "../../utils/http"; 
+import useAuth from "../../hooks/useAuth"; 
+import { uploadImageToImgBB } from "../../utils/imgbbUpload"; 
+import ImageUpload from "../ui/ImageUpload";
 
 export default function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [photoURL, setPhotoURL] = useState("");
+  const [gender, setGender] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const navigate = useNavigate();
+  const { storeUser } = useAuth();
+
+  const handleImageSelect = (file: File | null) => {
+    setImageFile(file);
+    if (!file) {
+      setPhotoURL("");
+    }
+  };
+
+  const handleImageError = (errorMsg: string) => {
+    setError(errorMsg);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    if (!name || !phone || !email || !password) {
-      setError("All fields are required!");
+    if (!name || !email || !password) {
+      setError("Name, email and password are required!");
       setLoading(false);
       return;
     }
@@ -30,17 +48,47 @@ export default function SignUpForm() {
     setError("");
 
     try {
-      await http.post("/register", {
+      let finalPhotoURL = photoURL;
+
+      // Upload image to ImgBB if a file is selected
+      if (imageFile) {
+        setUploadingImage(true);
+        try {
+          finalPhotoURL = await uploadImageToImgBB(imageFile);
+        } catch {
+          setError("Failed to upload image. Please try again.");
+          setLoading(false);
+          setUploadingImage(false);
+          return;
+        }
+        setUploadingImage(false);
+      }
+
+      const response = await http.post("/user/register", {
         name,
-        phone,
         email,
         password,
+        photoURL: finalPhotoURL || null,
+        gender: gender || null,
       });
 
-      // Maybe save token or navigate to login
-      navigate("/signin");
-    } catch (error) {
-      if (error instanceof Error) {
+      // Handle successful registration
+      if (response.data && response.data.data) {
+        // Store user data if the API returns it immediately
+        storeUser(response.data.data);
+        navigate("/signin"); // Or navigate to dashboard if you get a token
+      } else {
+        navigate("/signin");
+      }
+    } catch (error: unknown) {
+      if (error && typeof error === 'object' && 'response' in error) {
+        const apiError = error as { response?: { data?: { message?: string } } };
+        if (apiError.response?.data?.message) {
+          setError(apiError.response.data.message);
+        } else {
+          setError("Registration failed!");
+        }
+      } else if (error instanceof Error) {
         setError(error.message);
       } else {
         setError("Something went wrong!");
@@ -80,14 +128,18 @@ export default function SignUpForm() {
 
                 <div className="sm:col-span-1">
                   <Label>
-                    Phone Number <span className="text-error-500">*</span>
+                    Gender
                   </Label>
-                  <Input
-                    type="text"
-                    placeholder="Enter your phone number"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
+                  <select
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value)}
+                  >
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </div>
               </div>
 
@@ -102,6 +154,14 @@ export default function SignUpForm() {
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
+
+              <ImageUpload
+                label="Photo"
+                onImageSelect={handleImageSelect}
+                onError={handleImageError}
+                urlValue={photoURL}
+                onUrlChange={setPhotoURL}
+              />
 
               <div>
                 <Label>
@@ -149,9 +209,14 @@ export default function SignUpForm() {
                 <button
                   type="submit"
                   className="disabled:bg-black disabled:dark:bg-gray-500 flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white transition rounded-lg bg-brand-500 shadow-theme-xs hover:bg-brand-600"
-                  disabled={loading || !isChecked}
+                  disabled={loading || !isChecked || uploadingImage}
                 >
-                  {loading ? "Signing up..." : "Sign Up"}
+                  {uploadingImage 
+                    ? "Uploading image..." 
+                    : loading 
+                    ? "Signing up..." 
+                    : "Sign Up"
+                  }
                 </button>
               </div>
 

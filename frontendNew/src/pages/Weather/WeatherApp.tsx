@@ -67,7 +67,14 @@ const WeatherApp = () => {
     const [loading, setLoading] = useState<boolean>(false);
     const [recentSearches, setRecentSearches] = useState<string[]>(() => {
         const saved = localStorage.getItem('recentSearches');
-        return saved ? JSON.parse(saved) : [];
+        if (!saved) return [];
+        try {
+            return JSON.parse(saved);
+        } catch (error) {
+            console.error('Error parsing recent searches from localStorage:', error);
+            localStorage.removeItem('recentSearches'); // Remove corrupted data
+            return [];
+        }
     });
     const [suggestions, setSuggestions] = useState<CitySuggestion[]>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);

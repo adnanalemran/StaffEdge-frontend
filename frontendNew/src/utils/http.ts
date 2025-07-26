@@ -1,15 +1,12 @@
 import axios from 'axios';
 
-export interface HttpError extends Error {
-  response?: {
-    status?: number;
-  };
-}
-const { VITE_API_BASE_URL, VITE_API_VERSION, } =
-  import.meta.env;
-const baseURL = VITE_API_BASE_URL + VITE_API_VERSION;
+// TODO: Replace with your actual config import
+// import env from '@/config';
+// const { BaseUrl } = env();
+const BaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5059';
+
 const http = axios.create({
-  baseURL,
+  baseURL: BaseUrl,
 });
 
 http.interceptors.request.use(
@@ -17,17 +14,18 @@ http.interceptors.request.use(
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-      config.baseURL = baseURL + '/';
+      config.baseURL = BaseUrl + '/';
     } else {
-      config.baseURL = baseURL;
+      config.baseURL = BaseUrl;
       delete config.headers.Authorization;
     }
     return config;
   },
   (error) => {
     return Promise.reject(error);
-  },
+  }
 );
+
 http.interceptors.response.use(
   (response) => {
     return response;
@@ -36,14 +34,14 @@ http.interceptors.response.use(
     if (
       error.response &&
       error.response.status === 401 &&
-      error.response.data.message === 'Unauthenticated.'
+      (error.response.data.message === 'Unauthenticated.' || error.response.data.message === 'Unauthorized' || error.response.data === 'Unauthorized')
     ) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      window.location.href = '/';
+      window.location.href = '/sign-in';
     }
     return Promise.reject(error);
-  },
+  }
 );
 
-export default http;
+export default http; 

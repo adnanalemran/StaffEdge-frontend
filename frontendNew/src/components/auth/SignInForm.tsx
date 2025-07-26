@@ -6,6 +6,7 @@ import Input from "../form/input/InputField";
 import Checkbox from "../form/input/Checkbox";
 import Button from "../ui/button/Button";
 import http from "../../utils/http"; // Import the http instance
+import useAuth from "../../hooks/useAuth"; // Import the useAuth hook
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -18,6 +19,7 @@ export default function SignInForm() {
   const [countdown, setCountdown] = useState(10); // Countdown for 10 seconds
 
   const navigate = useNavigate(); // To redirect after successful login
+  const { storeUser, setToken } = useAuth(); // Get auth functions
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,9 +33,12 @@ export default function SignInForm() {
     setError("");
 
     try {
-      const response = await http.post("/login", { email, password }); // Make the POST request
-      localStorage.setItem("token", response.data.token); // Store the token
-      localStorage.setItem("user", JSON.stringify(response.data.user)); // Store the user data
+      const response = await http.post("/user/login", { email, password }); // Make the POST request
+      // Store token using auth hook
+      setToken(response.data.data.token);
+      // Store user data (excluding token) using auth hook
+      const {  ...userData } = response.data.data;
+      storeUser(userData);
       navigate("/");  
     } catch (error) {
       if (error instanceof Error) {
