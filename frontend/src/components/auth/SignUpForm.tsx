@@ -1,134 +1,105 @@
-import { useState, ChangeEvent, FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { FaChevronLeft, FaEye, FaEyeSlash } from "react-icons/fa";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";  
+import { EyeCloseIcon, EyeIcon } from "../../icons";
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
 import Checkbox from "../form/input/Checkbox";
-import Button from "../ui/button/Button";
-import { useAuth } from "../../context/AuthContext";
-import { ToastContainer, toast } from 'react-toastify';
-import http from "../../utils/http";
-import { uploadImageToImgBB, validateImageFile } from "../../utils/imgbb";
-
-interface SignUpFormData {
-  email: string;
-  password: string;
-  name: string;
-  photoURL: string;
-  gender: string;
-}
-
-interface SignUpError {
-  response?: {
-    data?: {
-      message?: string;
-    };
-  };
-}
+import http from "../../utils/http"; 
+import useAuth from "../../hooks/useAuth"; 
+import { uploadImageToImgBB } from "../../utils/imgbbUpload"; 
+import ImageUpload from "../ui/ImageUpload";
 
 export default function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [photoURL, setPhotoURL] = useState("");
+  const [gender, setGender] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const navigate = useNavigate();
-  const { login } = useAuth();
-  
-  const [formData, setFormData] = useState<SignUpFormData>({
-    email: "",
-    password: "",
-    name: "",
-    photoURL: "",
-    gender: ""
-  });
+  const { storeUser } = useAuth();
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handleImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Validate file using utility function
-    const validation = validateImageFile(file);
-    if (!validation.isValid) {
-      toast.error(validation.error || 'Invalid file');
-      return;
-    }
-
-    setIsUploadingImage(true);
-    
-    try {
-      const imageUrl = await uploadImageToImgBB(file);
-      setFormData(prev => ({ ...prev, photoURL: imageUrl }));
-      toast.success('Image uploaded successfully!');
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to upload image';
-      toast.error(errorMessage);
-      console.error('Upload error:', error);
-    } finally {
-      setIsUploadingImage(false);
+  const handleImageSelect = (file: File | null) => {
+    setImageFile(file);
+    if (!file) {
+      setPhotoURL("");
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleImageError = (errorMsg: string) => {
+    setError(errorMsg);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!isChecked) {
-      toast.error("Please agree to the Terms and Conditions");
+    setLoading(true);
+
+    if (!name || !email || !password) {
+      setError("Name, email and password are required!");
+      setLoading(false);
       return;
     }
 
-    setIsLoading(true);
-    
-    try {
-      const res = await http.post("user/register", formData);
-      
-      // Map the API response to our User interface (assuming similar structure to login)
-      const userData = {
-        id: res.data.data.id,
-        email: res.data.data.email,
-        name: res.data.data.name,
-        photoURL: res.data.data.photoURL,
-        gender: res.data.data.gender,
-        bio: res.data.data.bio,
-        role: res.data.data.role,
-        token: res.data.data.token
-      };
+    setError("");
 
-      login(userData);
-      toast.success("Account created successfully! Redirecting...");
-      
-      // Small delay to show success message
-      setTimeout(() => {
-        navigate("/", { replace: true });
-      }, 1000);
-      
-    } catch (err) {
-      const error = err as SignUpError;
-      const errorMessage = error?.response?.data?.message || "Registration failed. Please try again.";
-      toast.error(errorMessage);
-      console.error("Registration error:", errorMessage);
+    try {
+      let finalPhotoURL = photoURL;
+
+      // Upload image to ImgBB if a file is selected
+      if (imageFile) {
+        setUploadingImage(true);
+        try {
+          finalPhotoURL = await uploadImageToImgBB(imageFile);
+        } catch {
+          setError("Failed to upload image. Please try again.");
+          setLoading(false);
+          setUploadingImage(false);
+          return;
+        }
+        setUploadingImage(false);
+      }
+
+      const response = await http.post("/user/register", {
+        name,
+        email,
+        password,
+        photoURL: finalPhotoURL || null,
+        gender: gender || null,
+      });
+
+      // Handle successful registration
+      if (response.data && response.data.data) {
+        // Store user data if the API returns it immediately
+        storeUser(response.data.data);
+        navigate("/signin"); // Or navigate to dashboard if you get a token
+      } else {
+        navigate("/signin");
+      }
+    } catch (error: unknown) {
+      if (error && typeof error === 'object' && 'response' in error) {
+        const apiError = error as { response?: { data?: { message?: string } } };
+        if (apiError.response?.data?.message) {
+          setError(apiError.response.data.message);
+        } else {
+          setError("Registration failed!");
+        }
+      } else if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError("Something went wrong!");
+      }
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
+
   return (
     <div className="flex flex-col flex-1 w-full overflow-y-auto lg:w-1/2 no-scrollbar">
-      <ToastContainer />
-      <div className="w-full max-w-md mx-auto mb-5 sm:pt-10">
-        <Link
-          to="/"
-          className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-        >
-          <FaChevronLeft className="size-5" />
-          Back to dashboard
-        </Link>
-      </div>
       <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
         <div>
           <div className="mb-5 sm:mb-8">
@@ -136,189 +107,135 @@ export default function SignUpForm() {
               Sign Up
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Enter your details to create an account!
+              Enter your information to create your account!
             </p>
           </div>
-          <div>
-            <form onSubmit={handleSubmit}>
-              <div className="space-y-5">
-                {/* Full Name */}
-                <div>
+
+          <form onSubmit={handleSubmit}>
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="sm:col-span-1">
                   <Label>
-                    Full Name<span className="text-error-500">*</span>
+                    Name <span className="text-error-500">*</span>
                   </Label>
                   <Input
                     type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="Enter your full name"
-                    required
+                    placeholder="Enter your name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
                   />
-                </div>
-                
-                {/* Email */}
-                <div>
-                  <Label>
-                    Email<span className="text-error-500">*</span>
-                  </Label>
-                  <Input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="Enter your email"
-                    required
-                  />
-                </div>
-                
-                {/* Password */}
-                <div>
-                  <Label>
-                    Password<span className="text-error-500">*</span>
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      name="password"
-                      value={formData.password}
-                      onChange={handleChange}
-                      placeholder="Enter your password"
-                      type={showPassword ? "text" : "password"}
-                      required
-                    />
-                    <span
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute z-30 -translate-y-1/2 cursor-pointer right-4 top-1/2"
-                    >
-                      {showPassword ? (
-                        <FaEye className="text-gray-500 dark:text-gray-400 size-5" />
-                      ) : (
-                        <FaEyeSlash className="text-gray-500 dark:text-gray-400 size-5" />
-                      )}
-                    </span>
-                  </div>
                 </div>
 
-                {/* Gender */}
-                <div>
+                <div className="sm:col-span-1">
                   <Label>
                     Gender
                   </Label>
                   <select
-                    name="gender"
-                    value={formData.gender}
-                    onChange={handleChange}
-                    className="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm bg-white dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value)}
                   >
-                    <option value="">Select gender</option>
+                    <option value="">Select Gender</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                     <option value="Other">Other</option>
                   </select>
                 </div>
+              </div>
 
-                {/* Photo Upload */}
-                <div>
-                  <Label>
-                    Profile Photo (Optional)
-                  </Label>
-                  <div className="space-y-3">
-                    {/* File Upload */}
-                    <div className="relative">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageUpload}
-                        className="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm bg-white dark:bg-gray-800 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 dark:file:bg-brand-900 dark:file:text-brand-300"
-                        disabled={isUploadingImage}
-                      />
-                      {isUploadingImage && (
-                        <div className="absolute inset-0 bg-white/50 dark:bg-gray-800/50 flex items-center justify-center rounded-lg">
-                          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-600"></div>
-                        </div>
-                      )}
-                    </div>
-                    
-                    {/* Manual URL Input */}
-                    <div className="text-center text-sm text-gray-500 dark:text-gray-400">
-                      or
-                    </div>
-                    <Input
-                      type="url"
-                      name="photoURL"
-                      value={formData.photoURL}
-                      onChange={handleChange}
-                      placeholder="Enter photo URL manually"
-                      disabled={isUploadingImage}
-                    />
-                    
-                    {/* Image Preview */}
-                    {formData.photoURL && (
-                      <div className="mt-3">
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Preview:</p>
-                        <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-gray-200 dark:border-gray-600">
-                          <img 
-                            src={formData.photoURL} 
-                            alt="Profile preview" 
-                            className="w-full h-full object-cover"
-                            onError={(e) => {
-                              e.currentTarget.src = '/images/user/user.png';
-                            }}
-                          />
-                        </div>
-                      </div>
-                    )}
-                    
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Upload an image (max 5MB) or enter a URL
-                    </p>
-                  </div>
-                </div>
+              <div>
+                <Label>
+                  Email <span className="text-error-500">*</span>
+                </Label>
+                <Input
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
 
-                {/* Terms and Conditions */}
-                <div className="flex items-center gap-3">
-                  <Checkbox
-                    className="w-5 h-5"
-                    checked={isChecked}
-                    onChange={setIsChecked}
+              <ImageUpload
+                label="Photo"
+                onImageSelect={handleImageSelect}
+                onError={handleImageError}
+                urlValue={photoURL}
+                onUrlChange={setPhotoURL}
+              />
+
+              <div>
+                <Label>
+                  Password <span className="text-error-500">*</span>
+                </Label>
+                <div className="relative">
+                  <Input
+                    placeholder="Enter your password"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                   />
-                  <p className="inline-block font-normal text-gray-500 dark:text-gray-400">
-                    By creating an account means you agree to the{" "}
-                    <span className="text-gray-800 dark:text-white/90">
-                      Terms and Conditions,
-                    </span>{" "}
-                    and our{" "}
-                    <span className="text-gray-800 dark:text-white">
-                      Privacy Policy
-                    </span>
-                  </p>
-                </div>
-
-                {/* Submit Button */}
-                <div>
-                  <Button 
-                    type="submit" 
-                    className="w-full" 
-                    size="sm"
-                    disabled={isLoading}
+                  <span
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute z-30 -translate-y-1/2 cursor-pointer right-4 top-1/2"
                   >
-                    {isLoading ? "Creating Account..." : "Sign Up"}
-                  </Button>
+                    {showPassword ? (
+                      <EyeIcon className="fill-gray-500 dark:fill-gray-400 size-5" />
+                    ) : (
+                      <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400 size-5" />
+                    )}
+                  </span>
                 </div>
               </div>
-            </form>
 
-            <div className="mt-5">
-              <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
-                Already have an account? {""}
-                <Link
-                  to="/signin"
-                  className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
+              <div className="flex items-center gap-3">
+                <Checkbox
+                  className="w-5 h-5"
+                  checked={isChecked}
+                  onChange={setIsChecked}
+                />
+                <p className="inline-block font-normal text-gray-500 dark:text-gray-400">
+                  By creating an account you agree to our{" "}
+                  <span className="text-gray-800 dark:text-white/90">
+                    Terms
+                  </span>{" "}
+                  and{" "}
+                  <span className="text-gray-800 dark:text-white/90">
+                    Privacy Policy
+                  </span>.
+                </p>
+              </div>
+
+              <div>
+                <button
+                  type="submit"
+                  className="disabled:bg-black disabled:dark:bg-gray-500 flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white transition rounded-lg bg-brand-500 shadow-theme-xs hover:bg-brand-600"
+                  disabled={loading || !isChecked || uploadingImage}
                 >
-                  Sign In
-                </Link>
-              </p>
+                  {uploadingImage 
+                    ? "Uploading image..." 
+                    : loading 
+                    ? "Signing up..." 
+                    : "Sign Up"
+                  }
+                </button>
+              </div>
+
+              {error && (
+                <div className="text-red-500 text-sm mt-2">{error}</div>
+              )}
             </div>
+          </form>
+
+          <div className="mt-5">
+            <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
+              Already have an account?{" "}
+              <Link
+                to="/signin"
+                className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
+              >
+                Sign In
+              </Link>
+            </p>
           </div>
         </div>
       </div>

@@ -15,43 +15,43 @@ export default function Avatars() {
         <ComponentCard title="Default Avatar">
           {/* Default Avatar (No Status) */}
           <div className="flex flex-col items-center justify-center gap-5 sm:flex-row">
-            <Avatar useIcon={true} size="xsmall" />
-            <Avatar useIcon={true} size="small" />
-            <Avatar useIcon={true} size="medium" />
-            <Avatar useIcon={true} size="large" />
-            <Avatar useIcon={true} size="xlarge" />
-            <Avatar useIcon={true} size="xxlarge" />
+            <Avatar src="/images/user/user-01.jpg" size="xsmall" />
+            <Avatar src="/images/user/user-01.jpg" size="small" />
+            <Avatar src="/images/user/user-01.jpg" size="medium" />
+            <Avatar src="/images/user/user-01.jpg" size="large" />
+            <Avatar src="/images/user/user-01.jpg" size="xlarge" />
+            <Avatar src="/images/user/user-01.jpg" size="xxlarge" />
           </div>
         </ComponentCard>
         <ComponentCard title="Avatar with online indicator">
           <div className="flex flex-col items-center justify-center gap-5 sm:flex-row">
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="xsmall"
               status="online"
             />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="small"
               status="online"
             />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="medium"
               status="online"
             />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="large"
               status="online"
             />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="xlarge"
               status="online"
             />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="xxlarge"
               status="online"
             />
@@ -60,32 +60,32 @@ export default function Avatars() {
         <ComponentCard title="Avatar with Offline indicator">
           <div className="flex flex-col items-center justify-center gap-5 sm:flex-row">
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="xsmall"
               status="offline"
             />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="small"
               status="offline"
             />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="medium"
               status="offline"
             />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="large"
               status="offline"
             />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="xlarge"
               status="offline"
             />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="xxlarge"
               status="offline"
             />
@@ -94,24 +94,24 @@ export default function Avatars() {
         <ComponentCard title="Avatar with busy indicator">
           <div className="flex flex-col items-center justify-center gap-5 sm:flex-row">
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="xsmall"
               status="busy"
             />
-            <Avatar useIcon={true} size="small" status="busy" />
+            <Avatar src="/images/user/user-01.jpg" size="small" status="busy" />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="medium"
               status="busy"
             />
-            <Avatar useIcon={true} size="large" status="busy" />
+            <Avatar src="/images/user/user-01.jpg" size="large" status="busy" />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="xlarge"
               status="busy"
             />
             <Avatar
-              useIcon={true}
+              src="/images/user/user-01.jpg"
               size="xxlarge"
               status="busy"
             />

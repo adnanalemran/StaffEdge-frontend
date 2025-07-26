@@ -1,95 +1,75 @@
-import { ChangeEvent, FormEvent, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { FaChevronLeft, FaEye, FaEyeSlash } from "react-icons/fa";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router"; // Import Link and useNavigate from react-router
+import { EyeCloseIcon, EyeIcon } from "../../icons";
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
 import Checkbox from "../form/input/Checkbox";
 import Button from "../ui/button/Button";
-import { useAuth } from "../../context/AuthContext";
-import { ToastContainer, toast } from 'react-toastify';
-import http from "../../utils/http";
-
-interface LoginFormData {
-  email: string;
-  password: string;
-}
-
-interface LoginError {
-  response?: {
-    data?: {
-      message?: string;
-    };
-  };
-}
+import http from "../../utils/http"; // Import the http instance
+import useAuth from "../../hooks/useAuth"; // Import the useAuth hook
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const location = useLocation();
-  const navigate = useNavigate();
-  const from = location.state?.from?.pathname || "/";
-  const [formData, setFormData] = useState<LoginFormData>({
-    email: "",
-    password: "",
-  });
-  const { login } = useAuth();
+  const [email, setEmail] = useState(""); // State for email
+  const [password, setPassword] = useState(""); // State for password
+  const [loading, setLoading] = useState(false); // State for loading
+  const [error, setError] = useState(""); // State for error messages
+  const [disableLogin, setDisableLogin] = useState(false);
+  const [countdown, setCountdown] = useState(10); // Countdown for 10 seconds
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
+  const navigate = useNavigate(); // To redirect after successful login
+  const { storeUser, setToken } = useAuth(); // Get auth functions
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-    
-    try {
-      const res = await http.post("user/login", formData);
-      
-      // Map the API response to our User interface
-      const userData = {
-        id: res.data.data.id,
-        email: res.data.data.email,
-        name: res.data.data.name,
-        photoURL: res.data.data.photoURL,
-        gender: res.data.data.gender,
-        bio: res.data.data.bio,
-        role: res.data.data.role,
-        token: res.data.data.token
-      };
+    setLoading(true);
+    if (!email || !password) {
+      setError("Email and password are required!"); // Set error if fields are empty
+      setLoading(false);
+      return;
+    }
 
-      login(userData);
-      toast.success("Login successful! Redirecting...");
-      
-      // Small delay to show success message
-      setTimeout(() => {
-        navigate(from, { replace: true });
-      }, 1000);
-      
-    } catch (err) {
-      const error = err as LoginError;
-      const errorMessage = error?.response?.data?.message || "Login failed. Please try again.";
-      toast.error(errorMessage);
-      console.error("Login error:", errorMessage);
-    } finally {
-      setIsLoading(false);
+    setError("");
+
+    try {
+      const response = await http.post("/user/login", { email, password }); // Make the POST request
+      // Store token using auth hook
+      setToken(response.data.data.token);
+      // Store user data (excluding token) using auth hook
+      const {  ...userData } = response.data.data;
+      storeUser(userData);
+      navigate("/");  
+    } catch (error) {
+      if (error instanceof Error) {
+        setError("Incorrect credentials."); // Set error message from response
+        
+      } else {
+        setError("Something went wrong!");
+      }
+
+      setDisableLogin(true);
+      setCountdown(10); // Start from 10 seconds
+
+      const interval = setInterval(() => {
+        setCountdown(prev => {
+          if (prev === 1) {
+            clearInterval(interval);
+            setDisableLogin(false);
+            return 10; // Reset countdown back for future errors
+          }
+          return prev - 1;
+        });
+      }, 1000); // decrease every 1 second
+    }
+    finally {
+      setLoading(false); // Stop loading
     }
   };
+
   return (
     <div className="flex flex-col flex-1">
-       <ToastContainer />
-      <div className="w-full max-w-md pt-10 mx-auto">
-        <Link
-          to="/"
-          className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-        >
-          <FaChevronLeft className="size-5" />
-          Back to dashboard
-        </Link>
-      </div>
+
       <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
         <div>
           <div className="mb-5 sm:mb-8">
@@ -101,36 +81,38 @@ export default function SignInForm() {
             </p>
           </div>
           <div>
-            
             <form onSubmit={handleSubmit}>
               <div className="space-y-6">
                 <div>
                   <Label>
-                    Email <span className="text-error-500">*</span>{" "}
+                    Email <span className="text-error-500">*</span>
                   </Label>
-                  <Input onChange={handleChange} name="email" required value={formData.email} placeholder="info@gmail.com" />
+                  <Input
+                    type="email"
+                    placeholder="info@gmail.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)} // Handle email change
+                  />
                 </div>
                 <div>
                   <Label>
-                    Password <span className="text-error-500">*</span>{" "}
+                    Password <span className="text-error-500">*</span>
                   </Label>
                   <div className="relative">
                     <Input
-                      name="password"
                       type={showPassword ? "text" : "password"}
-                      value={formData.password}
-                      onChange={handleChange}
                       placeholder="Enter your password"
-                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)} // Handle password change
                     />
                     <span
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute z-30 -translate-y-1/2 cursor-pointer right-4 top-1/2"
                     >
                       {showPassword ? (
-                        <FaEye className="text-gray-500 dark:text-gray-400 size-5" />
+                        <EyeIcon className="fill-gray-500 dark:fill-gray-400 size-5" />
                       ) : (
-                        <FaEyeSlash className="text-gray-500 dark:text-gray-400 size-5" />
+                        <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400 size-5" />
                       )}
                     </span>
                   </div>
@@ -150,23 +132,19 @@ export default function SignInForm() {
                   </Link>
                 </div>
                 <div>
-                  <Button 
-                    type="submit" 
-                    className="w-full" 
-                    size="sm"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? "Signing in..." : "Sign in"}
+                  <Button className="w-full" size="sm" disabled={loading || disableLogin}>
+                    {loading ? "Signing in..." : disableLogin ? `Try again in ${countdown}s` : "Sign in"}
                   </Button>
                 </div>
+                {error && <div className="text-red-500 text-sm mt-2">{error}</div>} {/* Display error */}
               </div>
             </form>
 
             <div className="mt-5">
               <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
-                Don&apos;t have an account? {""}
+                Don&apos;t have an account?{" "}
                 <Link
-                  to="/register"
+                  to="/signup"
                   className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
                 >
                   Sign Up

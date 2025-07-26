@@ -1,20 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { 
-  FaBusinessTime, 
-  FaTh, 
-  FaTable, 
-  FaCalendarAlt, 
-  FaUser, 
-  FaList, 
-  FaFileAlt,
-  FaChevronDown,
-  FaEllipsisH
-} from "react-icons/fa";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
+import { Link, useLocation } from "react-router";
 
+import {
+  ChevronDownIcon,
+  HorizontaLDots,
+} from "../icons";
 import { useSidebar } from "../context/SidebarContext";
+import useAuth from "../hooks/useAuth";
 import SidebarWidget from "./SidebarWidget";
-import { ROUTES } from "../router";
+
+// Import role-based menus
+import { adminMainMenu, adminOthersMenu, adminMenuTitles } from "../config/adminMenu";
+import { employeeMainMenu, employeeOthersMenu, employeeMenuTitles } from "../config/employeeMenu";
+import { guestMainMenu, guestOthersMenu, guestMenuTitles } from "../config/guestMenu";
 
 // Type definitions
 type SubItem = { name: string; path: string; pro?: boolean; new?: boolean };
@@ -25,57 +23,51 @@ type NavItem = {
   subItems?: SubItem[];
 };
 
-// Navigation items
-const navItems: NavItem[] = [
-  {
-    icon: <FaTh />,
-    name: "Dashboard",
-    path: ROUTES.HOME,
-  },
-  {
-    name: "Time Sheet",
-    icon: <FaTable />,
-    path: ROUTES.TIME_SHEET,
-  },
-  {
-    name: "Holiday Management",
-    icon: <FaCalendarAlt />,
-    path: ROUTES.HOLIDAY_MANAGEMENT,
-  },
-  {
-    icon: <FaCalendarAlt />,
-    name: "Calendar",
-    path: ROUTES.CALENDAR,
-  },
-  {
-    icon: <FaUser />,
-    name: "User Profile",
-    path: ROUTES.PROFILE,
-  },
-];
-
-const othersItems: NavItem[] = [
-  {
-    name: "Forms",
-    icon: <FaList />,
-    subItems: [{ name: "Form Elements", path: ROUTES.FORM_ELEMENTS }],
-  },
-  {
-    name: "Tables",
-    icon: <FaTable />,
-    subItems: [{ name: "Basic Tables", path: ROUTES.BASIC_TABLES }],
-  },
-  {
-    name: "Pages",
-    icon: <FaFileAlt />,
-    subItems: [
-      { name: "Blank Page", path: ROUTES.BLANK },
-      { name: "404 Error", path: ROUTES.ERROR_404 },
-    ],
-  },
-];
-
 const AppSidebar: React.FC = () => {
+  const { user } = useAuth(); // useAuth must be called inside the component
+  const role = user?.role ?? 3; // Default to 3 (least privileged) if undefined
+
+  // Use useMemo to prevent unnecessary re-renders and fix dependency issues
+  const navItems = useMemo(() => {
+    switch (role) {
+      case 1:
+        return adminMainMenu;
+      case 2:
+        return employeeMainMenu;
+      case 3:
+        return guestMainMenu;
+      default:
+        return guestMainMenu;
+    }
+  }, [role]);
+
+  const othersItems = useMemo(() => {
+    switch (role) {
+      case 1:
+        return adminOthersMenu;
+      case 2:
+        return employeeOthersMenu;
+      case 3:
+        return guestOthersMenu;
+      default:
+        return guestOthersMenu;
+    }
+  }, [role]);
+
+  // Get role-based menu titles
+  const menuTitles = useMemo(() => {
+    switch (role) {
+      case 1:
+        return adminMenuTitles;
+      case 2:
+        return employeeMenuTitles;
+      case 3:
+        return guestMenuTitles;
+      default:
+        return guestMenuTitles;
+    }
+  }, [role]);
+
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const location = useLocation();
 
@@ -109,7 +101,7 @@ const AppSidebar: React.FC = () => {
     });
 
     if (!submenuMatched) setOpenSubmenu(null);
-  }, [location, isActive]);
+  }, [location, isActive, navItems, othersItems]);
 
   useEffect(() => {
     if (openSubmenu !== null) {
@@ -149,7 +141,7 @@ const AppSidebar: React.FC = () => {
               {(isExpanded || isHovered || isMobileOpen) && (
                 <>
                   <span className="menu-item-text">{nav.name}</span>
-                  <FaChevronDown
+                  <ChevronDownIcon
                     className={`ml-auto w-5 h-5 transition-transform duration-200 ${
                       openSubmenu?.type === type && openSubmenu?.index === index
                         ? "rotate-180 text-brand-500"
@@ -225,77 +217,83 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
-        ${
-          isExpanded || isMobileOpen
-            ? "w-[290px]"
-            : isHovered
-            ? "w-[290px]"
-            : "w-[90px]"
-        }
-        ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
-        lg:translate-x-0`}
-      onMouseEnter={() => !isExpanded && setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <div
-        className={`py-8 flex ${
-          !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
+    className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
+      ${isExpanded || isMobileOpen
+        ? "w-[290px]"
+        : isHovered
+          ? "w-[290px]"
+          : "w-[90px]"
+      }
+      ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
+      lg:translate-x-0`}
+    onMouseEnter={() => !isExpanded && setIsHovered(true)}
+    onMouseLeave={() => setIsHovered(false)}
+  >
+    <div
+      className={`py-8 flex ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
         }`}
-      >
-        <Link to="/">
-          {isExpanded || isHovered || isMobileOpen ? (
-            <div className="flex items-center gap-2">
-              <FaBusinessTime className="w-8 h-8 text-primary" />
-              <span className="text-xl font-bold text-primary dark:text-white">
-                TimeSheet
-              </span>
-            </div>
-          ) : (
-            <FaBusinessTime className="w-8 h-8 text-primary" />
-          )}
-        </Link>
-      </div>
-      <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
-        <nav className="mb-6">
-          <div className="flex flex-col gap-4">
-            <div>
-              <h2
-                className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${
-                  !isExpanded && !isHovered
-                    ? "lg:justify-center"
-                    : "justify-start"
-                }`}
-              >
-                {isExpanded || isHovered || isMobileOpen ? (
-                  "Menu"
-                ) : (
-                  <FaEllipsisH className="size-6" />
-                )}
-              </h2>
-              {renderMenuItems(navItems, "main")}
-            </div>
-            <div className="">
-              <h2
-                className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${
-                  !isExpanded && !isHovered
-                    ? "lg:justify-center"
-                    : "justify-start"
-                }`}
-              >
-                {isExpanded || isHovered || isMobileOpen ? (
-                  "Others"
-                ) : (
-                  <FaEllipsisH className="size-6" />
-                )}
-              </h2>
-              {renderMenuItems(othersItems, "others")}
-            </div>
+    >
+      <Link to="/">
+        {isExpanded || isHovered || isMobileOpen ? (
+          <div className="flex items-center gap-2">
+
+            <img
+              src="/images/logo/logo.png"
+              alt="Logo"
+              width={70}
+              height={40}
+            />
+            <h2 className="text-xl font-bold dark:text-white text-nowrap ">EmPower</h2>
+
           </div>
-        </nav>
-        {isExpanded || isHovered || isMobileOpen ? <SidebarWidget /> : null}
-      </div>
-    </aside>
+        ) : (
+          <img
+            src="/images/logo/logo.png"
+            alt="Logo"
+            width={32}
+            height={32}
+          />
+        )}
+      </Link>
+    </div>
+    <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
+      <nav className="mb-6">
+        <div className="flex flex-col gap-4">
+          <div>
+            <h2
+              className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered
+                ? "lg:justify-center"
+                : "justify-start"
+                }`}
+            >
+              {isExpanded || isHovered || isMobileOpen ? (
+                menuTitles.main
+              ) : (
+                <HorizontaLDots className="size-6" />
+              )}
+            </h2>
+            {renderMenuItems(navItems, "main")}
+          </div>
+          <div className="">
+            <h2
+              className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered
+                ? "lg:justify-center"
+                : "justify-start"
+                }`}
+            >
+              {isExpanded || isHovered || isMobileOpen ? (
+                menuTitles.others
+              ) : (
+                <HorizontaLDots />
+              )}
+            </h2>
+            {renderMenuItems(othersItems, "others")}
+          </div>
+        </div>
+      </nav>
+      {isExpanded || isHovered || isMobileOpen ? <SidebarWidget /> : null}
+    </div>
+  </aside>
   );
 };
 

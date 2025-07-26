@@ -2,7 +2,7 @@ import ComponentCard from "../../components/common/ComponentCard";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import PageMeta from "../../components/common/PageMeta";
 import Button from "../../components/ui/button/Button";
-import { FaCube } from "react-icons/fa";
+import { BoxIcon } from "../../icons";
 
 export default function Buttons() {
   return (
@@ -30,14 +30,14 @@ export default function Buttons() {
             <Button
               size="sm"
               variant="primary"
-              startIcon={<FaCube className="size-5" />}
+              startIcon={<BoxIcon className="size-5" />}
             >
               Button Text
             </Button>
             <Button
               size="md"
               variant="primary"
-              startIcon={<FaCube className="size-5" />}
+              startIcon={<BoxIcon className="size-5" />}
             >
               Button Text
             </Button>
@@ -49,14 +49,14 @@ export default function Buttons() {
             <Button
               size="sm"
               variant="primary"
-              endIcon={<FaCube className="size-5" />}
+              endIcon={<BoxIcon className="size-5" />}
             >
               Button Text
             </Button>
             <Button
               size="md"
               variant="primary"
-              endIcon={<FaCube className="size-5" />}
+              endIcon={<BoxIcon className="size-5" />}
             >
               Button Text
             </Button>
@@ -80,14 +80,14 @@ export default function Buttons() {
             <Button
               size="sm"
               variant="outline"
-              startIcon={<FaCube className="size-5" />}
+              startIcon={<BoxIcon className="size-5" />}
             >
               Button Text
             </Button>
             <Button
               size="md"
               variant="outline"
-              startIcon={<FaCube className="size-5" />}
+              startIcon={<BoxIcon className="size-5" />}
             >
               Button Text
             </Button>
@@ -99,14 +99,14 @@ export default function Buttons() {
             <Button
               size="sm"
               variant="outline"
-              endIcon={<FaCube className="size-5" />}
+              endIcon={<BoxIcon className="size-5" />}
             >
               Button Text
             </Button>
             <Button
               size="md"
               variant="outline"
-              endIcon={<FaCube className="size-5" />}
+              endIcon={<BoxIcon className="size-5" />}
             >
               Button Text
             </Button>
