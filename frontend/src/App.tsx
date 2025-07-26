@@ -18,35 +18,21 @@ import Blank from "./pages/Blank";
 import AppLayout from "./layout/AppLayout";
 import { ScrollToTop } from "./components/common/ScrollToTop";
 import Home from "./pages/Dashboard/Home";
-import { AuthProvider } from "./context/AuthContext";
-import PrivateRoute from "./components/auth/PrivateRoute";
 import TimeSheet from "./pages/custom/TimeSheet/TimeSheet";
 import IconGallery from "./pages/UiElements/IconGallery";
 import HolidayManagement from "./pages/custom/HolidayManagement/HolidayManagement";
-import EnhancedPrivateRoute from "./components/auth/EnhancedPrivateRoute";
 import { ROUTES } from "./router";
-import { USER_ROLES } from "./constants/roles";
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <ScrollToTop />
-        <Routes>
-          {/* Dashboard Layout */}
-          <Route element={<AppLayout />}>
-            <Route index path={ROUTES.HOME} element={<PrivateRoute><Home /></PrivateRoute>} />
-            {/* <Route index path={ROUTES.TIME_SHEET} element={<PrivateRoute><TimeSheet /></PrivateRoute>} /> */}
-            <Route index path={ROUTES.TIME_SHEET} element={<TimeSheet />} />
-            <Route path={ROUTES.HOLIDAY_MANAGEMENT} element={
-              <EnhancedPrivateRoute 
-                requiredRoles={[USER_ROLES.ADMIN, USER_ROLES.USER]}
-                autoLogout={true}
-                showUnauthorizedToast={true}
-              >
-                <HolidayManagement />
-              </EnhancedPrivateRoute>
-            } />
+    <Router>
+      <ScrollToTop />
+      <Routes>
+        {/* Dashboard Layout */}
+        <Route element={<AppLayout />}>
+          <Route index path={ROUTES.HOME} element={<Home />} />
+          <Route index path={ROUTES.TIME_SHEET} element={<TimeSheet />} />
+          <Route path={ROUTES.HOLIDAY_MANAGEMENT} element={<HolidayManagement />} />
 
             {/* Others Page */}
             <Route path={ROUTES.PROFILE} element={<UserProfiles />} />
@@ -81,6 +67,5 @@ export default function App() {
           <Route path={ROUTES.NOT_FOUND} element={<NotFound />} />
         </Routes>
       </Router>
-    </AuthProvider>
-  );
-}
+    );
+  }

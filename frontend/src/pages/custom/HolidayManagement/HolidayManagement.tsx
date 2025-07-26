@@ -7,9 +7,6 @@ import HolidayForm from './HolidayForm';
 import HolidayTable from './HolidayTable';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import { useAuthUtils } from '../../../hooks/useAuthUtils';
-import { useAuth } from '../../../context/AuthContext';
-import { checkRouteAccess } from '../../../router';
-import { ROUTES } from '../../../router';
 import http from '../../../utils/http';
 
 export interface Holiday {
@@ -40,11 +37,6 @@ interface HolidayError {
 }
 
 export default function HolidayManagement() {
-  // Route protection
-  const { isAuthenticated } = useAuth();
-  const accessResult = checkRouteAccess(ROUTES.HOLIDAY_MANAGEMENT, isAuthenticated);
-  const canAccess = accessResult.canAccess;
-
   const [holidays, setHolidays] = useState<Holiday[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -142,11 +134,6 @@ export default function HolidayManagement() {
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, 5);
   };
-
-  // Return null if not authorized (route protection will handle redirect)
-  if (!canAccess) {
-    return null;
-  }
 
   return (
     <>

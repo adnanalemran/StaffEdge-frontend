@@ -61,14 +61,11 @@ export const ROUTES = {
 } as const
 
 // Route Groups
-export const PUBLIC_ROUTES = {
+export const ALL_ROUTES = {
   LOGIN: ROUTES.LOGIN,
   SIGNUP: ROUTES.SIGNUP,
   ERROR_404: ROUTES.ERROR_404,
   NOT_FOUND: ROUTES.NOT_FOUND,
-} as const
-
-export const PROTECTED_ROUTES = {
   HOME: ROUTES.HOME,
   TIME_SHEET: ROUTES.TIME_SHEET,
   HOLIDAY_MANAGEMENT: ROUTES.HOLIDAY_MANAGEMENT,
@@ -135,120 +132,99 @@ export const ROUTE_METADATA = {
     title: 'Dashboard',
     breadcrumb: 'Dashboard',
     icon: 'GridIcon',
-    requiresAuth: true,
   },
   [ROUTES.TIME_SHEET]: {
     title: 'Time Sheet',
     breadcrumb: 'Time Sheet',
     icon: 'TableIcon',
-    requiresAuth: true,
   },
   [ROUTES.HOLIDAY_MANAGEMENT]: {
     title: 'Holiday Management',
     breadcrumb: 'Holiday Management',
     icon: 'CalenderIcon',
-    requiresAuth: true,
   },
   [ROUTES.CALENDAR]: {
     title: 'Calendar',
     breadcrumb: 'Calendar',
     icon: 'CalenderIcon',
-    requiresAuth: true,
   },
   [ROUTES.PROFILE]: {
     title: 'User Profile',
     breadcrumb: 'Profile',
     icon: 'UserCircleIcon',
-    requiresAuth: true,
   },
   [ROUTES.FORM_ELEMENTS]: {
     title: 'Form Elements',
     breadcrumb: 'Forms / Form Elements',
     icon: 'ListIcon',
-    requiresAuth: true,
   },
   [ROUTES.BASIC_TABLES]: {
     title: 'Basic Tables',
     breadcrumb: 'Tables / Basic Tables',
     icon: 'TableIcon',
-    requiresAuth: true,
   },
   [ROUTES.ALERTS]: {
     title: 'Alerts',
     breadcrumb: 'UI Elements / Alerts',
     icon: 'BoxCubeIcon',
-    requiresAuth: true,
   },
   [ROUTES.AVATARS]: {
     title: 'Avatars',
     breadcrumb: 'UI Elements / Avatars',
     icon: 'BoxCubeIcon',
-    requiresAuth: true,
   },
   [ROUTES.BADGES]: {
     title: 'Badges',
     breadcrumb: 'UI Elements / Badges',
     icon: 'BoxCubeIcon',
-    requiresAuth: true,
   },
   [ROUTES.BUTTONS]: {
     title: 'Buttons',
     breadcrumb: 'UI Elements / Buttons',
     icon: 'BoxCubeIcon',
-    requiresAuth: true,
   },
   [ROUTES.IMAGES]: {
     title: 'Images',
     breadcrumb: 'UI Elements / Images',
     icon: 'BoxCubeIcon',
-    requiresAuth: true,
   },
   [ROUTES.VIDEOS]: {
     title: 'Videos',
     breadcrumb: 'UI Elements / Videos',
     icon: 'BoxCubeIcon',
-    requiresAuth: true,
   },
   [ROUTES.LINE_CHART]: {
     title: 'Line Chart',
     breadcrumb: 'Charts / Line Chart',
     icon: 'PieChartIcon',
-    requiresAuth: true,
   },
   [ROUTES.BAR_CHART]: {
     title: 'Bar Chart',
     breadcrumb: 'Charts / Bar Chart',
     icon: 'PieChartIcon',
-    requiresAuth: true,
   },
   [ROUTES.BLANK]: {
     title: 'Blank Page',
     breadcrumb: 'Pages / Blank Page',
     icon: 'PageIcon',
-    requiresAuth: true,
   },
   [ROUTES.ICONS]: {
     title: 'Icons',
     breadcrumb: 'Icons',
     icon: 'BoxCubeIcon',
-    requiresAuth: true,
   },
   [ROUTES.LOGIN]: {
     title: 'Sign In',
     breadcrumb: 'Sign In',
-    requiresAuth: false,
   },
   [ROUTES.SIGNUP]: {
     title: 'Sign Up',
     breadcrumb: 'Sign Up',
-    requiresAuth: false,
   },
 } as const
 
 // Type definitions
 export type RoutePaths = typeof ROUTES[keyof typeof ROUTES]
-export type PublicRoutePaths = typeof PUBLIC_ROUTES[keyof typeof PUBLIC_ROUTES]
-export type ProtectedRoutePaths = typeof PROTECTED_ROUTES[keyof typeof PROTECTED_ROUTES]
 
 export interface NavItem {
   name: string
@@ -262,33 +238,8 @@ export const getRouteMetadata = (path: string) => {
   return ROUTE_METADATA[path as keyof typeof ROUTE_METADATA]
 }
 
-export const isProtectedRoute = (path: string): boolean => {
-  return Object.values(PROTECTED_ROUTES).includes(path as ProtectedRoutePaths)
-}
-
-export const isPublicRoute = (path: string): boolean => {
-  return Object.values(PUBLIC_ROUTES).includes(path as PublicRoutePaths)
-}
-
 export const getRoutesInGroup = (group: keyof typeof ROUTE_GROUPS) => {
   return ROUTE_GROUPS[group]
-}
-
-export const checkRouteAccess = (
-  path: string, 
-  isAuthenticated?: boolean
-): { canAccess: boolean; reason?: string; redirectTo?: string } => {
-  const metadata = getRouteMetadata(path)
-  if (!metadata) return { canAccess: false, reason: 'unknown', redirectTo: '/404' }
-  
-  if (!metadata.requiresAuth) return { canAccess: true }
-  
-  if (!isAuthenticated) {
-    return { canAccess: false, reason: 'not_authenticated', redirectTo: '/login' }
-  }
-  
-  // Add role-based access control logic here if needed
-  return { canAccess: true }
 }
 
 const router = createBrowserRouter([
