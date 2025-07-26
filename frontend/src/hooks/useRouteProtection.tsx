@@ -6,7 +6,7 @@
  */
 
 import React, { useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { checkRouteAccess, type RoutePaths } from '../routes';
 import { toast } from 'react-toastify';

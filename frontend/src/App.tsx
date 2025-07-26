@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import SignIn from "./pages/AuthPages/SignIn";
 import SignUp from "./pages/AuthPages/SignUp";
 import NotFound from "./pages/OtherPage/NotFound";
@@ -24,7 +24,7 @@ import TimeSheet from "./pages/custom/TimeSheet/TimeSheet";
 import IconGallery from "./icons/IconGallery";
 import HolidayManagement from "./pages/custom/HolidayManagement/HolidayManagement";
 import EnhancedPrivateRoute from "./components/auth/EnhancedPrivateRoute";
-import { ROUTES } from "./routes/routes";
+import { ROUTES } from "./routes";
 import { USER_ROLES } from "./constants/roles";
 
 export default function App() {

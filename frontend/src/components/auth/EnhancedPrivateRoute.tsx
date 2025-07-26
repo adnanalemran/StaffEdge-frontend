@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { checkRouteAccess, ROUTES, type RoutePaths } from '../../routes';
 import Loading from '../ui/Loading';
