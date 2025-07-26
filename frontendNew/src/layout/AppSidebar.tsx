@@ -1,20 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { Link, useLocation } from "react-router";
-import { IoSettingsOutline } from "react-icons/io5";
-import { AiOutlineInfoCircle } from "react-icons/ai";
-import { TiWeatherCloudy } from "react-icons/ti";
-import { PiTrafficSign, PiChatTeardrop } from "react-icons/pi";
-import { IoMdHelpCircleOutline } from "react-icons/io";
 
 import {
   ChevronDownIcon,
-  GridIcon,
   HorizontaLDots,
-  UserCircleIcon,
 } from "../icons";
 import { useSidebar } from "../context/SidebarContext";
 import useAuth from "../hooks/useAuth";
 import SidebarWidget from "./SidebarWidget";
+
+// Import role-based menus
+import { adminMainMenu, adminOthersMenu, adminMenuTitles } from "../config/adminMenu";
+import { employeeMainMenu, employeeOthersMenu, employeeMenuTitles } from "../config/employeeMenu";
+import { guestMainMenu, guestOthersMenu, guestMenuTitles } from "../config/guestMenu";
 
 // Type definitions
 type SubItem = { name: string; path: string; pro?: boolean; new?: boolean };
@@ -24,71 +22,51 @@ type NavItem = {
   path?: string;
   subItems?: SubItem[];
 };
-type RoleBasedNavItems = {
-  [role: number]: NavItem[];
-};
-
-// Role-based nav items
-const roleBasedNavItems: RoleBasedNavItems = {
-  1: [
-    { name: "Dashboard", icon: <GridIcon />, path: "/" },
-    {
-      name: "Admin Setup",
-      icon: <IoSettingsOutline />,
-      subItems: [
-        { name: "City", path: "/citys" },
-        { name: "Complaint category", path: "/soon" },
-      ],
-    },
-    {
-      name: "Information",
-      icon: <AiOutlineInfoCircle />,
-      subItems: [
-        { name: "Notice", path: "/soon"},
-        { name: "Quick alert", path: "/soon"},
-      ],
-    },
-    { name: "Weather", icon: <TiWeatherCloudy />, path: "/Weather"  },
-    { name: "Complaint", icon: <TiWeatherCloudy />, path: "/complaints" },
-    
-    { name: "Traffic", icon: <PiTrafficSign />, path: "/soon" },
-    { name: "User Profile", icon: <UserCircleIcon />, path: "/profile" },
-  ],
-  2: [
-    { name: "Dashboard", icon: <GridIcon />, path: "/" },
-    {
-      name: "Information",
-      icon: <AiOutlineInfoCircle />,
-      subItems: [
-        { name: "Notice", path: "/Notice" },
-        { name: "Quick alert", path: "/complaint-category", new: true },
-      ],
-    },
-    { name: "Weather", icon: <TiWeatherCloudy />, path: "/Weather" }, { name: "Weather", icon: <TiWeatherCloudy />, path: "/Weather" },
-  ],
-  3: [
-    { name: "Dashboard", icon: <GridIcon />, path: "/" },
-    { name: "User Profile", icon: <UserCircleIcon />, path: "/profile" },
-  ],
-};
-
-const roleBasedOthersItems: RoleBasedNavItems = {
-  1: [
-    { name: "Help Info", icon: <IoMdHelpCircleOutline />, path: "/help-info" },
-    { name: "About Us", icon: <PiChatTeardrop />, path: "/about-us" },
-  ],
-  2: [
-    { name: "About Us", icon: <PiChatTeardrop />, path: "/about-us" },
-  ],
-  3: [],
-};
 
 const AppSidebar: React.FC = () => {
   const { user } = useAuth(); // useAuth must be called inside the component
   const role = user?.role ?? 3; // Default to 3 (least privileged) if undefined
 
-  const navItems = roleBasedNavItems[role] || [];
-  const othersItems = roleBasedOthersItems[role] || [];
+  // Use useMemo to prevent unnecessary re-renders and fix dependency issues
+  const navItems = useMemo(() => {
+    switch (role) {
+      case 1:
+        return adminMainMenu;
+      case 2:
+        return employeeMainMenu;
+      case 3:
+        return guestMainMenu;
+      default:
+        return guestMainMenu;
+    }
+  }, [role]);
+
+  const othersItems = useMemo(() => {
+    switch (role) {
+      case 1:
+        return adminOthersMenu;
+      case 2:
+        return employeeOthersMenu;
+      case 3:
+        return guestOthersMenu;
+      default:
+        return guestOthersMenu;
+    }
+  }, [role]);
+
+  // Get role-based menu titles
+  const menuTitles = useMemo(() => {
+    switch (role) {
+      case 1:
+        return adminMenuTitles;
+      case 2:
+        return employeeMenuTitles;
+      case 3:
+        return guestMenuTitles;
+      default:
+        return guestMenuTitles;
+    }
+  }, [role]);
 
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const location = useLocation();
@@ -123,7 +101,7 @@ const AppSidebar: React.FC = () => {
     });
 
     if (!submenuMatched) setOpenSubmenu(null);
-  }, [location, isActive]);
+  }, [location, isActive, navItems, othersItems]);
 
   useEffect(() => {
     if (openSubmenu !== null) {
@@ -289,7 +267,7 @@ const AppSidebar: React.FC = () => {
                 }`}
             >
               {isExpanded || isHovered || isMobileOpen ? (
-                "Menu"
+                menuTitles.main
               ) : (
                 <HorizontaLDots className="size-6" />
               )}
@@ -304,7 +282,7 @@ const AppSidebar: React.FC = () => {
                 }`}
             >
               {isExpanded || isHovered || isMobileOpen ? (
-                "Others"
+                menuTitles.others
               ) : (
                 <HorizontaLDots />
               )}
