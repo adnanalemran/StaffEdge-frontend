@@ -30,11 +30,11 @@ const AppSidebar: React.FC = () => {
   // Use useMemo to prevent unnecessary re-renders and fix dependency issues
   const navItems = useMemo(() => {
     switch (role) {
-      case 1:
+      case 0:
         return adminMainMenu;
-      case 2:
+      case 1:
         return employeeMainMenu;
-      case 3:
+      case 2:
         return guestMainMenu;
       default:
         return guestMainMenu;
@@ -43,11 +43,11 @@ const AppSidebar: React.FC = () => {
 
   const othersItems = useMemo(() => {
     switch (role) {
-      case 1:
+      case 0:
         return adminOthersMenu;
-      case 2:
+      case 1:
         return employeeOthersMenu;
-      case 3:
+      case 2:
         return guestOthersMenu;
       default:
         return guestOthersMenu;
@@ -57,11 +57,11 @@ const AppSidebar: React.FC = () => {
   // Get role-based menu titles
   const menuTitles = useMemo(() => {
     switch (role) {
-      case 1:
+      case 0:
         return adminMenuTitles;
-      case 2:
+      case 1:
         return employeeMenuTitles;
-      case 3:
+      case 2:
         return guestMenuTitles;
       default:
         return guestMenuTitles;

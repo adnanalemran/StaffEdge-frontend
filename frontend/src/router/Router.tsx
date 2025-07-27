@@ -67,29 +67,29 @@ export default function App() {
           
           {/* Admin-only Timesheet Routes */}
           <Route path="/timesheet/approval" element={
-            <RoleBasedRoute allowedRoles={[1]}>
+            <RoleBasedRoute allowedRoles={[0]}>
               <TimesheetApproval />
             </RoleBasedRoute>
           } />
           
           {/* Admin-only routes */}
           <Route path="/weekend" element={
-            <RoleBasedRoute allowedRoles={[1]}>
+            <RoleBasedRoute allowedRoles={[0]}>
               <WeekendPage />
             </RoleBasedRoute>
           } />
           <Route path="/role-management" element={
-            <RoleBasedRoute allowedRoles={[1]}>
+            <RoleBasedRoute allowedRoles={[0]}>
               <RoleManagement />
             </RoleBasedRoute>
           } />
           <Route path="/holiday-management" element={
-            <RoleBasedRoute allowedRoles={[1]}>
+            <RoleBasedRoute allowedRoles={[0]}>
               <HolidayManagement />
             </RoleBasedRoute>
           } />
           <Route path="/bar-chart" element={
-            <RoleBasedRoute allowedRoles={[1]}>
+            <RoleBasedRoute allowedRoles={[0]}>
               <BarChart />
             </RoleBasedRoute>
           } />
