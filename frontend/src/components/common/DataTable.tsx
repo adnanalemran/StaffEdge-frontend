@@ -195,7 +195,7 @@ const DataTable = <T extends object>({
   }
 
   return (
-    <div className={className}>
+    <div className={`border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden ${className}`}> 
       {/* Search Bar */}
       {searchable && showSearchBar && (
         <div className="ml-4 my-4">
@@ -203,10 +203,7 @@ const DataTable = <T extends object>({
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <LuSearch className="h-5 w-5 text-gray-400" />
             </div>
-
-
             <Input
-              type="email"
               placeholder={searchPlaceholder}
               value={currentSearchValue}
               className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
@@ -255,8 +252,8 @@ const DataTable = <T extends object>({
       {filteredData && filteredData.length > 0 && (
         <>
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-white border border-gray-200 rounded-lg shadow-sm">
-              <thead className="bg-gray-50">
+            <table className="min-w-full   ">
+              <thead className="bg-gray-50 dark:bg-gray-800">
                 <tr>
                   {showSerialNumber && (
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -266,25 +263,25 @@ const DataTable = <T extends object>({
                   {columns.map((column) => (
                     <th
                       key={column.key}
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-100 uppercase tracking-wider"
                     >
                       {typeof column.header === 'string' ? column.header : column.header}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className=" divide-y divide-gray-200 dark:divide-gray-800 text-gray-900 dark:text-gray-200">
                 {paginatedData.map((row, index) => (
-                  <tr key={index} className="hover:bg-gray-50 transition-colors duration-200">
+                  <tr key={index} className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-200">
                     {showSerialNumber && (
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">
                         {pagination ? startIndex + index + 1 : index + 1}
                       </td>
                     )}
                     {columns.map((column) => (
                       <td
                         key={column.key}
-                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+                        className="px-6 py-4 whitespace-nowrap   "
                       >
                         {column.render
                           ? column.render((row as Record<string, unknown>)[column.key], row)
@@ -300,7 +297,7 @@ const DataTable = <T extends object>({
 
           {/* Pagination Controls */}
           {pagination && totalItems > 0 && (
-            <div className="bg-white px-4 py-3 border-t border-gray-200 sm:px-6">
+            <div className=" px-4 py-3 border-t border-gray-200 sm:px-6">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                 {/* Pagination Info */}
                 {showPaginationInfo && (

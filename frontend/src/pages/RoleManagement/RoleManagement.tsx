@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  roleManagementService, 
-  UserWithRoleDetailsData, 
+import {
+  roleManagementService,
+  UserWithRoleDetailsData,
   RoleData
 } from '../../services/roleManagementService';
 import DataTable from '../../components/common/DataTable';
+import Label from '../../components/form/Label';
+import Select from '../../components/common/Select';
 
 const RoleManagement: React.FC = () => {
   const [users, setUsers] = useState<UserWithRoleDetailsData[]>([]);
@@ -20,7 +22,7 @@ const RoleManagement: React.FC = () => {
         roleManagementService.getAvailableRoles(),
         roleManagementService.getRoleStatistics()
       ]);
-      
+
       setUsers(usersData);
       setAvailableRoles(rolesData);
       setRoleStats(statsData);
@@ -82,8 +84,13 @@ const RoleManagement: React.FC = () => {
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-gray-900 truncate">{user.name || 'N/A'}</p>
-            <p className="text-xs text-gray-500 truncate">{user.email}</p>
+            <Label>
+              {user.name || 'N/A'}
+            </Label>
+            <Label className='text-xs'>
+              {user.email}
+            </Label>
+
           </div>
         </div>
       )
@@ -92,11 +99,10 @@ const RoleManagement: React.FC = () => {
       key: 'role',
       header: 'Role',
       render: (_: unknown, user: UserWithRoleDetailsData) => (
-        <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${
-          user.userRole === 1 ? 'bg-red-100 text-red-800' :
-          user.userRole === 2 ? 'bg-blue-100 text-blue-800' : 
-          'bg-gray-100 text-gray-800'
-        }`}>
+        <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${user.userRole === 1 ? 'bg-red-100 text-red-800' :
+          user.userRole === 2 ? 'bg-blue-100 text-blue-800' :
+            'bg-gray-100 text-gray-800'
+          }`}>
           {user.roleName}
         </span>
       )
@@ -114,24 +120,23 @@ const RoleManagement: React.FC = () => {
       key: 'actions',
       header: 'Change Role',
       render: (_: unknown, user: UserWithRoleDetailsData) => (
-        <select
-          value={user.userRole}
+        <Select
+          label=""
+          options={availableRoles.map(role => ({
+            value: role.roleId.toString(),
+            label: role.roleName
+          }))}
+          value={user.userRole.toString()}
           onChange={(e) => handleRoleChange(user.id, parseInt(e.target.value))}
-          className="text-xs border border-gray-300 rounded px-2 py-1 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white"
-        >
-          {availableRoles.map((role) => (
-            <option key={role.roleId} value={role.roleId}>
-              {role.roleName}
-            </option>
-          ))}
-        </select>
+          className="min-w-[120px] text-sm"
+        />
       )
     }
   ];
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen  flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-600 border-t-transparent mx-auto mb-4"></div>
           <p className="text-gray-600">Loading users...</p>
@@ -141,7 +146,7 @@ const RoleManagement: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white p-4 md:p-6">
+    <div className="min-h-screen  p-4 md:p-6">
       <div className="max-w-6xl mx-auto">
         {/* Minimalist Header */}
         <div className="mb-8">
@@ -152,16 +157,15 @@ const RoleManagement: React.FC = () => {
         {/* Simple Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           {Object.entries(roleStats).map(([roleName, count]) => (
-            <div key={roleName} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+            <div key={roleName} className="bg-gray-50 rounded-lg p-4 border ">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-600">{roleName}</p>
                   <p className="text-2xl font-semibold text-gray-900">{count}</p>
                 </div>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                  roleName === 'Administrator' ? 'bg-red-100' :
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${roleName === 'Administrator' ? 'bg-red-100' :
                   roleName === 'User' ? 'bg-blue-100' : 'bg-gray-100'
-                }`}>
+                  }`}>
                   {roleName === 'Administrator' ? (
                     <svg className="w-4 h-4 text-red-600" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
@@ -186,7 +190,7 @@ const RoleManagement: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="text-sm text-gray-600">Total: {users.length} users</span>
           </div>
-          
+
           <div className="flex items-center gap-2">
             <button
               onClick={() => loadData()}
@@ -198,7 +202,7 @@ const RoleManagement: React.FC = () => {
         </div>
 
         {/* Clean Table */}
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+        <div className=" ">
           <DataTable<UserWithRoleDetailsData>
             columns={tableColumns}
             data={users}
