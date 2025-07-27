@@ -21,6 +21,7 @@ export const adminMainMenu: NavItem[] = [
     icon: <MdAccessTime />,
     subItems: [
       { name: "My Timesheet", path: "/timesheet" },
+      { name: "Add Entry", path: "/timesheet/create" },
       { name: "Approve Timesheets", path: "/timesheet/approval" },
       { name: "Timesheet Reports", path: "/timesheet/reports" },
     ],
@@ -30,8 +31,7 @@ export const adminMainMenu: NavItem[] = [
     icon: <HiOutlineUserGroup />,
     subItems: [
       { name: "Role Management", path: "/role-management" },
-      { name: "User Permissions", path: "/user-permissions" },
-      { name: "User Activity", path: "/user-activity" },
+ 
     ],
   },
   {

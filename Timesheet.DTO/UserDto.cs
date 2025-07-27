@@ -103,6 +103,9 @@ namespace Timesheet.DTO
         public string? EmergencyContactName { get; set; }
         public string? EmergencyContactPhone { get; set; }
         public string? EmergencyRelation { get; set; }
+
+        // === System Metadata ===
+        public Role? UserRole { get; set; }
     }
 
     public class UpdateUserDto

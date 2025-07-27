@@ -4,28 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TimesheetManagement.DAL.Domain
 {
-    public enum Role
-    {
-        Admin,
-        Manager,
-        User
-    }
-
-    public enum EmploymentType
-    {
-        FullTime,
-        PartTime,
-        Contract,
-        Intern
-    }
-
-    public enum MaritalStatus
-    {
-        Single,
-        Married,
-        Divorced,
-        Widowed
-    }
+ 
 
     public class User
     {
@@ -45,6 +24,8 @@ namespace TimesheetManagement.DAL.Domain
         public string? Bio { get; set; }
         public int MyProperty { get; set; }
         public Role UserRole { get; set; } = Role.User;
+
+         
         public DateTime CreatedDate { get; set; } = DateTime.Now;
 
         // === Extended Personal Information ===

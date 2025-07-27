@@ -210,7 +210,7 @@ namespace TimesheetManagement.API.Controllers
 
         // POST: api/timesheet/approve
         [HttpPost]
-        [Authorize(Roles = "Admin,Manager")]
+        [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> Approve([FromBody] TimesheetApprovalDto dto)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -231,7 +231,7 @@ namespace TimesheetManagement.API.Controllers
 
         // POST: api/timesheet/reject
         [HttpPost]
-        [Authorize(Roles = "Admin,Manager")]
+        [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> Reject([FromBody] TimesheetApprovalDto dto)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -252,7 +252,7 @@ namespace TimesheetManagement.API.Controllers
 
         // POST: api/timesheet/bulkapprove
         [HttpPost]
-        [Authorize(Roles = "Admin,Manager")]
+        [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> BulkApprove([FromBody] BulkTimesheetApprovalDto dto)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -415,7 +415,7 @@ namespace TimesheetManagement.API.Controllers
 
         // GET: api/timesheet/filterbyuser/{userId}?month={month}&year={year}
         [HttpGet("{userId}")]
-        [Authorize(Roles = "Admin,Manager")]
+        [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> FilterByUser(int userId, [FromQuery] int? month = null, [FromQuery] int? year = null)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -427,7 +427,7 @@ namespace TimesheetManagement.API.Controllers
             }
 
             // Non-admin users can only view their own timesheets
-            if (roleClaim?.Value != "Admin" && roleClaim?.Value != "Manager" && currentUserId != userId)
+            if (roleClaim?.Value != "Admin" && roleClaim?.Value != "Employee" && currentUserId != userId)
             {
                 return CustomResult("You can only view your own timesheets", HttpStatusCode.Forbidden);
             }
@@ -488,7 +488,7 @@ namespace TimesheetManagement.API.Controllers
                 if (userId.HasValue)
                 {
                     // Non-admin users can only view their own timesheets
-                    if (roleClaim?.Value != "Admin" && roleClaim?.Value != "Manager" && currentUserId != userId.Value)
+                    if (roleClaim?.Value != "Admin" && roleClaim?.Value != "Employee" && currentUserId != userId.Value)
                     {
                         return CustomResult("You can only view your own timesheets", HttpStatusCode.Forbidden);
                     }
@@ -574,7 +574,7 @@ namespace TimesheetManagement.API.Controllers
                 if (userId.HasValue)
                 {
                     // Non-admin users can only view their own timesheets
-                    if (roleClaim?.Value != "Admin" && roleClaim?.Value != "Manager" && currentUserId != userId.Value)
+                    if (roleClaim?.Value != "Admin" && roleClaim?.Value != "Employee" && currentUserId != userId.Value)
                     {
                         return CustomResult("You can only view your own timesheets", HttpStatusCode.Forbidden);
                     }
@@ -660,7 +660,7 @@ namespace TimesheetManagement.API.Controllers
                 if (userId.HasValue)
                 {
                     // Non-admin users can only view their own timesheets
-                    if (roleClaim?.Value != "Admin" && roleClaim?.Value != "Manager" && currentUserId != userId.Value)
+                    if (roleClaim?.Value != "Admin" && roleClaim?.Value != "Employee" && currentUserId != userId.Value)
                     {
                         return CustomResult("You can only view your own timesheets", HttpStatusCode.Forbidden);
                     }

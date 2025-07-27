@@ -20,6 +20,7 @@ export const employeeMainMenu: NavItem[] = [
     icon: <MdAccessTime />,
     subItems: [
       { name: "Timesheet Entry", path: "/timesheet" },
+      { name: "Add New Entry", path: "/timesheet/create" },
       { name: "My Reports", path: "/timesheet/reports" },
     ],
   },

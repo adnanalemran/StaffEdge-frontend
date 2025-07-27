@@ -203,6 +203,20 @@ namespace TimesheetManagement.API.Controllers
             }
         }
 
+        [HttpGet("myclaims")]
+        public ActionResult GetMyClaims()
+        {
+            try
+            {
+                var claims = User.Claims.Select(c => new { c.Type, c.Value }).ToList();
+                return Ok(new { claims });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while retrieving claims.", error = ex.Message });
+            }
+        }
+
         private int GetCurrentUserId()
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;

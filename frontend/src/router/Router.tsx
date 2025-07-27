@@ -29,6 +29,8 @@ import HolidayManagement from "../pages/HolidayManagement";
 
 // Timesheet Pages
 import TimesheetDashboard from "../pages/Timesheet/TimesheetDashboard";
+import TimesheetCreate from "../pages/TimesheetCreate";
+import TimesheetEdit from "../pages/TimesheetEdit";
 import TimesheetReports from "../pages/TimesheetReports";
 import TimesheetApproval from "../pages/TimesheetApproval";
 
@@ -59,6 +61,8 @@ export default function App() {
           
           {/* Timesheet Routes - Available to all authenticated users */}
           <Route path="/timesheet" element={<TimesheetDashboard />} />
+          <Route path="/timesheet/create" element={<TimesheetCreate />} />
+          <Route path="/timesheet/edit/:id" element={<TimesheetEdit />} />
           <Route path="/timesheet/reports" element={<TimesheetReports />} />
           
           {/* Admin-only Timesheet Routes */}

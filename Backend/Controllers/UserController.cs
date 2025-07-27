@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using System.Net;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Timesheet.DTO;
@@ -35,6 +36,20 @@ namespace TimesheetManagement.API.Controllers
         [Authorize]
         public async Task<IActionResult> GetAll()
         {
+            // Extract user role from JWT token
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+            
+            if (roleClaim == null)
+            {
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+            }
+
+            // Check if user has Admin role (Role.Admin = 0)
+            if (roleClaim.Value != "Admin")
+            {
+                return CustomResult("Access denied. Only administrators can view all users.", HttpStatusCode.Forbidden);
+            }
+
             var users = (await _userService.GetAllUsersAsync()).Select(u => _mapper.Map<UserResponseDto>(u)).ToList();
             return CustomResult(users);
         }
@@ -70,7 +85,7 @@ namespace TimesheetManagement.API.Controllers
                 return CustomResult("Login failed", HttpStatusCode.InternalServerError);
             var response = _mapper.Map<UserResponseDto>(user);
             response.Token = token;
-            return CustomResult(response);
+            return CustomResult("User login Successful", response);
         }
 
         // GET: api/user/getbyid/{id}
@@ -83,7 +98,7 @@ namespace TimesheetManagement.API.Controllers
                 return CustomResult("User not found", HttpStatusCode.NotFound);
 
             var response = _mapper.Map<UserResponseDto>(user);
-            response.Token = string.Empty; // Not returned here
+            response.Token = string.Empty;  
             return CustomResult(response);
         }
 
@@ -113,6 +128,20 @@ namespace TimesheetManagement.API.Controllers
             if (!success)
                 return CustomResult(error, HttpStatusCode.BadRequest);
             return CustomResult("User deleted successfully", HttpStatusCode.OK);
+        }
+
+        // POST: api/user/makeadmin/{id}
+        [HttpPost("{id}")]
+        public async Task<IActionResult> MakeAdmin(int id)
+        {
+            var user = await _userService.GetByIdAsync(id);
+            if (user == null)
+                return CustomResult("User not found", HttpStatusCode.NotFound);
+            
+            user.UserRole = TimesheetManagement.DAL.Domain.Role.Admin;
+            await _userService.UpdateAsync(user);
+            
+            return CustomResult(new { user.Id, user.Email, user.Name, role = user.UserRole }, HttpStatusCode.OK);
         }
 
         // Simple password hashing for demo (use a stronger method in production)

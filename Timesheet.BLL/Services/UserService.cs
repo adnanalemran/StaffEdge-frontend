@@ -92,7 +92,8 @@ namespace TimesheetManagement.BLL.Services
                 EmergencyRelation = dto.EmergencyRelation,
 
                 // === System Metadata ===
-                IsActive = true // Default to active for new users
+                IsActive = true, // Default to active for new users
+                UserRole = Role.User // Default to User role
             };
             
             await AddAsync(user);

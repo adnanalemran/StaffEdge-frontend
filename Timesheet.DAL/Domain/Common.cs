@@ -35,4 +35,28 @@ namespace TimesheetManagement.DAL.Domain
         Travel = 4,
         Other = 5
     }
+
+    public enum Role
+    {
+        Admin = 0,
+        Employee = 1,
+        User = 2
+    }
+
+    public enum EmploymentType
+    {
+        FullTime,
+        PartTime,
+        Contract,
+        Intern
+    }
+
+    public enum MaritalStatus
+    {
+        Single,
+        Married,
+        Divorced,
+        Widowed
+    }
+
 }
