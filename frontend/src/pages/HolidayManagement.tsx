@@ -1,188 +1,57 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  FiPlus, 
-  FiEdit, 
-  FiTrash2, 
-  FiPower, 
-  FiSearch 
+import {
+  FiPlus,
+  FiEdit,
+  FiTrash2,
+  FiPower,
+
 } from 'react-icons/fi';
-import { 
+import {
   BsCalendar3,
-  BsPower 
+  BsPower
 } from 'react-icons/bs';
 
 import { holidayService, Holiday, CreateHoliday, UpdateHoliday } from '../services/holidayService';
 import Loader from '../components/common/Loader';
 import DataTable from '../components/common/DataTable';
+import { Modal } from '../components/common/Modal';
+import Label from '../components/form/Label';
+import Input from '../components/form/input/InputField';
+import TextArea from '../components/form/input/TextArea';
 
-interface HolidayModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSubmit: (holiday: CreateHoliday | UpdateHoliday) => Promise<void>;
-  holiday?: Holiday;
-  isEdit?: boolean;
-}
 
-const HolidayModal: React.FC<HolidayModalProps> = ({ isOpen, onClose, onSubmit, holiday, isEdit = false }) => {
-  const [formData, setFormData] = useState({
-    name: '',
-    date: '',
-    description: '',
-    isActive: true,
-    isRecurring: false,
-    type: 'National'
-  });
-  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (holiday && isEdit) {
-      setFormData({
-        name: holiday.name,
-        date: holiday.date.split('T')[0], // Convert to YYYY-MM-DD format
-        description: holiday.description || '',
-        isActive: holiday.isActive,
-        isRecurring: holiday.isRecurring,
-        type: holiday.type || 'National'
-      });
-    } else {
-      setFormData({
-        name: '',
-        date: '',
-        description: '',
-        isActive: true,
-        isRecurring: false,
-        type: 'National'
-      });
-    }
-  }, [holiday, isEdit, isOpen]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      if (isEdit) {
-        await onSubmit(formData as UpdateHoliday);
-      } else {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { isActive, ...createData } = formData;
-        await onSubmit(createData as CreateHoliday);
-      }
-      onClose();
-    } catch (error) {
-      console.error('Error saving holiday:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md">
-        <h2 className="text-xl font-semibold mb-4">
-          {isEdit ? 'Edit Holiday' : 'Add New Holiday'}
-        </h2>
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Name *</label>
-            <input
-              type="text"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              required
-            />
-          </div>
-          
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Date *</label>
-            <input
-              type="date"
-              value={formData.date}
-              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              required
-            />
-          </div>
-          
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
-            <select
-              value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="National">National</option>
-              <option value="Religious">Religious</option>
-              <option value="Company">Company</option>
-              <option value="Regional">Regional</option>
-            </select>
-          </div>
-
-          {isEdit && (
-            <div className="mb-4 flex items-center">
-              <input
-                type="checkbox"
-                id="isActive"
-                checked={formData.isActive}
-                onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                className="mr-2"
-              />
-              <label htmlFor="isActive" className="text-sm font-medium text-gray-700">Active</label>
-            </div>
-          )}
-          
-          <div className="mb-6 flex items-center">
-            <input
-              type="checkbox"
-              id="isRecurring"
-              checked={formData.isRecurring}
-              onChange={(e) => setFormData({ ...formData, isRecurring: e.target.checked })}
-              className="mr-2"
-            />
-            <label htmlFor="isRecurring" className="text-sm font-medium text-gray-700">Recurring (Every Year)</label>
-          </div>
-          
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
-            >
-              {loading ? 'Saving...' : isEdit ? 'Update' : 'Create'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-};
 
 const HolidayManagement: React.FC = () => {
   const [holidays, setHolidays] = useState<Holiday[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedHoliday, setSelectedHoliday] = useState<Holiday | undefined>();
-  const [isEdit, setIsEdit] = useState(false);
+
+  // Modal states
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedHoliday, setSelectedHoliday] = useState<Holiday | null>(null);
+
+  // Form state
+  const [formData, setFormData] = useState<CreateHoliday>({
+    name: '',
+    date: '',
+    description: '',
+    type: '',
+    isRecurring: false
+  });
+
+  const resetForm = () => {
+    setFormData({
+      name: '',
+      date: '',
+      description: '',
+      type: '',
+      isRecurring: false
+    });
+  };
+
+
+
 
   const loadHolidays = async () => {
     try {
@@ -201,16 +70,59 @@ const HolidayManagement: React.FC = () => {
   }, []);
 
   const handleAddHoliday = () => {
-    setSelectedHoliday(undefined);
-    setIsEdit(false);
-    setIsModalOpen(true);
+    resetForm();
+    setIsAddModalOpen(true);
   };
 
   const handleEditHoliday = (holiday: Holiday) => {
     setSelectedHoliday(holiday);
-    setIsEdit(true);
-    setIsModalOpen(true);
+    setFormData({
+      name: holiday.name,
+      date: holiday.date,
+      description: holiday.description || '',
+      type: holiday.type || '',
+      isRecurring: holiday.isRecurring
+    });
+    setIsEditModalOpen(true);
   };
+
+  const handleSubmitAdd = async () => {
+    try {
+      await holidayService.createHoliday(formData);
+      setIsAddModalOpen(false);
+      resetForm();
+      await loadHolidays();
+    } catch (error) {
+      console.error('Error creating holiday:', error);
+    }
+  };
+
+  const handleSubmitEdit = async () => {
+    if (!selectedHoliday) return;
+
+    try {
+      const updateData: UpdateHoliday = {
+        ...formData,
+        isActive: selectedHoliday.isActive
+      };
+      await holidayService.updateHoliday(selectedHoliday.id, updateData);
+      setIsEditModalOpen(false);
+      setSelectedHoliday(null);
+      resetForm();
+      await loadHolidays();
+    } catch (error) {
+      console.error('Error updating holiday:', error);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setIsAddModalOpen(false);
+    setIsEditModalOpen(false);
+    setSelectedHoliday(null);
+    resetForm();
+  };
+
+
 
   const handleDeleteHoliday = async (holiday: Holiday) => {
     if (window.confirm(`Are you sure you want to delete "${holiday.name}"?`)) {
@@ -232,18 +144,7 @@ const HolidayManagement: React.FC = () => {
     }
   };
 
-  const handleModalSubmit = async (holidayData: CreateHoliday | UpdateHoliday) => {
-    try {
-      if (isEdit && selectedHoliday) {
-        await holidayService.updateHoliday(selectedHoliday.id, holidayData as UpdateHoliday);
-      } else {
-        await holidayService.createHoliday(holidayData as CreateHoliday);
-      }
-      await loadHolidays();
-    } catch (error) {
-      console.error('Error saving holiday:', error);
-    }
-  };
+
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -253,14 +154,9 @@ const HolidayManagement: React.FC = () => {
     });
   };
 
-  const filteredHolidays = holidays.filter(holiday =>
-    holiday.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    holiday.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    holiday.type?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
   const activeHolidays = holidays.filter(h => h.isActive).length;
-  const upcomingHolidays = holidays.filter(h => 
+  const upcomingHolidays = holidays.filter(h =>
     h.isActive && new Date(h.date) > new Date()
   ).length;
 
@@ -293,9 +189,8 @@ const HolidayManagement: React.FC = () => {
       key: 'isRecurring' as const,
       header: 'Recurring',
       render: (_value: unknown, holiday: Holiday) => (
-        <span className={`px-2 py-1 rounded-full text-xs ${
-          holiday.isRecurring ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-        }`}>
+        <span className={`px-2 py-1 rounded-full text-xs ${holiday.isRecurring ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+          }`}>
           {holiday.isRecurring ? 'Yes' : 'No'}
         </span>
       )
@@ -304,9 +199,8 @@ const HolidayManagement: React.FC = () => {
       key: 'isActive' as const,
       header: 'Status',
       render: (_value: unknown, holiday: Holiday) => (
-        <span className={`px-2 py-1 rounded-full text-xs ${
-          holiday.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-        }`}>
+        <span className={`px-2 py-1 rounded-full text-xs ${holiday.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+          }`}>
           {holiday.isActive ? 'Active' : 'Inactive'}
         </span>
       )
@@ -325,11 +219,10 @@ const HolidayManagement: React.FC = () => {
           </button>
           <button
             onClick={() => handleToggleStatus(holiday)}
-            className={`p-1 rounded ${
-              holiday.isActive 
-                ? 'text-red-600 hover:bg-red-50' 
-                : 'text-green-600 hover:bg-green-50'
-            }`}
+            className={`p-1 rounded ${holiday.isActive
+              ? 'text-red-600 hover:bg-red-50'
+              : 'text-green-600 hover:bg-green-50'
+              }`}
             title={holiday.isActive ? 'Deactivate' : 'Activate'}
           >
             {holiday.isActive ? <FiPower className="h-4 w-4" /> : <BsPower className="h-4 w-4" />}
@@ -352,9 +245,21 @@ const HolidayManagement: React.FC = () => {
 
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-gray-900 mb-2">Holiday Management</h1>
-        <p className="text-gray-600">Manage company holidays and special occasions</p>
+      <div className="flex justify-between">
+        <div className="mb-6">
+          <h1 className="text-2xl font-semibold text-gray-900 mb-2">Holiday Management</h1>
+          <p className="text-gray-600">Manage company holidays and special occasions</p>
+        </div>
+
+        <div className="">
+          <button
+            onClick={handleAddHoliday}
+            className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            <FiPlus className="h-4 w-4 mr-2" />
+            Add Holiday
+          </button>
+        </div>
       </div>
 
       {/* Statistics Cards */}
@@ -398,43 +303,211 @@ const HolidayManagement: React.FC = () => {
 
       {/* Actions and Search */}
       <div className="flex justify-between items-center mb-6">
-        <div className="relative">
-          <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-          <input
-            type="text"
-            placeholder="Search holidays..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          />
-        </div>
-        
-        <button
-          onClick={handleAddHoliday}
-          className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          <FiPlus className="h-4 w-4 mr-2" />
-          Add Holiday
-        </button>
+
+
+
       </div>
 
       {/* Holidays Table */}
       <div className="bg-white rounded-lg shadow-sm border">
         <DataTable
-          data={filteredHolidays}
+          data={holidays}
           columns={columns}
           searchable={false} // We have our own search
         />
       </div>
 
-      {/* Modal */}
-      <HolidayModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={handleModalSubmit}
-        holiday={selectedHoliday}
-        isEdit={isEdit}
-      />
+      {/* Add Holiday Modal */}
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={handleCloseModal}
+        size="md"
+      >
+        <Modal.Header onClose={handleCloseModal}>
+          <Modal.Title>Add New Holiday</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>
+          <form className="space-y-4">
+            <div>
+              <Label>
+                Holiday Name *
+              </Label>
+
+              <Input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+
+                placeholder="Enter holiday name"
+
+              />
+            </div>
+
+            <div>
+              <Label>
+                Date *
+              </Label>
+              <Input
+                type="date"
+                value={formData.date}
+                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+
+
+              />
+            </div>
+
+            <div>
+              <Label>
+                Type
+              </Label>
+              <Input
+                type="text"
+                value={formData.type || ''}
+                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                placeholder="e.g., National, Religious, Company"
+              />
+            </div>
+
+            <div>
+              <Label>
+                Description
+              </Label>
+              <TextArea
+                value={formData.description || ''}
+                onChange={(value: string) => setFormData({ ...formData, description: value })}
+                rows={3}
+                placeholder="Enter description (optional)"
+              />
+            </div>
+
+            <div className="flex items-center">
+              <input
+                type="checkbox"
+                id="isRecurring"
+                checked={formData.isRecurring}
+                onChange={(e) => setFormData({ ...formData, isRecurring: e.target.checked })}
+                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              />
+              <label htmlFor="isRecurring" className="ml-2 text-sm text-gray-700">
+                Recurring holiday (occurs every year)
+              </label>
+            </div>
+          </form>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <button
+            onClick={handleCloseModal}
+            className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSubmitAdd}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Add Holiday
+          </button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Edit Holiday Modal */}
+      <Modal
+        isOpen={isEditModalOpen}
+        onClose={handleCloseModal}
+        size="md"
+      >
+        <Modal.Header onClose={handleCloseModal}>
+          <Modal.Title>Edit Holiday</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>
+          <form className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Holiday Name *
+              </label>
+              <input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Enter holiday name"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Date *
+              </label>
+              <input
+                type="date"
+                value={formData.date}
+                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Type
+              </label>
+              <input
+                type="text"
+                value={formData.type || ''}
+                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="e.g., National, Religious, Company"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={formData.description || ''}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                rows={3}
+                placeholder="Enter description (optional)"
+              />
+            </div>
+
+            <div className="flex items-center">
+              <input
+                type="checkbox"
+                id="editIsRecurring"
+                checked={formData.isRecurring}
+                onChange={(e) => setFormData({ ...formData, isRecurring: e.target.checked })}
+                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              />
+              <label htmlFor="editIsRecurring" className="ml-2 text-sm text-gray-700">
+                Recurring holiday (occurs every year)
+              </label>
+            </div>
+          </form>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <button
+            onClick={handleCloseModal}
+            className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSubmitEdit}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Update Holiday
+          </button>
+        </Modal.Footer>
+      </Modal>
+
     </div>
   );
 };

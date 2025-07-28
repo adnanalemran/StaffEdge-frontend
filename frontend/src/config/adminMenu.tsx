@@ -43,15 +43,7 @@ export const adminMainMenu: NavItem[] = [
       
     ],
   },
-  {
-    name: "Content Management",
-    icon: <AiOutlineInfoCircle />,
-    subItems: [
-      { name: "Notice Board", path: "/notices" },
-      { name: "Quick Alerts", path: "/quick-alerts" },
-      { name: "Announcements", path: "/announcements" },
-    ],
-  },
+  
   { name: "Admin Profile", icon: <UserCircleIcon />, path: "/profile" },
 ];
 
