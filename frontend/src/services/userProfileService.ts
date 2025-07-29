@@ -1,14 +1,40 @@
 import http from '../utils/http';
+import { User } from '../types/user';
 
-export interface UserProfileData {
-  id: number;
+// Using User type directly instead of extending
+export type UserProfileData = User;
+
+export interface UserUpdateRequest {
   email: string;
-  name: string;
-  photoURL: string;
-  gender: string;
-  bio: string | null;
-  role: number;
-  token: string;
+  password?: string;
+  name?: string;
+  photoURL?: string;
+  gender?: string;
+  bio?: string;
+  dateOfBirth?: string;
+  phoneNumber?: string;
+  alternatePhone?: string;
+  address?: string;
+  nationality?: string;
+  nidOrPassport?: string;
+  maritalStatus?: number;
+  bloodGroup?: string;
+  jobTitle?: string;
+  department?: string;
+  officeLocation?: string;
+  hireDate?: string;
+  probationEndDate?: string;
+  employmentType?: number;
+  salary?: number;
+  workShift?: string;
+  supervisorId?: number;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankBranch?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  emergencyRelation?: string;
+  userRole?: number;
 }
 
 export interface UserProfileResponse {
@@ -24,21 +50,21 @@ export const userProfileService = {
     return response.data;
   },
 
+  // Get current user profile
+  getCurrentUser: async (): Promise<UserProfileResponse> => {
+    const response = await http.post('/user/getme');
+    return response.data;
+  },
+
   // Update user profile
-  updateUserProfile: async (userId: number, userData: Partial<UserProfileData>): Promise<UserProfileResponse> => {
+  updateUserProfile: async (userId: number, userData: UserUpdateRequest): Promise<UserProfileResponse> => {
     const response = await http.put(`/user/update/${userId}`, userData);
     return response.data;
   },
 
-  // Upload profile image (if needed)
-  uploadProfileImage: async (userId: number, imageFile: File): Promise<UserProfileResponse> => {
-    const formData = new FormData();
-    formData.append('image', imageFile);
-    const response = await http.post(`/user/upload-image/${userId}`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+  // Delete user
+  deleteUser: async (userId: number): Promise<{ statusCode: number; message: string }> => {
+    const response = await http.delete(`/user/delete/${userId}`);
     return response.data;
-  },
+  }
 };

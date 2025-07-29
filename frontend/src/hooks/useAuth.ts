@@ -1,7 +1,8 @@
 import { useState, useLayoutEffect } from 'react'
+import { User } from '../types/user'
 
 const useAuth = () => {
-  const [user, setUser] = useState(() => {
+  const [user, setUser] = useState<User | null>(() => {
     const storedUser = localStorage.getItem('user')
     if (!storedUser) return null
     try {
@@ -41,9 +42,9 @@ const useAuth = () => {
     localStorage.removeItem('token')
   }
 
-  const storeUser = (user: object) => {
-    localStorage.setItem('user', JSON.stringify(user))
-    setUser(user)
+  const storeUser = (userData: User) => {
+    localStorage.setItem('user', JSON.stringify(userData))
+    setUser(userData)
   }
 
   const removeUser = () => {
