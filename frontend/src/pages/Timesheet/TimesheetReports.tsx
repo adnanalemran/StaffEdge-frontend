@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { timesheetService, TimesheetReport, Status } from '../services/timesheetService';
-import useAuth from '../hooks/useAuth';
+import { timesheetService, TimesheetReport, Status } from '../../services/timesheetService';
+import useAuth from '../../hooks/useAuth';
 
 const TimesheetReports: React.FC = () => {
   const { getRole } = useAuth();
   const userRole = getRole();
-  const isAdmin = userRole === 1;
+  const isAdmin = userRole === 0;
   const [dateRange, setDateRange] = useState({
     startDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
     endDate: new Date().toISOString().split('T')[0]

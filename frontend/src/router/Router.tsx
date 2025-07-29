@@ -26,13 +26,14 @@ import AboutUsPage from "../pages/AboutUs/AboutUsPage";
 import { WeekendPage } from "../pages/Weekend/WeekendPage";
 import RoleManagement from "../pages/RoleManagement";
 import HolidayManagement from "../pages/HolidayManagement";
+import TimesheetCreate from "../pages/Timesheet/TimesheetCreate";
+import TimesheetEdit from "../pages/Timesheet/TimesheetEdit";
+import TimesheetReports from "../pages/Timesheet/TimesheetReports";
+import TimesheetApproval from "../pages/Timesheet/TimesheetApproval";
 
 // Timesheet Pages
-import TimesheetDashboard from "../pages/Timesheet/TimesheetDashboard";
-import TimesheetCreate from "../pages/TimesheetCreate";
-import TimesheetEdit from "../pages/TimesheetEdit";
-import TimesheetReports from "../pages/TimesheetReports";
-import TimesheetApproval from "../pages/TimesheetApproval";
+ 
+ 
 
 // Role-based Route Component
 const RoleBasedRoute = ({ children, allowedRoles }: { children: React.ReactNode; allowedRoles: number[] }) => {
@@ -60,7 +61,7 @@ export default function App() {
           <Route index path="/" element={<Home />} />
           
           {/* Timesheet Routes - Available to all authenticated users */}
-          <Route path="/timesheet" element={<TimesheetDashboard />} />
+      
           <Route path="/timesheet/create" element={<TimesheetCreate />} />
           <Route path="/timesheet/edit/:id" element={<TimesheetEdit />} />
           <Route path="/timesheet/reports" element={<TimesheetReports />} />

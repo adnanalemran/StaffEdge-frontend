@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
-import { timesheetService, CreateTimesheetRequest, Category } from '../services/timesheetService';
+import { timesheetService, CreateTimesheetRequest, Category } from '../../services/timesheetService';
 
 const TimesheetEdit: React.FC = () => {
   const navigate = useNavigate();
