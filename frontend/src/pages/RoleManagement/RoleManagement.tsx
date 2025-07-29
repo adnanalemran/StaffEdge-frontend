@@ -66,7 +66,7 @@ const RoleManagement: React.FC = () => {
   }, []);
 
   // Define table columns
-  const tableColumns = [
+  const columns = [
     {
       key: 'user',
       header: 'User',
@@ -204,7 +204,7 @@ const RoleManagement: React.FC = () => {
         {/* Clean Table */}
         <div className=" ">
           <DataTable<UserWithRoleDetailsData>
-            columns={tableColumns}
+            columns={columns}
             data={users}
             loading={loading}
             emptyMessage="No users found"
