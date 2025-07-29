@@ -195,17 +195,17 @@ export const Status = TimesheetStatus;
 export const timesheetService = {
   // Utility endpoints (no auth required)
   getCategories: async (): Promise<ApiResponse<CategoryOption[]>> => {
-    const response = await http.get('/api/timesheet/getcategories');
+    const response = await http.get('/timesheet/getcategories');
     return response.data;
   },
 
   getStatuses: async (): Promise<ApiResponse<StatusOption[]>> => {
-    const response = await http.get('/api/timesheet/getstatuses');
+    const response = await http.get('/timesheet/getstatuses');
     return response.data;
   },
 
   checkWeekendHoliday: async (date: string): Promise<ApiResponse<WeekendHolidayInfo>> => {
-    const response = await http.get(`/api/timesheet/checkweekendholiday/${date}`);
+    const response = await http.get(`/timesheet/checkweekendholiday/${date}`);
     return response.data;
   },
 
@@ -222,44 +222,44 @@ export const timesheetService = {
     if (breakStart) params.append('breakStart', breakStart);
     if (breakEnd) params.append('breakEnd', breakEnd);
 
-    const response = await http.get(`/api/timesheet/calculatehours?${params.toString()}`);
+    const response = await http.get(`/timesheet/calculatehours?${params.toString()}`);
     return response.data;
   },
 
   // Main CRUD operations
   getAllTimesheets: async (): Promise<ApiResponse<TimesheetData[]>> => {
-    const response = await http.get('/api/timesheet/getall');
+    const response = await http.get('/timesheet/getall');
     return response.data;
   },
 
   getTimesheetById: async (id: number): Promise<ApiResponse<TimesheetData>> => {
-    const response = await http.get(`/api/timesheet/getbyid/${id}`);
+    const response = await http.get(`/timesheet/getbyid/${id}`);
     return response.data;
   },
 
   getByUserId: async (): Promise<ApiResponse<TimesheetData[]>> => {
-    const response = await http.get('/api/timesheet/getbyuserid');
+    const response = await http.get('/timesheet/getbyuserid');
     return response.data;
   },
 
   createTimesheet: async (data: CreateTimesheetRequest): Promise<ApiResponse<TimesheetData>> => {
-    const response = await http.post('/api/timesheet/create', data);
+    const response = await http.post('/timesheet/create', data);
     return response.data;
   },
 
   updateTimesheet: async (id: number, data: CreateTimesheetRequest): Promise<ApiResponse<TimesheetData>> => {
-    const response = await http.put(`/api/timesheet/update/${id}`, data);
+    const response = await http.put(`/timesheet/update/${id}`, data);
     return response.data;
   },
 
   deleteTimesheet: async (id: number): Promise<ApiResponse<void>> => {
-    const response = await http.delete(`/api/timesheet/delete/${id}`);
+    const response = await http.delete(`/timesheet/delete/${id}`);
     return response.data;
   },
 
   // TimeSheet Module endpoints
   getCurrentMonth: async (): Promise<ApiResponse<TimesheetSummary>> => {
-    const response = await http.get('/api/timesheet/currentmonth');
+    const response = await http.get('/timesheet/currentmonth');
     return response.data;
   },
 
@@ -269,8 +269,8 @@ export const timesheetService = {
     if (year) params.append('year', year.toString());
     
     const url = params.toString() 
-      ? `/api/timesheet/filterbyuser/${userId}?${params.toString()}`
-      : `/api/timesheet/filterbyuser/${userId}`;
+      ? `/timesheet/filterbyuser/${userId}?${params.toString()}`
+      : `/timesheet/filterbyuser/${userId}`;
     
     const response = await http.get(url);
     return response.data;
@@ -278,7 +278,7 @@ export const timesheetService = {
 
   filterByMonth: async (year: number, month: number, userId?: number): Promise<ApiResponse<TimesheetSummary>> => {
     const params = userId ? `?userId=${userId}` : '';
-    const response = await http.get(`/api/timesheet/filterbymonth/${year}/${month}${params}`);
+    const response = await http.get(`/timesheet/filterbymonth/${year}/${month}${params}`);
     return response.data;
   },
 
@@ -290,66 +290,66 @@ export const timesheetService = {
     const params = new URLSearchParams({ startDate, endDate });
     if (userId) params.append('userId', userId.toString());
     
-    const response = await http.get(`/api/timesheet/filterbydaterange?${params.toString()}`);
+    const response = await http.get(`/timesheet/filterbydaterange?${params.toString()}`);
     return response.data;
   },
 
   filterBySpecificDate: async (date: string, userId?: number): Promise<ApiResponse<DateFilterResponse>> => {
     const params = userId ? `?userId=${userId}` : '';
-    const response = await http.get(`/api/timesheet/filterbyspecificdate/${date}${params}`);
+    const response = await http.get(`/timesheet/filterbyspecificdate/${date}${params}`);
     return response.data;
   },
 
   // Advanced filtering
   getByDateRange: async (startDate: string, endDate: string): Promise<ApiResponse<TimesheetData[]>> => {
-    const response = await http.get(`/api/timesheet/getbydaterange?startDate=${startDate}&endDate=${endDate}`);
+    const response = await http.get(`/timesheet/getbydaterange?startDate=${startDate}&endDate=${endDate}`);
     return response.data;
   },
 
   getByCategory: async (category: Category): Promise<ApiResponse<TimesheetData[]>> => {
-    const response = await http.get(`/api/timesheet/getbycategory?category=${category}`);
+    const response = await http.get(`/timesheet/getbycategory?category=${category}`);
     return response.data;
   },
 
   getByStatus: async (status: TimesheetStatus): Promise<ApiResponse<TimesheetData[]>> => {
-    const response = await http.get(`/api/timesheet/getbystatus?status=${status}`);
+    const response = await http.get(`/timesheet/getbystatus?status=${status}`);
     return response.data;
   },
 
   // Admin/Manager endpoints
   getSummary: async (userId: number, year: number, month: number): Promise<ApiResponse<MonthlySummaryData>> => {
-    const response = await http.get(`/api/timesheet/getsummary/${userId}/${year}/${month}`);
+    const response = await http.get(`/timesheet/getsummary/${userId}/${year}/${month}`);
     return response.data;
   },
 
   approveTimesheet: async (data: TimesheetApprovalRequest): Promise<ApiResponse<void>> => {
-    const response = await http.post('/api/timesheet/approve', data);
+    const response = await http.post('/timesheet/approve', data);
     return response.data;
   },
 
   rejectTimesheet: async (data: TimesheetApprovalRequest): Promise<ApiResponse<void>> => {
-    const response = await http.post('/api/timesheet/reject', data);
+    const response = await http.post('/timesheet/reject', data);
     return response.data;
   },
 
   bulkApprove: async (data: BulkTimesheetApprovalRequest): Promise<ApiResponse<void>> => {
-    const response = await http.post('/api/timesheet/bulkapprove', data);
+    const response = await http.post('/timesheet/bulkapprove', data);
     return response.data;
   },
 
   // Report endpoints
   getTimesheetReports: async (startDate: string, endDate: string): Promise<ApiResponse<TimesheetReport[]>> => {
-    const response = await http.get(`/api/timesheet/getall?startDate=${startDate}&endDate=${endDate}`);
+    const response = await http.get(`/timesheet/getall?startDate=${startDate}&endDate=${endDate}`);
     return response.data;
   },
 
   getTimesheetSummary: async (startDate: string, endDate: string): Promise<ApiResponse<ReportSummary>> => {
-    const response = await http.get(`/api/timesheet/summary?startDate=${startDate}&endDate=${endDate}`);
+    const response = await http.get(`/timesheet/summary?startDate=${startDate}&endDate=${endDate}`);
     return response.data;
   },
 
   exportTimesheetData: async (startDate: string, endDate: string): Promise<void> => {
-    const response = await http.get(`/api/timesheet/export?startDate=${startDate}&endDate=${endDate}`, {
+    const response = await http.get(`/timesheet/export?startDate=${startDate}&endDate=${endDate}`, {
       responseType: 'blob'
     });
     

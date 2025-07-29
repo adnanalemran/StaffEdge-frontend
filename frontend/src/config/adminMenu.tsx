@@ -16,6 +16,15 @@ type NavItem = {
 
 export const adminMainMenu: NavItem[] = [
   { name: "Dashboard", icon: <GridIcon />, path: "/" },
+   {
+    name: "Admin Setup",
+    icon: <IoSettingsOutline />,
+    subItems: [
+      { name: "Weekend Settings", path: "/weekend" },
+      { name: "Holiday Management", path: "/holiday-management" },
+      
+    ],
+  },
   {
     name: "Timesheet Management",
     icon: <MdAccessTime />,
@@ -34,15 +43,7 @@ export const adminMainMenu: NavItem[] = [
  
     ],
   },
-  {
-    name: "Admin Setup",
-    icon: <IoSettingsOutline />,
-    subItems: [
-      { name: "Weekend Settings", path: "/weekend" },
-      { name: "Holiday Management", path: "/holiday-management" },
-      
-    ],
-  },
+ 
   
   { name: "Admin Profile", icon: <UserCircleIcon />, path: "/profile" },
 ];
