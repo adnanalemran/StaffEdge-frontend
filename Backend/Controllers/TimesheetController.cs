@@ -824,6 +824,14 @@ namespace TimesheetManagement.API.Controllers
             }
         }
 
+        // GET: api/timesheet/summary - Alias for GetTimesheetSummary
+        [HttpGet]
+        public async Task<IActionResult> Summary(string startDate, string endDate)
+        {
+            // This is an alias for GetTimesheetSummary to match frontend expectations
+            return await GetTimesheetSummary(startDate, endDate);
+        }
+
         // GET: api/timesheet/checkWeekendHoliday
         [HttpGet]
         public async Task<IActionResult> CheckWeekendHoliday(string date)
