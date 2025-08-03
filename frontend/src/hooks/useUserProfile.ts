@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { userProfileService, UserProfileData } from '../services/userProfileService';
+import { userProfileService, UserProfileData, UserUpdateRequest } from '../services/userProfileService';
 import useAuth from './useAuth';
 
 export interface UseUserProfileReturn {
@@ -7,7 +7,7 @@ export interface UseUserProfileReturn {
   loading: boolean;
   error: string | null;
   refetchProfile: () => Promise<void>;
-  updateProfile: (data: Partial<UserProfileData>) => Promise<boolean>;
+  updateProfile: (data: UserUpdateRequest) => Promise<boolean>;
 }
 
 export const useUserProfile = (userId?: number): UseUserProfileReturn => {
@@ -45,7 +45,7 @@ export const useUserProfile = (userId?: number): UseUserProfileReturn => {
     }
   };
 
-  const updateProfile = async (data: Partial<UserProfileData>): Promise<boolean> => {
+  const updateProfile = async (data: UserUpdateRequest): Promise<boolean> => {
     if (!targetUserId) {
       setError('No user ID available for update');
       return false;

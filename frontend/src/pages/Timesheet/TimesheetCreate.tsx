@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { timesheetService, CreateTimesheetRequest, Category } from '../../services/timesheetService';
+import { useTimesheetNotifications } from '../../context/NotificationContext';
 
 const TimesheetCreate: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { notifyTimesheetCreated } = useTimesheetNotifications();
   const [formData, setFormData] = useState<CreateTimesheetRequest>({
     date: new Date().toISOString().split('T')[0],
     workingHours: 0,
@@ -60,6 +62,7 @@ const TimesheetCreate: React.FC = () => {
     mutationFn: (data: CreateTimesheetRequest) => timesheetService.createTimesheet(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['timesheets'] });
+      notifyTimesheetCreated(formData.date);
       navigate('/timesheet');
     },
     onError: (error: unknown) => {

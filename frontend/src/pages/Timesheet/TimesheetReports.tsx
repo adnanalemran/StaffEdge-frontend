@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { timesheetService, TimesheetReport, Status } from '../../services/timesheetService';
 import useAuth from '../../hooks/useAuth';
+import { Link } from 'react-router';
 
 const TimesheetReports: React.FC = () => {
   const { getRole } = useAuth();
@@ -28,9 +29,7 @@ const TimesheetReports: React.FC = () => {
     setDateRange(prev => ({ ...prev, [field]: value }));
   };
 
-  const exportToExcel = () => {
-    timesheetService.exportTimesheetData(dateRange.startDate, dateRange.endDate);
-  };
+
 
   if (isLoading) {
     return (
@@ -56,17 +55,15 @@ const TimesheetReports: React.FC = () => {
           <h1 className="text-2xl font-bold text-gray-900">
             {isAdmin ? 'All Timesheet Reports' : 'My Timesheet Reports'}
           </h1>
-          <button
-            onClick={exportToExcel}
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+          <Link
+            to="/timesheet/create"
+            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           >
-            <svg className="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            Export to Excel
-          </button>
+            Add New Entry
+          </Link>
+
         </div>
-        
+
         {/* Date Range Filter */}
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -180,7 +177,7 @@ const TimesheetReports: React.FC = () => {
             {isAdmin ? 'All Employee Timesheet Reports' : 'My Detailed Timesheet Report'}
           </h3>
           <p className="mt-1 max-w-2xl text-sm text-gray-500">
-            {isAdmin 
+            {isAdmin
               ? 'Complete breakdown of all employee timesheet entries for the selected date range.'
               : 'Complete breakdown of your timesheet entries for the selected date range.'
             }
@@ -237,16 +234,15 @@ const TimesheetReports: React.FC = () => {
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      report.category === 2 ? 'bg-green-100 text-green-800' :
-                      report.category === 1 ? 'bg-red-100 text-red-800' :
-                      report.category === 3 ? 'bg-yellow-100 text-yellow-800' :
-                      'bg-gray-100 text-gray-800'
-                    }`}>
-                      {report.category === 2 ? 'Present' : 
-                       report.category === 1 ? 'Absent' :
-                       report.category === 3 ? 'Leave' : 
-                       'Other'}
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${report.category === 2 ? 'bg-green-100 text-green-800' :
+                        report.category === 1 ? 'bg-red-100 text-red-800' :
+                          report.category === 3 ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-gray-100 text-gray-800'
+                      }`}>
+                      {report.category === 2 ? 'Present' :
+                        report.category === 1 ? 'Absent' :
+                          report.category === 3 ? 'Leave' :
+                            'Other'}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -270,17 +266,16 @@ const TimesheetReports: React.FC = () => {
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      report.status === Status.Approved ? 'bg-green-100 text-green-800' :
-                      report.status === Status.Submitted ? 'bg-yellow-100 text-yellow-800' :
-                      report.status === Status.Rejected ? 'bg-red-100 text-red-800' :
-                      'bg-gray-100 text-gray-800'
-                    }`}>
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${report.status === Status.Approved ? 'bg-green-100 text-green-800' :
+                        report.status === Status.Submitted ? 'bg-yellow-100 text-yellow-800' :
+                          report.status === Status.Rejected ? 'bg-red-100 text-red-800' :
+                            'bg-gray-100 text-gray-800'
+                      }`}>
                       {report.status === Status.Approved ? 'Approved' :
-                       report.status === Status.Submitted ? 'Submitted' :
-                       report.status === Status.Rejected ? 'Rejected' :
-                       report.status === Status.Draft ? 'Draft' :
-                       'Revised'}
+                        report.status === Status.Submitted ? 'Submitted' :
+                          report.status === Status.Rejected ? 'Rejected' :
+                            report.status === Status.Draft ? 'Draft' :
+                              'Revised'}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -291,7 +286,7 @@ const TimesheetReports: React.FC = () => {
             </tbody>
           </table>
         </div>
-        
+
         {(!reportData?.data || reportData.data.length === 0) && (
           <div className="text-center py-8">
             <p className="text-gray-500">No timesheet entries found for the selected date range.</p>

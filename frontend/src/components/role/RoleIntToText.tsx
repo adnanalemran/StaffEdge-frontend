@@ -1,20 +1,22 @@
 import React from 'react';
+import { Role } from '../../types/user';
 
 interface RoleIntToTextProps {
-    prop: number;
+    prop: number | Role | undefined;
 }
 
 const RoleIntToText: React.FC<RoleIntToTextProps> = ({prop}) => {
     const roleMap: Record<number, string> = {
-        
-        1: 'Administrator',
-        2: 'Citizen',
-        3: 'Staff',
+        0: 'Admin',
+        1: 'Employee', 
+        2: 'User'
     };
+    
+    const roleValue = typeof prop === 'number' ? prop : Number(prop);
+    
     return (
         <div>
-            
-            {roleMap[prop] ? roleMap[prop] : 'Unknown'}
+            {prop !== undefined && roleMap[roleValue] ? roleMap[roleValue] : 'Unknown'}
         </div>
     );
 };

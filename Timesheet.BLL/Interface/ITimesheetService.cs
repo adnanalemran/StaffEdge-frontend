@@ -40,5 +40,9 @@ namespace TimesheetManagement.BLL.Interface
         Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetTimesheetsByMonthAsync(int? userId, int year, int month);
         Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetTimesheetsByDateRangeAsync(int? userId, DateTime startDate, DateTime endDate);
         Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetTimesheetsBySpecificDateAsync(int? userId, DateTime specificDate);
+        
+        // Additional methods for frontend support
+        Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetByDateRangeAllUsersAsync(DateTime startDate, DateTime endDate);
+        Task<object> CalculateWorkingHoursWithDetailsAsync(DateTime date, TimeOnly checkIn, TimeOnly checkOut, TimeOnly? breakStart = null, TimeOnly? breakEnd = null);
     }
 } 

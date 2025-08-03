@@ -29,8 +29,10 @@ export const adminMainMenu: NavItem[] = [
     name: "Timesheet Management",
     icon: <MdAccessTime />,
     subItems: [
-     
+      { name: "My Timesheet", path: "/timesheet" },
+      { name: "Create Entry", path: "/timesheet/create" },
       { name: "Timesheet Reports", path: "/timesheet/reports" },
+      { name: "Pending Approvals", path: "/timesheet/approval" },
     ],
   },
   {

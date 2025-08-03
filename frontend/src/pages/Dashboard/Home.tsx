@@ -4,6 +4,8 @@ import StatisticsChart from "../../components/ecommerce/StatisticsChart";
 import MonthlyTarget from "../../components/ecommerce/MonthlyTarget";
 import RecentOrders from "../../components/ecommerce/RecentOrders";
 import DemographicCard from "../../components/ecommerce/DemographicCard";
+import TimesheetDashboardWidget from "../../components/timesheet/TimesheetDashboardWidget";
+import TimesheetStatusSummary from "../../components/timesheet/TimesheetStatusSummary";
 import PageMeta from "../../components/common/PageMeta";
 
 export default function Home() {
@@ -14,9 +16,20 @@ export default function Home() {
         description="This is React.js Ecommerce Dashboard page for TailAdmin - React.js Tailwind CSS Admin Dashboard Template"
       />
       <div className="grid grid-cols-12 gap-4 md:gap-6">
-        <div className="col-span-12 space-y-6 xl:col-span-7">
-          <EcommerceMetrics />
+        {/* Timesheet Widgets - Priority placement */}
+        <div className="col-span-12 xl:col-span-8">
+          <TimesheetDashboardWidget />
+        </div>
+        
+        <div className="col-span-12 xl:col-span-4">
+          <TimesheetStatusSummary />
+        </div>
 
+        <div className="col-span-12 xl:col-span-6">
+          <EcommerceMetrics />
+        </div>
+
+        <div className="col-span-12 space-y-6 xl:col-span-6">
           <MonthlySalesChart />
         </div>
 

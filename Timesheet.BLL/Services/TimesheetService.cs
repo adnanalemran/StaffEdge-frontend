@@ -335,5 +335,63 @@ namespace TimesheetManagement.BLL.Services
                     .ThenByDescending(t => t.CreatedDate));
             }
         }
+
+        public async Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetByDateRangeAllUsersAsync(DateTime startDate, DateTime endDate)
+        {
+            return await Task.FromResult(Get(t => t.Date.Date >= startDate.Date && t.Date.Date <= endDate.Date)
+                .OrderBy(t => t.Date)
+                .ThenBy(t => t.UserId));
+        }
+
+        public async Task<object> CalculateWorkingHoursWithDetailsAsync(DateTime date, TimeOnly checkIn, TimeOnly checkOut, TimeOnly? breakStart = null, TimeOnly? breakEnd = null)
+        {
+            return await Task.Run(() =>
+            {
+                try
+                {
+                    var totalMinutes = (checkOut.ToTimeSpan() - checkIn.ToTimeSpan()).TotalMinutes;
+                    
+                    if (totalMinutes < 0)
+                    {
+                        totalMinutes += 24 * 60; // Handle overnight shifts
+                    }
+
+                    // Calculate break time
+                    var breakMinutes = 0.0;
+                    if (breakStart.HasValue && breakEnd.HasValue)
+                    {
+                        breakMinutes = (breakEnd.Value.ToTimeSpan() - breakStart.Value.ToTimeSpan()).TotalMinutes;
+                        if (breakMinutes < 0)
+                        {
+                            breakMinutes += 24 * 60; // Handle overnight breaks
+                        }
+                    }
+
+                    var workingMinutes = totalMinutes - breakMinutes;
+                    var workingHours = Math.Round((decimal)(workingMinutes / 60), 2);
+                    var breakHours = Math.Round((decimal)(breakMinutes / 60), 2);
+
+                    // Calculate overtime (assuming 8 hours is standard)
+                    var standardHours = 8m;
+                    var overtimeHours = workingHours > standardHours ? workingHours - standardHours : 0m;
+                    var regularHours = workingHours > standardHours ? standardHours : workingHours;
+
+                    return new
+                    {
+                        WorkingHours = workingHours,
+                        RegularHours = regularHours,
+                        OvertimeHours = overtimeHours,
+                        BreakHours = breakHours,
+                        TotalMinutes = (int)totalMinutes,
+                        WorkingMinutes = (int)workingMinutes,
+                        BreakMinutes = (int)breakMinutes
+                    };
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException($"Error calculating working hours: {ex.Message}");
+                }
+            });
+        }
     }
 } 

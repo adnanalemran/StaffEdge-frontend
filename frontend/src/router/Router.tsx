@@ -6,10 +6,7 @@ import UserProfiles from "../pages/UserProfiles";
 import EditProfilePage from "../pages/EditProfile";
 
 import Images from "../pages/UiElements/Images";
-import Alerts from "../pages/UiElements/Alerts";
-import Badges from "../pages/UiElements/Badges";
-import Avatars from "../pages/UiElements/Avatars";
-import Buttons from "../pages/UiElements/Buttons";
+ 
 import BarChart from "../pages/Charts/BarChart";
 
 import FormElements from "../pages/Forms/FormElements";
@@ -30,6 +27,7 @@ import TimesheetCreate from "../pages/Timesheet/TimesheetCreate";
 import TimesheetEdit from "../pages/Timesheet/TimesheetEdit";
 import TimesheetReports from "../pages/Timesheet/TimesheetReports";
 import TimesheetApproval from "../pages/Timesheet/TimesheetApproval";
+import TimesheetPage from "../pages/Timesheet/TimesheetPage";
 import ComeInSoon from "../pages/OtherPage/ComeInSoon";
 
 // Timesheet Pages
@@ -63,7 +61,7 @@ export default function App() {
 
           {/* Timesheet Routes - Available to all authenticated users */}
 
-          <Route path="/timesheet" element={<TimesheetReports />} />
+          <Route path="/timesheet" element={<TimesheetPage />} />
           <Route path="/timesheet/create" element={<TimesheetCreate />} />
           <Route path="/timesheet/edit/:id" element={<TimesheetEdit />} />
           <Route path="/timesheet/reports" element={<TimesheetReports />} />
@@ -112,12 +110,7 @@ export default function App() {
           } />
 
 
-          {/* UI Elements routes */}
-          {/* UI Elements routes */}
-          <Route path="/alerts" element={<Alerts />} />
-          <Route path="/avatars" element={<Avatars />} />
-          <Route path="/badge" element={<Badges />} />
-          <Route path="/buttons" element={<Buttons />} />
+ 
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />

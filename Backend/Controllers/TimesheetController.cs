@@ -707,5 +707,180 @@ namespace TimesheetManagement.API.Controllers
                 return CustomResult($"Error retrieving timesheets by specific date: {ex.Message}", HttpStatusCode.InternalServerError);
             }
         }
+
+        // GET: api/timesheet/getTimesheetReports
+        [HttpGet]
+        public async Task<IActionResult> GetTimesheetReports(string startDate, string endDate)
+        {
+            try
+            {
+                var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+                var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+                if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+                {
+                    return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+                }
+
+                if (!DateTime.TryParse(startDate, out DateTime start) || !DateTime.TryParse(endDate, out DateTime end))
+                {
+                    return CustomResult("Invalid date format", HttpStatusCode.BadRequest);
+                }
+
+                IEnumerable<TimesheetManagement.DAL.Domain.Timesheet> timesheets;
+
+                // Check if user is Admin
+                if (roleClaim != null && roleClaim.Value == "Admin")
+                {
+                    // Admin can see all timesheets
+                    timesheets = await _timesheetService.GetByDateRangeAllUsersAsync(start, end);
+                }
+                else
+                {
+                    // Regular users can only see their own timesheets
+                    timesheets = await _timesheetService.GetByDateRangeAsync(userId, start, end);
+                }
+
+                var reportData = timesheets.Select(t => new
+                {
+                    Id = t.Id,
+                    Date = t.Date,
+                    Task = t.Task,
+                    Category = t.Category,
+                    WorkingHours = t.WorkingHours,
+                    OvertimeHours = t.OvertimeHours,
+                    CheckInTime = t.CheckInTime?.ToString("HH:mm"),
+                    CheckOutTime = t.CheckOutTime?.ToString("HH:mm"),
+                    BreakStartTime = t.BreakStartTime?.ToString("HH:mm"),
+                    BreakEndTime = t.BreakEndTime?.ToString("HH:mm"),
+                    Status = t.Status,
+                    WorkLocation = t.WorkLocation,
+                    UserId = t.UserId,
+                    User = roleClaim != null && roleClaim.Value == "Admin" ? new { UserName = t.User?.Name ?? $"User {t.UserId}" } : null
+                }).ToList();
+
+                return CustomResult(reportData);
+            }
+            catch (Exception ex)
+            {
+                return CustomResult($"Error retrieving timesheet reports: {ex.Message}", HttpStatusCode.InternalServerError);
+            }
+        }
+
+        // GET: api/timesheet/getTimesheetSummary
+        [HttpGet]
+        public async Task<IActionResult> GetTimesheetSummary(string startDate, string endDate)
+        {
+            try
+            {
+                var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+                var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+                if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+                {
+                    return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+                }
+
+                if (!DateTime.TryParse(startDate, out DateTime start) || !DateTime.TryParse(endDate, out DateTime end))
+                {
+                    return CustomResult("Invalid date format", HttpStatusCode.BadRequest);
+                }
+
+                IEnumerable<TimesheetManagement.DAL.Domain.Timesheet> timesheets;
+
+                // Check if user is Admin
+                if (roleClaim != null && roleClaim.Value == "Admin")
+                {
+                    // Admin can see all timesheets
+                    timesheets = await _timesheetService.GetByDateRangeAllUsersAsync(start, end);
+                }
+                else
+                {
+                    // Regular users can only see their own timesheets
+                    timesheets = await _timesheetService.GetByDateRangeAsync(userId, start, end);
+                }
+
+                var totalHours = timesheets.Sum(t => t.WorkingHours);
+                var overtimeHours = timesheets.Sum(t => t.OvertimeHours);
+                var workingDays = timesheets.Where(t => t.Category == Category.Present).Count();
+                var averageHoursPerDay = workingDays > 0 ? Math.Round(totalHours / workingDays, 2) : 0;
+
+                var summary = new
+                {
+                    TotalHours = totalHours,
+                    OvertimeHours = overtimeHours,
+                    WorkingDays = workingDays,
+                    AverageHoursPerDay = averageHoursPerDay,
+                    TotalEntries = timesheets.Count(),
+                    AbsentDays = timesheets.Where(t => t.Category == Category.Absent).Count(),
+                    LeaveDays = timesheets.Where(t => t.Category == Category.Leave).Count()
+                };
+
+                return CustomResult(summary);
+            }
+            catch (Exception ex)
+            {
+                return CustomResult($"Error retrieving timesheet summary: {ex.Message}", HttpStatusCode.InternalServerError);
+            }
+        }
+
+        // GET: api/timesheet/checkWeekendHoliday
+        [HttpGet]
+        public async Task<IActionResult> CheckWeekendHoliday(string date)
+        {
+            try
+            {
+                if (!DateTime.TryParse(date, out DateTime checkDate))
+                {
+                    return CustomResult("Invalid date format", HttpStatusCode.BadRequest);
+                }
+
+                var isWeekend = await _timesheetService.IsWeekendAsync(checkDate);
+                var (isHoliday, holidayName) = await _timesheetService.IsHolidayAsync(checkDate);
+
+                var response = new
+                {
+                    Date = checkDate.ToString("yyyy-MM-dd"),
+                    IsWeekend = isWeekend,
+                    IsHoliday = isHoliday,
+                    HolidayName = holidayName,
+                    IsWorkingDay = !isWeekend && !isHoliday
+                };
+
+                return CustomResult(response);
+            }
+            catch (Exception ex)
+            {
+                return CustomResult($"Error checking date info: {ex.Message}", HttpStatusCode.InternalServerError);
+            }
+        }
+
+        // GET: api/timesheet/calculateHours
+        [HttpGet]
+        public async Task<IActionResult> CalculateHours(string date, string checkInTime, string checkOutTime, string? breakStartTime = null, string? breakEndTime = null)
+        {
+            try
+            {
+                if (!DateTime.TryParse(date, out DateTime workDate))
+                {
+                    return CustomResult("Invalid date format", HttpStatusCode.BadRequest);
+                }
+
+                if (!TimeOnly.TryParse(checkInTime, out TimeOnly checkIn) || !TimeOnly.TryParse(checkOutTime, out TimeOnly checkOut))
+                {
+                    return CustomResult("Invalid time format", HttpStatusCode.BadRequest);
+                }
+
+                var calculatedHours = await _timesheetService.CalculateWorkingHoursWithDetailsAsync(workDate, checkIn, checkOut, 
+                    TimeOnly.TryParse(breakStartTime, out TimeOnly breakStart) ? breakStart : null,
+                    TimeOnly.TryParse(breakEndTime, out TimeOnly breakEnd) ? breakEnd : null);
+
+                return CustomResult(calculatedHours);
+            }
+            catch (Exception ex)
+            {
+                return CustomResult($"Error calculating hours: {ex.Message}", HttpStatusCode.InternalServerError);
+            }
+        }
     }
 } 
