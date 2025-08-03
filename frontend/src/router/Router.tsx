@@ -30,20 +30,21 @@ import TimesheetCreate from "../pages/Timesheet/TimesheetCreate";
 import TimesheetEdit from "../pages/Timesheet/TimesheetEdit";
 import TimesheetReports from "../pages/Timesheet/TimesheetReports";
 import TimesheetApproval from "../pages/Timesheet/TimesheetApproval";
+import ComeInSoon from "../pages/OtherPage/ComeInSoon";
 
 // Timesheet Pages
- 
- 
+
+
 
 // Role-based Route Component
 const RoleBasedRoute = ({ children, allowedRoles }: { children: React.ReactNode; allowedRoles: number[] }) => {
   const { getRole } = useAuth();
   const userRole = getRole();
-  
+
   if (!allowedRoles.includes(userRole)) {
     return <Navigate to="/" replace />;
   }
-  
+
   return <>{children}</>;
 };
 
@@ -59,20 +60,21 @@ export default function App() {
 
         <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
           <Route index path="/" element={<Home />} />
-          
+
           {/* Timesheet Routes - Available to all authenticated users */}
-      
+
+          <Route path="/timesheet" element={<TimesheetReports />} />
           <Route path="/timesheet/create" element={<TimesheetCreate />} />
           <Route path="/timesheet/edit/:id" element={<TimesheetEdit />} />
           <Route path="/timesheet/reports" element={<TimesheetReports />} />
-          
+
           {/* Admin-only Timesheet Routes */}
           <Route path="/timesheet/approval" element={
             <RoleBasedRoute allowedRoles={[0]}>
               <TimesheetApproval />
             </RoleBasedRoute>
           } />
-          
+
           {/* Admin-only routes */}
           <Route path="/weekend" element={
             <RoleBasedRoute allowedRoles={[0]}>
@@ -89,13 +91,27 @@ export default function App() {
               <HolidayManagement />
             </RoleBasedRoute>
           } />
+
+
           <Route path="/bar-chart" element={
             <RoleBasedRoute allowedRoles={[0]}>
               <BarChart />
             </RoleBasedRoute>
           } />
-         
-          
+
+
+          <Route path="/notices" element={
+            <RoleBasedRoute allowedRoles={[0, 1]}>
+              <ComeInSoon />
+            </RoleBasedRoute>
+          } />
+          <Route path="/handbook" element={
+            <RoleBasedRoute allowedRoles={[0, 1]}>
+              <ComeInSoon />
+            </RoleBasedRoute>
+          } />
+
+
           {/* UI Elements routes */}
           {/* UI Elements routes */}
           <Route path="/alerts" element={<Alerts />} />

@@ -1,6 +1,5 @@
-import { IoSettingsOutline } from "react-icons/io5";
+
 import { AiOutlineInfoCircle } from "react-icons/ai";
-import { IoMdHelpCircleOutline } from "react-icons/io";
 import { MdAccessTime } from "react-icons/md";
 import { GridIcon, UserCircleIcon } from "../icons";
 
@@ -23,22 +22,21 @@ export const employeeMainMenu: NavItem[] = [
       { name: "Add New Entry", path: "/timesheet/create" },
       { name: "My Reports", path: "/timesheet/reports" },
     ],
-  },
-  { name: "My Tasks", icon: <IoSettingsOutline />, path: "/my-tasks" },
+  }, 
   {
     name: "Information Center",
     icon: <AiOutlineInfoCircle />,
     subItems: [
       { name: "Company Notices", path: "/notices" },
-      { name: "Alerts & Updates", path: "/alerts", new: true },
-      { name: "Employee Handbook", path: "/handbook" },
+       
+      { name: "Employee Handbook", path: "/handbook",new: true  },
     ],
   },
   { name: "My Profile", icon: <UserCircleIcon />, path: "/profile" },
 ];
 
 export const employeeOthersMenu: NavItem[] = [
-  { name: "Employee Help", icon: <IoMdHelpCircleOutline />, path: "/employee-help" },
+ 
   { name: "About Company", icon: <AiOutlineInfoCircle />, path: "/about-us" },
 ];
 

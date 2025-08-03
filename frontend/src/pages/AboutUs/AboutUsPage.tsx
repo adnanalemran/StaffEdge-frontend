@@ -8,7 +8,7 @@ const AboutUsPage = () => {
     return (
         <div>
             <PageMeta title="Help Info Page" description="EmPower" />
-            <PageBreadcrumb pageTitle="🏙️ About Nagar Probaho" />
+            <PageBreadcrumb pageTitle="About " />
             <div className="space-y-6">
                 <ComponentCard title=" About "  >
                     <AboutUs />
