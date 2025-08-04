@@ -18,6 +18,7 @@ namespace TimesheetManagement.DAL.Domain.Context
         public DbSet<WorkingDay> WorkingDays { get; set; }
         public DbSet<Holiday> Holidays { get; set; }
         public DbSet<Leave> Leaves { get; set; }
+        public DbSet<LeaveApplication> LeaveApplications { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

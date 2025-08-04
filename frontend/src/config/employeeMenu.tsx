@@ -1,6 +1,7 @@
 
 import { AiOutlineInfoCircle } from "react-icons/ai";
 import { MdAccessTime } from "react-icons/md";
+import { FaCalendarAlt } from "react-icons/fa";
 import { GridIcon, UserCircleIcon } from "../icons";
 
 // Type definitions for menu items
@@ -21,6 +22,15 @@ export const employeeMainMenu: NavItem[] = [
       { name: "Timesheet Entry", path: "/timesheet" },
       { name: "Add New Entry", path: "/timesheet/create" },
       { name: "My Reports", path: "/timesheet/reports" },
+    ],
+  },
+  {
+    name: "Leave Applications",
+    icon: <FaCalendarAlt />,
+    subItems: [
+      { name: "Leave Dashboard", path: "/leave-dashboard" },
+      { name: "Apply for Leave", path: "/leave-applications" },
+      { name: "My Leave Applications", path: "/leave-applications" },
     ],
   }, 
   {

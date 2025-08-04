@@ -7,12 +7,21 @@ import {
 import DataTable from '../../components/common/DataTable';
 import Label from '../../components/form/Label';
 import Select from '../../components/common/Select';
+import { Modal } from '../../components/common/Modal';
 
 const RoleManagement: React.FC = () => {
   const [users, setUsers] = useState<UserWithRoleDetailsData[]>([]);
   const [availableRoles, setAvailableRoles] = useState<RoleData[]>([]);
   const [roleStats, setRoleStats] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+  const [pendingRoleChange, setPendingRoleChange] = useState<{
+    userId: number;
+    newRole: number;
+    userName: string;
+    currentRoleName: string;
+    newRoleName: string;
+  } | null>(null);
 
   const loadData = async () => {
     try {
@@ -43,10 +52,29 @@ const RoleManagement: React.FC = () => {
   };
 
   const handleRoleChange = async (userId: number, newRole: number) => {
+    const user = users.find(u => u.id === userId);
+    const newRoleData = availableRoles.find(r => r.roleId === newRole);
+    
+    if (!user || !newRoleData) return;
+    
+    // Show confirmation modal
+    setPendingRoleChange({
+      userId,
+      newRole,
+      userName: user.name || 'Unknown User',
+      currentRoleName: user.roleName,
+      newRoleName: newRoleData.roleName
+    });
+    setIsConfirmModalOpen(true);
+  };
+
+  const confirmRoleChange = async () => {
+    if (!pendingRoleChange) return;
+    
     try {
       const result = await roleManagementService.changeUserRole({
-        userId,
-        newRole
+        userId: pendingRoleChange.userId,
+        newRole: pendingRoleChange.newRole
       });
 
       if (result.success) {
@@ -58,7 +86,15 @@ const RoleManagement: React.FC = () => {
     } catch (error) {
       console.error('Error changing user role:', error);
       alert('Failed to change user role');
+    } finally {
+      setIsConfirmModalOpen(false);
+      setPendingRoleChange(null);
     }
+  };
+
+  const cancelRoleChange = () => {
+    setIsConfirmModalOpen(false);
+    setPendingRoleChange(null);
   };
 
   useEffect(() => {
@@ -218,6 +254,71 @@ const RoleManagement: React.FC = () => {
             searchableColumns={['name', 'email', 'roleName']}
           />
         </div>
+
+        {/* Role Change Confirmation Modal */}
+        <Modal isOpen={isConfirmModalOpen} onClose={cancelRoleChange} size="md">
+          <Modal.Header onClose={cancelRoleChange}>
+            <Modal.Title>Confirm Role Change</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <div className="p-4">
+              <div className="flex items-center mb-4">
+                <div className="flex-shrink-0">
+                  <div className="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                    <svg className="w-5 h-5 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="ml-4">
+                  <h3 className="text-lg font-medium text-gray-900">
+                    Change User Role
+                  </h3>
+                  <p className="text-sm text-gray-500">
+                    This action will change the user's permissions immediately.
+                  </p>
+                </div>
+              </div>
+              
+              {pendingRoleChange && (
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-sm font-medium text-gray-600">User:</span>
+                      <span className="text-sm text-gray-900">{pendingRoleChange.userName}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm font-medium text-gray-600">Current Role:</span>
+                      <span className="text-sm text-gray-900">{pendingRoleChange.currentRoleName}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm font-medium text-gray-600">New Role:</span>
+                      <span className="text-sm font-medium text-blue-600">{pendingRoleChange.newRoleName}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              <p className="text-sm text-gray-600 mt-4">
+                Are you sure you want to change this user's role? This action cannot be undone easily.
+              </p>
+            </div>
+          </Modal.Body>
+          <Modal.Footer>
+            <button
+              onClick={cancelRoleChange}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={confirmRoleChange}
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
+              Confirm Change
+            </button>
+          </Modal.Footer>
+        </Modal>
       </div>
     </div>
   );

@@ -10,9 +10,14 @@ namespace TimesheetManagement.BLL.Services
     public class TimesheetService : CommonManager<TimesheetManagement.DAL.Domain.Timesheet>, ITimesheetService
     {
         private readonly ITimesheetRepository _timesheetRepository;
-        public TimesheetService(ITimesheetRepository timesheetRepository) : base(timesheetRepository)
+        private readonly ILeaveApplicationRepository _leaveApplicationRepository;
+        
+        public TimesheetService(
+            ITimesheetRepository timesheetRepository, 
+            ILeaveApplicationRepository leaveApplicationRepository) : base(timesheetRepository)
         {
             _timesheetRepository = timesheetRepository;
+            _leaveApplicationRepository = leaveApplicationRepository;
         }
 
         public async Task<TimesheetManagement.DAL.Domain.Timesheet?> GetByIdAsync(int id)
@@ -45,6 +50,11 @@ namespace TimesheetManagement.BLL.Services
             var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
                 return (false, "Invalid user token", null);
+
+            // Check if user is on approved leave for this date
+            var isOnLeave = await IsUserOnLeaveAsync(userId, dto.Date);
+            if (isOnLeave)
+                return (false, "Cannot create timesheet for a date when you are on approved leave", null);
 
             // Handle Absent category logic
             if (dto.Category == Category.Absent)
@@ -103,6 +113,12 @@ namespace TimesheetManagement.BLL.Services
             else if (existingTimesheet.UserId != userId)
             {
                 return (false, "You can only update your own timesheets", null);
+            }
+
+            // Check if user is on approved leave for this date
+            if (await IsUserOnLeaveAsync(existingTimesheet.UserId, dto.Date))
+            {
+                return (false, "Cannot update timesheet for dates when you have approved leave", null);
             }
 
             // Handle Absent category logic
@@ -397,6 +413,16 @@ namespace TimesheetManagement.BLL.Services
                     throw new InvalidOperationException($"Error calculating working hours: {ex.Message}");
                 }
             });
+        }
+
+        private async Task<bool> IsUserOnLeaveAsync(int userId, DateTime date)
+        {
+            var leaveApplications = await _leaveApplicationRepository.GetLeaveApplicationsByUserIdAsync(userId);
+            
+            return leaveApplications.Any(leave => 
+                leave.Status == LeaveApplicationStatus.Approved && 
+                date.Date >= leave.StartDate.Date && 
+                date.Date <= leave.EndDate.Date);
         }
     }
 } 

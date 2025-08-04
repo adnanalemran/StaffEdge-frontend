@@ -24,6 +24,8 @@ import { WeekendPage } from "../pages/Weekend/WeekendPage";
 import RoleManagement from "../pages/RoleManagement";
 import HolidayManagement from "../pages/HolidayManagement";
 import LeaveManagement from "../pages/LeaveManagement";
+import LeaveApplicationManagement from "../pages/LeaveApplicationManagement";
+import LeaveManagementDashboard from "../pages/LeaveManagementDashboard";
 import TimesheetCreate from "../pages/Timesheet/TimesheetCreate";
 import TimesheetEdit from "../pages/Timesheet/TimesheetEdit";
 import TimesheetReports from "../pages/Timesheet/TimesheetReports";
@@ -95,6 +97,10 @@ export default function App() {
               <LeaveManagement />
             </RoleBasedRoute>
           } />
+          
+          {/* Leave Application Routes - Available to all authenticated users */}
+          <Route path="/leave-applications" element={<LeaveApplicationManagement />} />
+          <Route path="/leave-dashboard" element={<LeaveManagementDashboard />} />
 
 
           <Route path="/bar-chart" element={

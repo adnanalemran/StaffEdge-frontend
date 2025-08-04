@@ -3,6 +3,7 @@ import { AiOutlineInfoCircle } from "react-icons/ai";
 import { IoMdHelpCircleOutline } from "react-icons/io";
 import { HiOutlineUserGroup } from "react-icons/hi";
 import { MdAccessTime } from "react-icons/md";
+import { FaCalendarAlt } from "react-icons/fa";
 import { GridIcon, UserCircleIcon } from "../icons";
 
 // Type definitions for menu items
@@ -34,6 +35,16 @@ export const adminMainMenu: NavItem[] = [
       { name: "Create Entry", path: "/timesheet/create" },
       { name: "Timesheet Reports", path: "/timesheet/reports" },
       { name: "Pending Approvals", path: "/timesheet/approval" },
+    ],
+  },
+  {
+    name: "Leave Management",
+    icon: <FaCalendarAlt />,
+    subItems: [
+      { name: "Leave Dashboard", path: "/leave-dashboard" },
+      { name: "All Leave Applications", path: "/leave-applications" },
+      { name: "Apply for Leave", path: "/leave-applications" },
+      { name: "My Leave Applications", path: "/leave-applications" },
     ],
   },
   {
