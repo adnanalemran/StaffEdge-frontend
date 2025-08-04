@@ -111,6 +111,30 @@ namespace TimesheetManagement.API.Controllers
             return CustomResult(timesheets);
         }
 
+        // GET: api/timesheet/getbystatus
+        [HttpGet]
+        public async Task<IActionResult> GetByStatus(TimesheetStatus status)
+        {
+            // Extract user ID and role from JWT token
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+            
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
+            }
+
+            var timesheets = await _timesheetService.GetByStatusAsync(status);
+            
+            // If user is not Admin, filter to show only their own timesheets
+            if (roleClaim?.Value != "Admin")
+            {
+                timesheets = timesheets.Where(t => t.UserId == userId);
+            }
+
+            return CustomResult(timesheets.ToList());
+        }
+
         // POST: api/timesheet/create
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] TimesheetDto timesheetDto)

@@ -12,6 +12,7 @@ namespace TimesheetManagement.BLL.Interface
         Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetByUserIdAsync(int userId);
         Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetByDateRangeAsync(int userId, DateTime startDate, DateTime endDate);
         Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetByCategoryAsync(int userId, Category category);
+        Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetByStatusAsync(TimesheetStatus status);
 
         // CRUD operations
         Task<(bool Success, string? Error, TimesheetManagement.DAL.Domain.Timesheet? Result)> CreateTimesheetAsync(TimesheetDto dto, ClaimsPrincipal user);

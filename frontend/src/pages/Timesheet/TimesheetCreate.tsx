@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import TimePicker from 'react-time-picker';
 import { timesheetService, CreateTimesheetRequest, Category } from '../../services/timesheetService';
 import { useTimesheetNotifications } from '../../context/NotificationContext';
+import '../../styles/timepicker.css';
 
 const TimesheetCreate: React.FC = () => {
   const navigate = useNavigate();
@@ -223,51 +225,183 @@ const TimesheetCreate: React.FC = () => {
                 <label htmlFor="checkInTime" className="block text-sm font-medium text-gray-700">
                   Check In Time
                 </label>
-                <input
-                  type="time"
-                  id="checkInTime"
-                  value={formData.checkInTime}
-                  onChange={(e) => handleInputChange('checkInTime', e.target.value)}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
+                <div className="mt-1">
+                  <TimePicker
+                    onChange={(value) => handleInputChange('checkInTime', value || '')}
+                    value={formData.checkInTime}
+                    format="HH:mm"
+                    clearIcon={
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    }
+                    clockIcon={
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    }
+                    className="react-time-picker"
+                    disableClock={false}
+                    locale="en-US"
+                  />
+                </div>
+                <div className="time-quick-actions">
+                  <button
+                    type="button"
+                    onClick={() => handleInputChange('checkInTime', '09:00')}
+                    className="time-quick-button"
+                  >
+                    9:00 AM
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleInputChange('checkInTime', '08:30')}
+                    className="time-quick-button"
+                  >
+                    8:30 AM
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleInputChange('checkInTime', '08:00')}
+                    className="time-quick-button"
+                  >
+                    8:00 AM
+                  </button>
+                </div>
               </div>
               <div>
                 <label htmlFor="checkOutTime" className="block text-sm font-medium text-gray-700">
                   Check Out Time
                 </label>
-                <input
-                  type="time"
-                  id="checkOutTime"
-                  value={formData.checkOutTime}
-                  onChange={(e) => handleInputChange('checkOutTime', e.target.value)}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
+                <div className="mt-1">
+                  <TimePicker
+                    onChange={(value) => handleInputChange('checkOutTime', value || '')}
+                    value={formData.checkOutTime}
+                    format="HH:mm"
+                    clearIcon={
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    }
+                    clockIcon={
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    }
+                    className="react-time-picker"
+                    disableClock={false}
+                    locale="en-US"
+                  />
+                </div>
+                <div className="time-quick-actions">
+                  <button
+                    type="button"
+                    onClick={() => handleInputChange('checkOutTime', '17:00')}
+                    className="time-quick-button"
+                  >
+                    5:00 PM
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleInputChange('checkOutTime', '17:30')}
+                    className="time-quick-button"
+                  >
+                    5:30 PM
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleInputChange('checkOutTime', '18:00')}
+                    className="time-quick-button"
+                  >
+                    6:00 PM
+                  </button>
+                </div>
               </div>
 
               {/* Break times */}
               <div>
                 <label htmlFor="breakStartTime" className="block text-sm font-medium text-gray-700">
                   Break Start Time
+                  <span className="text-gray-400 text-xs ml-1">(Optional)</span>
                 </label>
-                <input
-                  type="time"
-                  id="breakStartTime"
-                  value={formData.breakStartTime}
-                  onChange={(e) => handleInputChange('breakStartTime', e.target.value)}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
+                <div className="mt-1">
+                  <TimePicker
+                    onChange={(value) => handleInputChange('breakStartTime', value || '')}
+                    value={formData.breakStartTime}
+                    format="HH:mm"
+                    clearIcon={
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    }
+                    clockIcon={
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    }
+                    className="react-time-picker"
+                    disableClock={false}
+                    locale="en-US"
+                  />
+                </div>
+                <div className="time-quick-actions">
+                  <button
+                    type="button"
+                    onClick={() => handleInputChange('breakStartTime', '12:00')}
+                    className="time-quick-button"
+                  >
+                    12:00 PM
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleInputChange('breakStartTime', '13:00')}
+                    className="time-quick-button"
+                  >
+                    1:00 PM
+                  </button>
+                </div>
               </div>
               <div>
                 <label htmlFor="breakEndTime" className="block text-sm font-medium text-gray-700">
                   Break End Time
+                  <span className="text-gray-400 text-xs ml-1">(Optional)</span>
                 </label>
-                <input
-                  type="time"
-                  id="breakEndTime"
-                  value={formData.breakEndTime}
-                  onChange={(e) => handleInputChange('breakEndTime', e.target.value)}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
+                <div className="mt-1">
+                  <TimePicker
+                    onChange={(value) => handleInputChange('breakEndTime', value || '')}
+                    value={formData.breakEndTime}
+                    format="HH:mm"
+                    clearIcon={
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    }
+                    clockIcon={
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    }
+                    className="react-time-picker"
+                    disableClock={false}
+                    locale="en-US"
+                  />
+                </div>
+                <div className="time-quick-actions">
+                  <button
+                    type="button"
+                    onClick={() => handleInputChange('breakEndTime', '13:00')}
+                    className="time-quick-button"
+                  >
+                    1:00 PM
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleInputChange('breakEndTime', '14:00')}
+                    className="time-quick-button"
+                  >
+                    2:00 PM
+                  </button>
+                </div>
               </div>
 
               {/* Working Hours */}

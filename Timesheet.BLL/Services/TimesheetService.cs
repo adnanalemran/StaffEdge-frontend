@@ -35,6 +35,11 @@ namespace TimesheetManagement.BLL.Services
             return await Task.FromResult(Get(x => x.UserId == userId && x.Category == category));
         }
 
+        public async Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetByStatusAsync(TimesheetStatus status)
+        {
+            return await Task.FromResult(Get(x => x.Status == status));
+        }
+
         public async Task<(bool Success, string? Error, TimesheetManagement.DAL.Domain.Timesheet? Result)> CreateTimesheetAsync(Timesheet.DTO.TimesheetDto dto, ClaimsPrincipal user)
         {
             var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
