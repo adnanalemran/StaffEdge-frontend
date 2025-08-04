@@ -23,6 +23,7 @@ import AboutUsPage from "../pages/AboutUs/AboutUsPage";
 import { WeekendPage } from "../pages/Weekend/WeekendPage";
 import RoleManagement from "../pages/RoleManagement";
 import HolidayManagement from "../pages/HolidayManagement";
+import LeaveManagement from "../pages/LeaveManagement";
 import TimesheetCreate from "../pages/Timesheet/TimesheetCreate";
 import TimesheetEdit from "../pages/Timesheet/TimesheetEdit";
 import TimesheetReports from "../pages/Timesheet/TimesheetReports";
@@ -87,6 +88,11 @@ export default function App() {
           <Route path="/holiday-management" element={
             <RoleBasedRoute allowedRoles={[0]}>
               <HolidayManagement />
+            </RoleBasedRoute>
+          } />
+          <Route path="/leave-management" element={
+            <RoleBasedRoute allowedRoles={[0]}>
+              <LeaveManagement />
             </RoleBasedRoute>
           } />
 

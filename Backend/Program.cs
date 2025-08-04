@@ -46,6 +46,7 @@ namespace TimesheetManagement.API
             builder.Services.AddTransient<IWorkingDayRepository, WorkingDayRepository>();
             builder.Services.AddTransient<IRoleManagementRepository, RoleManagementRepository>();
             builder.Services.AddTransient<TimesheetManagement.DAL.Interface.IHolidayRepository, TimesheetManagement.DAL.Repositories.HolidayRepository>();
+            builder.Services.AddTransient<TimesheetManagement.DAL.Interface.ILeaveRepository, TimesheetManagement.DAL.Repositories.LeaveRepository>();
 
             // Register services
             builder.Services.AddTransient<IUserService, UserService>();
@@ -53,6 +54,7 @@ namespace TimesheetManagement.API
             builder.Services.AddTransient<IWorkingDayService, WorkingDayService>();
             builder.Services.AddTransient<IRoleManagementService, RoleManagementService>();
             builder.Services.AddTransient<TimesheetManagement.BLL.Interface.IHolidayService, TimesheetManagement.BLL.Services.HolidayService>();
+            builder.Services.AddTransient<TimesheetManagement.BLL.Interface.ILeaveService, TimesheetManagement.BLL.Services.LeaveService>();
 
             // Register AutoMapper
             builder.Services.AddAutoMapper(typeof(Program));

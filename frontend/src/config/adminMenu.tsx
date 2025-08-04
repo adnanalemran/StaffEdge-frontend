@@ -22,6 +22,7 @@ export const adminMainMenu: NavItem[] = [
     subItems: [
       { name: "Weekend Settings", path: "/weekend" },
       { name: "Holiday Management", path: "/holiday-management" },
+      { name: "Leave Settings", path: "/leave-management" },
       
     ],
   },
