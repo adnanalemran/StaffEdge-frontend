@@ -263,7 +263,7 @@ const DataTable = <T extends object>({
                   {columns.map((column) => (
                     <th
                       key={column.key}
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-100 uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium dark:text-gray-100 uppercase tracking-wider"
                     >
                       {typeof column.header === 'string' ? column.header : column.header}
                     </th>

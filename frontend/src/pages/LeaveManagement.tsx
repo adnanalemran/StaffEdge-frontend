@@ -1,8 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import PageBreadcrumb from '../components/common/PageBreadCrumb';
 import PageMeta from '../components/common/PageMeta';
+import DataTable from '../components/common/DataTable';
+import { Modal } from '../components/common/Modal';
 import { leaveService, Leave, CreateLeave, UpdateLeave } from '../services/leaveService';
+
+interface ApiError extends Error {
+  response?: {
+    data?: {
+      message?: string;
+    };
+  };
+}
 
 interface ApiError extends Error {
   response?: {
@@ -96,19 +106,116 @@ const LeaveManagement: React.FC = () => {
     }
   });
 
-  const handleEdit = (leave: Leave) => {
+  const handleEdit = useCallback((leave: Leave) => {
     setSelectedLeave(leave);
     setIsEditModalOpen(true);
-  };
+  }, []);
 
-  const handleDelete = (leave: Leave) => {
+  const handleDelete = useCallback((leave: Leave) => {
     setSelectedLeave(leave);
     setIsDeleteModalOpen(true);
-  };
+  }, []);
 
-  const handleToggleStatus = (leave: Leave) => {
+  const handleToggleStatus = useCallback((leave: Leave) => {
     toggleStatusMutation.mutate({ id: leave.id, isActive: !leave.isActive });
-  };
+  }, [toggleStatusMutation]);
+
+  // Define table columns
+  const columns = useMemo(() => [
+    {
+      key: 'name',
+      header: 'Name',
+      render: (_: unknown, row: Leave) => (
+        <div className="flex items-center">
+          {row.color && (
+            <div 
+              className="w-4 h-4 rounded-full mr-3" 
+              style={{ backgroundColor: row.color }}
+            ></div>
+          )}
+          <div>
+            <div className="text-sm font-medium text-gray-900 dark:text-white">
+              {row.name}
+            </div>
+            {row.description && (
+              <div className="text-sm text-gray-500 dark:text-gray-400">
+                {row.description}
+              </div>
+            )}
+          </div>
+        </div>
+      )
+    },
+    {
+      key: 'allowedDays',
+      header: 'Allowed Days',
+      render: (_: unknown, row: Leave) => (
+        <span className="text-sm text-gray-900 dark:text-white">
+          {row.allowedDays} days
+        </span>
+      )
+    },
+    {
+      key: 'carryForward',
+      header: 'Carry Forward',
+      render: (_: unknown, row: Leave) => (
+        <span className="text-sm text-gray-900 dark:text-white">
+          {row.isCarryForward ? (
+            <span className="text-green-600 dark:text-green-400">
+              Yes ({row.maxCarryForwardDays} days max)
+            </span>
+          ) : (
+            <span className="text-gray-500 dark:text-gray-400">No</span>
+          )}
+        </span>
+      )
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (_: unknown, row: Leave) => (
+        <span 
+          className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+            row.isActive 
+              ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' 
+              : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+          }`}
+        >
+          {row.isActive ? 'Active' : 'Inactive'}
+        </span>
+      )
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (_: unknown, row: Leave) => (
+        <div className="flex space-x-2">
+          <button
+            onClick={() => handleEdit(row)}
+            className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 text-sm font-medium"
+          >
+            Edit
+          </button>
+          <button
+            onClick={() => handleToggleStatus(row)}
+            className={`text-sm font-medium ${
+              row.isActive 
+                ? 'text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300'
+                : 'text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300'
+            }`}
+          >
+            {row.isActive ? 'Deactivate' : 'Activate'}
+          </button>
+          <button
+            onClick={() => handleDelete(row)}
+            className="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 text-sm font-medium"
+          >
+            Delete
+          </button>
+        </div>
+      )
+    }
+  ], [handleEdit, handleToggleStatus, handleDelete]);
 
   if (error) {
     return (
@@ -191,122 +298,20 @@ const LeaveManagement: React.FC = () => {
           </button>
         </div>
 
-        {/* Leave Categories Table */}
-        {isLoading ? (
-          <div className="text-center py-8">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
-            <p className="mt-2 text-gray-600 dark:text-gray-400">Loading leave categories...</p>
-          </div>
-        ) : leaves.length === 0 ? (
-          <div className="text-center py-12">
-            <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No leave categories</h3>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Get started by creating your first leave category.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-800">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Name
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Allowed Days
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Carry Forward
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
-                {leaves.map((leave) => (
-                  <tr key={leave.id} className="hover:bg-gray-50 dark:hover:bg-gray-800">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        {leave.color && (
-                          <div 
-                            className="w-4 h-4 rounded-full mr-3" 
-                            style={{ backgroundColor: leave.color }}
-                          ></div>
-                        )}
-                        <div>
-                          <div className="text-sm font-medium text-gray-900 dark:text-white">
-                            {leave.name}
-                          </div>
-                          {leave.description && (
-                            <div className="text-sm text-gray-500 dark:text-gray-400">
-                              {leave.description}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                      {leave.allowedDays} days
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                      {leave.isCarryForward ? (
-                        <span className="text-green-600 dark:text-green-400">
-                          Yes ({leave.maxCarryForwardDays} days max)
-                        </span>
-                      ) : (
-                        <span className="text-gray-500 dark:text-gray-400">No</span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span 
-                        className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                          leave.isActive 
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' 
-                            : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                        }`}
-                      >
-                        {leave.isActive ? 'Active' : 'Inactive'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <div className="flex space-x-2">
-                        <button
-                          onClick={() => handleEdit(leave)}
-                          className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleToggleStatus(leave)}
-                          className={`${
-                            leave.isActive 
-                              ? 'text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300'
-                              : 'text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300'
-                          }`}
-                        >
-                          {leave.isActive ? 'Deactivate' : 'Activate'}
-                        </button>
-                        <button
-                          onClick={() => handleDelete(leave)}
-                          className="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        {/* Leave Categories DataTable */}
+        <DataTable
+          columns={columns}
+          data={leaves}
+          loading={isLoading}
+          emptyMessage="No leave categories found. Get started by creating your first leave category."
+          searchable={true}
+          searchPlaceholder="Search leave categories..."
+          searchableColumns={['name', 'description']}
+          pagination={true}
+          pageSize={10}
+          showSerialNumber={false}
+          className="bg-white dark:bg-gray-900"
+        />
       </div>
 
       {/* Create Modal */}
@@ -379,15 +384,13 @@ const CreateLeaveModal: React.FC<{
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md mx-4">
-        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Create Leave Category
-        </h3>
-        
+    <Modal isOpen={isOpen} onClose={handleClose} size="md">
+      <Modal.Header onClose={handleClose}>
+        <Modal.Title>Create Leave Category</Modal.Title>
+      </Modal.Header>
+      
+      <Modal.Body>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -475,27 +478,28 @@ const CreateLeaveModal: React.FC<{
               />
             </div>
           )}
-
-          <div className="flex justify-end space-x-3 pt-4">
-            <button
-              type="button"
-              onClick={handleClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              disabled={isLoading}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
-            >
-              {isLoading ? 'Creating...' : 'Create'}
-            </button>
-          </div>
         </form>
-      </div>
-    </div>
+      </Modal.Body>
+
+      <Modal.Footer>
+        <button
+          type="button"
+          onClick={handleClose}
+          className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          disabled={isLoading}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={isLoading}
+          className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
+        >
+          {isLoading ? 'Creating...' : 'Create'}
+        </button>
+      </Modal.Footer>
+    </Modal>
   );
 };
 
@@ -536,15 +540,13 @@ const EditLeaveModal: React.FC<{
     onSubmit(formData);
   };
 
-  if (!isOpen || !leave) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md mx-4">
-        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Edit Leave Category
-        </h3>
-        
+    <Modal isOpen={isOpen} onClose={onClose} size="md">
+      <Modal.Header onClose={onClose}>
+        <Modal.Title>Edit Leave Category</Modal.Title>
+      </Modal.Header>
+      
+      <Modal.Body>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -643,27 +645,28 @@ const EditLeaveModal: React.FC<{
               />
             </div>
           )}
-
-          <div className="flex justify-end space-x-3 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              disabled={isLoading}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
-            >
-              {isLoading ? 'Updating...' : 'Update'}
-            </button>
-          </div>
         </form>
-      </div>
-    </div>
+      </Modal.Body>
+
+      <Modal.Footer>
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          disabled={isLoading}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={isLoading}
+          className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
+        >
+          {isLoading ? 'Updating...' : 'Update'}
+        </button>
+      </Modal.Footer>
+    </Modal>
   );
 };
 
@@ -675,39 +678,37 @@ const DeleteConfirmationModal: React.FC<{
   leaveName: string;
   isLoading: boolean;
 }> = ({ isOpen, onClose, onConfirm, leaveName, isLoading }) => {
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md mx-4">
-        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Delete Leave Category
-        </h3>
-        
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
+    <Modal isOpen={isOpen} onClose={onClose} size="sm">
+      <Modal.Header onClose={onClose}>
+        <Modal.Title>Delete Leave Category</Modal.Title>
+      </Modal.Header>
+      
+      <Modal.Body>
+        <p className="text-sm text-gray-600 dark:text-gray-400">
           Are you sure you want to delete "{leaveName}"? This action cannot be undone.
         </p>
+      </Modal.Body>
 
-        <div className="flex justify-end space-x-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            disabled={isLoading}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={isLoading}
-            className="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50"
-          >
-            {isLoading ? 'Deleting...' : 'Delete'}
-          </button>
-        </div>
-      </div>
-    </div>
+      <Modal.Footer>
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          disabled={isLoading}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          disabled={isLoading}
+          className="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50"
+        >
+          {isLoading ? 'Deleting...' : 'Delete'}
+        </button>
+      </Modal.Footer>
+    </Modal>
   );
 };
 
