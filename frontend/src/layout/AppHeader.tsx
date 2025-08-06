@@ -84,19 +84,8 @@ const AppHeader: React.FC = () => {
           </button>
 
           <Link to="/" className="lg:hidden flex items-center gap-2">
-            <img
-              className="dark:hidden"
-              src="./images/logo/logo.png"
-              alt="Logo"
-              width={80}
-            />
-            <img
-              className="hidden dark:block"
-              src="./images/logo/logo.png"
-              width={80}
-              alt="Logo"
-            />
-            <h1 className="dark:text-white font-bold text-xl">Nogor-Probaho</h1>
+   
+            <h1 className="dark:text-white font-bold text-xl">EM-Power</h1>
           </Link>
 
           <button

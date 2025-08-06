@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   leaveApplicationService, 
@@ -7,6 +7,25 @@ import {
 } from '../services/leaveApplicationService';
 import { leaveService, Leave } from '../services/leaveService';
 import useAuth from '../hooks/useAuth';
+import DataTable from '../components/common/DataTable';
+
+// Define the LeaveApplication type for better TypeScript support
+interface LeaveApplication {
+  id: number;
+  userName: string;
+  userEmail: string;
+  leaveName: string;
+  leaveColor?: string;
+  startDate: string;
+  endDate: string;
+  daysRequested: number;
+  status: LeaveApplicationStatusEnum;
+  reason?: string;
+  adminComments?: string;
+  attachmentUrl?: string;
+  approvedByUserName?: string;
+  approvedDate?: string;
+}
 
 const LeaveApplicationManagement: React.FC = () => {
   const { getRole } = useAuth();
@@ -15,7 +34,6 @@ const LeaveApplicationManagement: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'my-applications' | 'all-applications' | 'pending-approvals'>('my-applications');
   const [notification, setNotification] = useState<{ type: 'success' | 'error', message: string } | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<LeaveApplicationStatusEnum | 'all'>('all');
   const [dateRange, setDateRange] = useState({ start: '', end: '' });
   
@@ -35,7 +53,7 @@ const LeaveApplicationManagement: React.FC = () => {
 
   // Fetch leave applications based on active tab
   const { data: applications = [], isLoading } = useQuery({
-    queryKey: ['leaveApplications', activeTab, statusFilter, searchTerm, dateRange],
+    queryKey: ['leaveApplications', activeTab, statusFilter, dateRange],
     queryFn: () => {
       if (activeTab === 'my-applications') {
         return leaveApplicationService.getMyLeaveApplications();
@@ -47,19 +65,14 @@ const LeaveApplicationManagement: React.FC = () => {
     }
   });
 
-  // Filter applications based on search term and status
+  // Filter applications based on status and date range (search is handled by DataTable)
   const filteredApplications = applications.filter(app => {
-    const matchesSearch = searchTerm === '' || 
-      app.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      app.leaveName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (app.reason && app.reason.toLowerCase().includes(searchTerm.toLowerCase()));
-    
     const matchesStatus = statusFilter === 'all' || app.status === statusFilter;
     
     const matchesDateRange = (!dateRange.start || new Date(app.startDate) >= new Date(dateRange.start)) &&
                             (!dateRange.end || new Date(app.endDate) <= new Date(dateRange.end));
     
-    return matchesSearch && matchesStatus && matchesDateRange;
+    return matchesStatus && matchesDateRange;
   });
 
   // Create application mutation
@@ -100,7 +113,7 @@ const LeaveApplicationManagement: React.FC = () => {
     }
   });
 
-  const handleApprove = (id: number) => {
+  const handleApprove = useCallback((id: number) => {
     approveMutation.mutate({ 
       id, 
       data: { 
@@ -108,9 +121,9 @@ const LeaveApplicationManagement: React.FC = () => {
         adminComments: 'Approved by admin'
       } 
     });
-  };
+  }, [approveMutation]);
 
-  const handleReject = (id: number) => {
+  const handleReject = useCallback((id: number) => {
     const reason = prompt('Please provide a reason for rejection:');
     if (reason) {
       approveMutation.mutate({ 
@@ -121,13 +134,13 @@ const LeaveApplicationManagement: React.FC = () => {
         } 
       });
     }
-  };
+  }, [approveMutation]);
 
-  const formatDate = (dateString: string) => {
+  const formatDate = useCallback((dateString: string) => {
     return new Date(dateString).toLocaleDateString();
-  };
+  }, []);
 
-  const getStatusBadge = (status: LeaveApplicationStatusEnum) => {
+  const getStatusBadge = useCallback((status: LeaveApplicationStatusEnum) => {
     const statusConfig = {
       [LeaveApplicationStatusEnum.Pending]: { label: 'Pending', class: 'bg-yellow-100 text-yellow-800' },
       [LeaveApplicationStatusEnum.Approved]: { label: 'Approved', class: 'bg-green-100 text-green-800' },
@@ -141,7 +154,163 @@ const LeaveApplicationManagement: React.FC = () => {
         {config.label}
       </span>
     );
-  };
+  }, []);
+
+  // Define columns for DataTable
+  const columns = useMemo(() => {
+    const baseColumns = [
+      {
+        key: 'userName',
+        header: 'Employee',
+        render: (_: unknown, row: LeaveApplication) => (
+          <div className="flex items-center">
+            <div className="flex-shrink-0 h-8 w-8">
+              <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                <span className="text-sm font-medium text-blue-600">
+                  {row.userName.charAt(0).toUpperCase()}
+                </span>
+              </div>
+            </div>
+            <div className="ml-3">
+              <div className="text-sm font-medium text-gray-900">{row.userName}</div>
+              <div className="text-sm text-gray-500">{row.userEmail}</div>
+            </div>
+          </div>
+        )
+      },
+      {
+        key: 'leaveName',
+        header: 'Leave Type',
+        render: (_: unknown, row: LeaveApplication) => (
+          <div className="flex items-center">
+            {row.leaveColor && (
+              <div 
+                className="w-3 h-3 rounded-full mr-2" 
+                style={{ backgroundColor: row.leaveColor }}
+              />
+            )}
+            <span className="font-medium">{row.leaveName}</span>
+          </div>
+        )
+      },
+      {
+        key: 'startDate',
+        header: 'Start Date',
+        render: (_: unknown, row: LeaveApplication) => (
+          <div>
+            <div className="font-medium">{formatDate(row.startDate)}</div>
+            <div className="text-xs text-gray-400">
+              {new Date(row.startDate).toLocaleDateString('en-US', { weekday: 'short' })}
+            </div>
+          </div>
+        )
+      },
+      {
+        key: 'endDate',
+        header: 'End Date',
+        render: (_: unknown, row: LeaveApplication) => (
+          <div>
+            <div className="font-medium">{formatDate(row.endDate)}</div>
+            <div className="text-xs text-gray-400">
+              {new Date(row.endDate).toLocaleDateString('en-US', { weekday: 'short' })}
+            </div>
+          </div>
+        )
+      },
+      {
+        key: 'daysRequested',
+        header: 'Days',
+        render: (_: unknown, row: LeaveApplication) => (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+            {row.daysRequested} {row.daysRequested === 1 ? 'day' : 'days'}
+          </span>
+        )
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        render: (_: unknown, row: LeaveApplication) => (
+          <div className="flex flex-col space-y-1">
+            {getStatusBadge(row.status)}
+            {row.approvedByUserName && (
+              <div className="text-xs text-gray-500">
+                by {row.approvedByUserName}
+              </div>
+            )}
+          </div>
+        )
+      },
+      {
+        key: 'reason',
+        header: 'Reason',
+        render: (_: unknown, row: LeaveApplication) => (
+          <div className="max-w-xs">
+            <div className="truncate" title={row.reason || ''}>
+              {row.reason || '-'}
+            </div>
+            {row.adminComments && (
+              <div className="text-xs text-red-600 mt-1">
+                Admin: {row.adminComments}
+              </div>
+            )}
+            {row.attachmentUrl && (
+              <a 
+                href={row.attachmentUrl} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-xs text-blue-600 hover:text-blue-800 mt-1 block"
+              >
+                📎 View Attachment
+              </a>
+            )}
+          </div>
+        )
+      }
+    ];
+
+    // Add actions column for admin users (except on my-applications tab)
+    if (userRole === 0 && activeTab !== 'my-applications') {
+      baseColumns.push({
+        key: 'actions',
+        header: 'Actions',
+        render: (_: unknown, row: LeaveApplication) => (
+          <div>
+            {row.status === LeaveApplicationStatusEnum.Pending ? (
+              <div className="flex flex-col space-y-1">
+                <button
+                  onClick={() => handleApprove(row.id)}
+                  disabled={approveMutation.isPending}
+                  className="bg-green-600 text-white px-3 py-1 rounded text-xs hover:bg-green-700 disabled:opacity-50 transition-colors"
+                >
+                  ✓ Approve
+                </button>
+                <button
+                  onClick={() => handleReject(row.id)}
+                  disabled={approveMutation.isPending}
+                  className="bg-red-600 text-white px-3 py-1 rounded text-xs hover:bg-red-700 disabled:opacity-50 transition-colors"
+                >
+                  ✗ Reject
+                </button>
+              </div>
+            ) : (
+              <div className="text-center">
+                <span className="text-gray-500 text-xs">
+                  {row.status === LeaveApplicationStatusEnum.Approved ? '✓ Approved' : '✗ Rejected'}
+                </span>
+                {row.approvedDate && (
+                  <div className="text-xs text-gray-400 mt-1">
+                    {formatDate(row.approvedDate)}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      });
+    }
+
+    return baseColumns;
+  }, [userRole, activeTab, approveMutation.isPending, handleApprove, handleReject, formatDate, getStatusBadge]);
 
   return (
     <div className="p-6">
@@ -214,17 +383,7 @@ const LeaveApplicationManagement: React.FC = () => {
 
       {/* Search and Filter Controls */}
       <div className="mb-6 bg-gray-50 p-4 rounded-lg">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
-            <input
-              type="text"
-              placeholder="Search by employee, leave type, or reason..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
             <select
@@ -258,11 +417,10 @@ const LeaveApplicationManagement: React.FC = () => {
             />
           </div>
         </div>
-        {(searchTerm || statusFilter !== 'all' || dateRange.start || dateRange.end) && (
+        {(statusFilter !== 'all' || dateRange.start || dateRange.end) && (
           <div className="mt-2">
             <button
               onClick={() => {
-                setSearchTerm('');
                 setStatusFilter('all');
                 setDateRange({ start: '', end: '' });
               }}
@@ -296,189 +454,36 @@ const LeaveApplicationManagement: React.FC = () => {
         />
       )}
 
+
+
       {/* Applications List */}
-      <div className="bg-white shadow rounded-lg">
-        <div className="px-4 py-5 sm:p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg leading-6 font-medium text-gray-900">
-              {activeTab === 'my-applications' ? 'My Leave Applications' : 
-               activeTab === 'pending-approvals' ? 'Pending Approvals' : 'All Leave Applications'}
-            </h3>
-            <div className="text-sm text-gray-500">
-              Showing {filteredApplications.length} of {applications.length} applications
-            </div>
-          </div>
-          
-          {isLoading ? (
-            <div className="text-center py-8">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-              <p className="mt-2 text-gray-500">Loading applications...</p>
-            </div>
-          ) : filteredApplications.length === 0 ? (
-            <div className="text-center py-8">
-              <div className="text-gray-400 text-4xl mb-2">📋</div>
-              <p className="text-gray-500">
-                {applications.length === 0 ? 'No applications found' : 'No applications match your filters'}
-              </p>
-              {activeTab === 'my-applications' && !showCreateForm && (
-                <button
-                  onClick={() => setShowCreateForm(true)}
-                  className="mt-4 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
-                >
-                  Apply for Leave
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Employee
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Leave Type
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Start Date
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      End Date
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Days
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Status
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Reason
-                    </th>
-                    {userRole === 0 && activeTab !== 'my-applications' && (
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                      </th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {filteredApplications.map((application) => (
-                    <tr key={application.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          <div className="flex-shrink-0 h-8 w-8">
-                            <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
-                              <span className="text-sm font-medium text-blue-600">
-                                {application.userName.charAt(0).toUpperCase()}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="ml-3">
-                            <div className="text-sm font-medium text-gray-900">{application.userName}</div>
-                            <div className="text-sm text-gray-500">{application.userEmail}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <div className="flex items-center">
-                          {application.leaveColor && (
-                            <div 
-                              className="w-3 h-3 rounded-full mr-2" 
-                              style={{ backgroundColor: application.leaveColor }}
-                            />
-                          )}
-                          <span className="font-medium">{application.leaveName}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <div className="font-medium">{formatDate(application.startDate)}</div>
-                        <div className="text-xs text-gray-400">
-                          {new Date(application.startDate).toLocaleDateString('en-US', { weekday: 'short' })}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <div className="font-medium">{formatDate(application.endDate)}</div>
-                        <div className="text-xs text-gray-400">
-                          {new Date(application.endDate).toLocaleDateString('en-US', { weekday: 'short' })}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                          {application.daysRequested} {application.daysRequested === 1 ? 'day' : 'days'}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex flex-col space-y-1">
-                          {getStatusBadge(application.status)}
-                          {application.approvedByUserName && (
-                            <div className="text-xs text-gray-500">
-                              by {application.approvedByUserName}
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-500 max-w-xs">
-                        <div className="truncate" title={application.reason || ''}>
-                          {application.reason || '-'}
-                        </div>
-                        {application.adminComments && (
-                          <div className="text-xs text-red-600 mt-1">
-                            Admin: {application.adminComments}
-                          </div>
-                        )}
-                        {application.attachmentUrl && (
-                          <a 
-                            href={application.attachmentUrl} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-xs text-blue-600 hover:text-blue-800 mt-1 block"
-                          >
-                            📎 View Attachment
-                          </a>
-                        )}
-                      </td>
-                      {userRole === 0 && activeTab !== 'my-applications' && (
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                          {application.status === LeaveApplicationStatusEnum.Pending ? (
-                            <div className="flex flex-col space-y-1">
-                              <button
-                                onClick={() => handleApprove(application.id)}
-                                disabled={approveMutation.isPending}
-                                className="bg-green-600 text-white px-3 py-1 rounded text-xs hover:bg-green-700 disabled:opacity-50 transition-colors"
-                              >
-                                ✓ Approve
-                              </button>
-                              <button
-                                onClick={() => handleReject(application.id)}
-                                disabled={approveMutation.isPending}
-                                className="bg-red-600 text-white px-3 py-1 rounded text-xs hover:bg-red-700 disabled:opacity-50 transition-colors"
-                              >
-                                ✗ Reject
-                              </button>
-                            </div>
-                          ) : (
-                            <div className="text-center">
-                              <span className="text-gray-500 text-xs">
-                                {application.status === LeaveApplicationStatusEnum.Approved ? '✓ Approved' : '✗ Rejected'}
-                              </span>
-                              {application.approvedDate && (
-                                <div className="text-xs text-gray-400 mt-1">
-                                  {formatDate(application.approvedDate)}
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+      <div className="mb-4">
+        <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">
+          {activeTab === 'my-applications' ? 'My Leave Applications' : 
+           activeTab === 'pending-approvals' ? 'Pending Approvals' : 'All Leave Applications'}
+        </h3>
+        
+        <DataTable
+          columns={columns}
+          data={filteredApplications}
+          loading={isLoading}
+          emptyMessage={
+            activeTab === 'my-applications' && !showCreateForm
+              ? 'No applications found. Click "Apply for Leave" to create your first application.'
+              : applications.length === 0 
+                ? 'No applications found' 
+                : 'No applications match your filters'
+          }
+          searchable={true}
+          searchPlaceholder="Search by employee, leave type, or reason..."
+          searchableColumns={['userName', 'leaveName', 'reason', 'userEmail']}
+          pagination={true}
+          pageSize={10}
+          showPaginationInfo={true}
+          className="shadow rounded-lg"
+        />
       </div>
+      
     </div>
   );
 };
@@ -626,7 +631,6 @@ const CreateApplicationForm: React.FC<{
                 value={formData.startDate}
                 onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
                 required
-                min={new Date().toISOString().split('T')[0]}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -638,7 +642,7 @@ const CreateApplicationForm: React.FC<{
                 value={formData.endDate}
                 onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
                 required
-                min={formData.startDate || new Date().toISOString().split('T')[0]}
+                min={formData.startDate}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>

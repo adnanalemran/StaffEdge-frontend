@@ -237,22 +237,13 @@ const AppSidebar: React.FC = () => {
         {isExpanded || isHovered || isMobileOpen ? (
           <div className="flex items-center gap-2">
 
-            <img
-              src="/images/logo/logo.png"
-              alt="Logo"
-              width={70}
-              height={40}
-            />
-            <h2 className="text-xl font-bold dark:text-white text-nowrap ">EmPower</h2>
+            
+            <h2 className="text-xl font-bold dark:text-white text-nowrap ">Em-Power</h2>
 
           </div>
         ) : (
-          <img
-            src="/images/logo/logo.png"
-            alt="Logo"
-            width={32}
-            height={32}
-          />
+           <h2 className="text-xl font-bold dark:text-white text-nowrap ">EP</h2>
+
         )}
       </Link>
     </div>

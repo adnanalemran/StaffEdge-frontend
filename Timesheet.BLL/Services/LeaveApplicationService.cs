@@ -75,11 +75,6 @@ namespace TimesheetManagement.BLL.Services
                 throw new ArgumentException("Start date cannot be after end date");
             }
 
-            if (dto.StartDate < DateTime.Today)
-            {
-                throw new ArgumentException("Cannot apply for leave in the past");
-            }
-
             // Check if user can apply for this leave
             if (!await CanApplyForLeaveAsync(userId, dto.LeaveId, dto.StartDate, dto.EndDate))
             {
@@ -131,11 +126,6 @@ namespace TimesheetManagement.BLL.Services
             if (dto.StartDate > dto.EndDate)
             {
                 throw new ArgumentException("Start date cannot be after end date");
-            }
-
-            if (dto.StartDate < DateTime.Today)
-            {
-                throw new ArgumentException("Cannot apply for leave in the past");
             }
 
             // Check if user can apply for this leave (excluding current application)
