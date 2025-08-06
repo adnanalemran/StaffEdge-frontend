@@ -6,7 +6,6 @@ function App() {
     <Router>
       <Toaster position="top-right" />
       <Routes>
-        {/* ... existing routes ... */}
       </Routes>
     </Router>
   );

@@ -6,7 +6,7 @@ export default function SignIn() {
   return (
     <>
       <PageMeta
-        title="React.js SignIn Dashboard | TailAdmin - Next.js Admin Dashboard Template"
+        title="EmPowerSignIn Dashboard | TailAdmin - Next.js Admin Dashboard Template"
         description="EmPower "
       />
       <AuthLayout>

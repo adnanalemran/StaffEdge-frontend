@@ -34,11 +34,11 @@ export default function SignInForm() {
 
     try {
       const response = await http.post("/user/login", { email, password }); // Make the POST request
-      // Store token using auth hook
-      setToken(response.data.data.token);
-      // Store user data (excluding token) using auth hook
+      // Store token using auth hook with rememberMe flag
+      setToken(response.data.data.token, isChecked);
+      // Store user data (excluding token) using auth hook with rememberMe flag
       const {  ...userData } = response.data.data;
-      storeUser(userData);
+      storeUser(userData, isChecked);
       navigate("/");  
     } catch (error) {
       if (error instanceof Error) {
@@ -120,7 +120,7 @@ export default function SignInForm() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Checkbox checked={isChecked} onChange={setIsChecked} />
-                    <span className="block font-normal text-gray-700 text-theme-sm dark:text-gray-400">
+                    <span className="block font-normal text-gray-700 text-theme-sm dark:text-gray-400" title="Stay logged in for 30 days instead of 24 hours">
                       Keep me logged in
                     </span>
                   </div>

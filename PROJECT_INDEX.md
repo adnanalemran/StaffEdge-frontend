@@ -3,7 +3,7 @@
 ## Project Overview
 A full-stack timesheet management application built with:
 - **Backend**: ASP.NET Core 9.0 Web API with Entity Framework Core
-- **Frontend**: React.js with TypeScript and Vite
+- **Frontend**: EmPowerwith TypeScript and Vite
 - **Database**: SQL Server
 - **Architecture**: Clean Architecture with separation of concerns
 

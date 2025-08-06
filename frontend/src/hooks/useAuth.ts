@@ -14,8 +14,32 @@ const useAuth = () => {
     }
   })
 
+  const removeToken = () => {
+    localStorage.removeItem('token')
+    localStorage.removeItem('tokenExpiration')
+    localStorage.removeItem('rememberMe')
+  }
+
+  const removeUser = () => {
+    localStorage.removeItem('user')
+    setUser(null)
+  }
+
   const isAuth = () => {
-    return localStorage.getItem('token') !== null
+    const token = localStorage.getItem('token')
+    const expiration = localStorage.getItem('tokenExpiration')
+    
+    if (!token || !expiration) return false
+    
+    // Check if token has expired
+    if (Date.now() > parseInt(expiration)) {
+      // Token expired, clear auth data
+      removeToken()
+      removeUser()
+      return false
+    }
+    
+    return true
   }
 
   const getToken = () => {
@@ -34,25 +58,46 @@ const useAuth = () => {
     }
   }
 
-  const setToken = (token: string) => {
+  const getRememberMe = () => {
+    return localStorage.getItem('rememberMe') === 'true'
+  }
+
+  const setToken = (token: string, rememberMe: boolean = false) => {
     localStorage.setItem('token', token)
+    
+    // Set expiration time based on rememberMe
+    const expirationTime = rememberMe 
+      ? Date.now() + (30 * 24 * 60 * 60 * 1000) // 30 days for "Keep me logged in"
+      : Date.now() + (24 * 60 * 60 * 1000)      // 24 hours for regular login
+    
+    localStorage.setItem('tokenExpiration', expirationTime.toString())
+    localStorage.setItem('rememberMe', rememberMe.toString())
   }
 
-  const removeToken = () => {
-    localStorage.removeItem('token')
-  }
-
-  const storeUser = (userData: User) => {
+  const storeUser = (userData: User, rememberMe: boolean = false) => {
     localStorage.setItem('user', JSON.stringify(userData))
+    localStorage.setItem('rememberMe', rememberMe.toString())
     setUser(userData)
   }
 
-  const removeUser = () => {
-    localStorage.removeItem('user')
-    setUser(null)
+  const logout = () => {
+    removeToken()
+    removeUser()
   }
 
   useLayoutEffect(() => {
+    const token = localStorage.getItem('token')
+    const expiration = localStorage.getItem('tokenExpiration')
+    
+    // Check if token exists and is valid
+    if (!token || !expiration || Date.now() > parseInt(expiration)) {
+      // Token expired or doesn't exist, clear auth data
+      removeToken()
+      removeUser()
+      setUser(null)
+      return
+    }
+    
     const storedUser = localStorage.getItem('user')
     if (!storedUser) {
       setUser(null)
@@ -74,9 +119,11 @@ const useAuth = () => {
     storeUser,
     removeUser,
     removeToken,
+    logout,
     user,
     setUser,
     getRole,
+    getRememberMe,
   }
 }
 
