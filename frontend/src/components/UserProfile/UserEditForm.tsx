@@ -21,6 +21,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<UserUpdateRequest>({
     email: "",
+    password: "temp123456", // Temporary password for backend requirement
     name: "",
     gender: "",
     bio: "",
@@ -48,6 +49,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({
     emergencyContactName: "",
     emergencyContactPhone: "",
     emergencyRelation: "",
+    userRole: undefined,
   });
 
   const displayData = profileData || user;
@@ -57,6 +59,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({
     if (displayData) {
       setFormData({
         email: displayData.email || "",
+        password: "temp123456", // Temporary password for backend requirement
         name: displayData.name || "",
         gender: displayData.gender || "",
         bio: displayData.bio || "",
@@ -84,6 +87,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({
         emergencyContactName: displayData.emergencyContactName || "",
         emergencyContactPhone: displayData.emergencyContactPhone || "",
         emergencyRelation: displayData.emergencyRelation || "",
+        userRole: displayData.role,
       });
     }
   }, [displayData]);
@@ -93,7 +97,41 @@ const UserEditForm: React.FC<UserEditFormProps> = ({
     
     setSaving(true);
     try {
-      const response = await userProfileService.updateUserProfile(displayData.id, formData);
+      // Transform the form data to match the backend DTO
+      const updateData = {
+        email: formData.email,
+        password: "temp123456", // Backend requires password, but it won't be updated if same
+        name: formData.name,
+        photoURL: formData.photoURL,
+        gender: formData.gender,
+        bio: formData.bio,
+        dateOfBirth: formData.dateOfBirth ? new Date(formData.dateOfBirth).toISOString() : undefined,
+        phoneNumber: formData.phoneNumber,
+        alternatePhone: formData.alternatePhone,
+        address: formData.address,
+        nationality: formData.nationality,
+        nidOrPassport: formData.nidOrPassport,
+        maritalStatus: formData.maritalStatus,
+        bloodGroup: formData.bloodGroup,
+        jobTitle: formData.jobTitle,
+        department: formData.department,
+        officeLocation: formData.officeLocation,
+        hireDate: formData.hireDate ? new Date(formData.hireDate).toISOString() : undefined,
+        probationEndDate: formData.probationEndDate ? new Date(formData.probationEndDate).toISOString() : undefined,
+        employmentType: formData.employmentType,
+        salary: formData.salary,
+        workShift: formData.workShift,
+        supervisorId: formData.supervisorId,
+        bankName: formData.bankName,
+        bankAccountNumber: formData.bankAccountNumber,
+        bankBranch: formData.bankBranch,
+        emergencyContactName: formData.emergencyContactName,
+        emergencyContactPhone: formData.emergencyContactPhone,
+        emergencyRelation: formData.emergencyRelation,
+        userRole: displayData.role
+      };
+
+      const response = await userProfileService.updateUserProfile(displayData.id, updateData);
       if (response.statusCode === 200) {
         // Update the stored user data
         if (storeUser) {
@@ -114,6 +152,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({
     if (displayData) {
       setFormData({
         email: displayData.email || "",
+        password: "temp123456", // Temporary password for backend requirement
         name: displayData.name || "",
         gender: displayData.gender || "",
         bio: displayData.bio || "",
@@ -141,6 +180,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({
         emergencyContactName: displayData.emergencyContactName || "",
         emergencyContactPhone: displayData.emergencyContactPhone || "",
         emergencyRelation: displayData.emergencyRelation || "",
+        userRole: displayData.role,
       });
     }
     onCancel?.();

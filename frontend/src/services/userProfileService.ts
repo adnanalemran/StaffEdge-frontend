@@ -6,7 +6,7 @@ export type UserProfileData = User;
 
 export interface UserUpdateRequest {
   email: string;
-  password?: string;
+  password: string;
   name?: string;
   photoURL?: string;
   gender?: string;
