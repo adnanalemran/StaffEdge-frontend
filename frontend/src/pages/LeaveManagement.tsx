@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import PageBreadcrumb from '../components/common/PageBreadCrumb';
 import PageMeta from '../components/common/PageMeta';
 import DataTable from '../components/common/DataTable';
 import { Modal } from '../components/common/Modal';
@@ -231,7 +230,7 @@ const LeaveManagement: React.FC = () => {
         title="Leave Management | Admin Dashboard"
         description="Manage leave categories and settings"
       />
-      <PageBreadcrumb pageTitle="Leave Management" />
+      
       
       {/* Notification */}
       {notification && (

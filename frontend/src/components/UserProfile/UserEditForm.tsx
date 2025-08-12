@@ -3,119 +3,106 @@ import { useUserProfile } from '../../hooks/useUserProfile';
 import Button from '../ui/button/Button';
 import Input from '../form/input/InputField';
 import Label from '../form/Label';
-import UserAvatar from '../ui/UserAvatar';
-
-interface UserEditFormData {
-  email: string;
-  name: string;
-  photoURL: string;
-  gender: string;
-  bio?: string;
-}
+import useAuth from "../../hooks/useAuth";
+import { Role, EmploymentType, MaritalStatus } from "../../types/user";
+import { userProfileService, UserUpdateRequest } from "../../services/userProfileService";
 
 interface UserEditFormProps {
-  userId?: number;
   onSave?: (success: boolean) => void;
   onCancel?: () => void;
 }
 
 const UserEditForm: React.FC<UserEditFormProps> = ({ 
-  userId, 
   onSave, 
   onCancel 
 }) => {
-  const { profileData, loading, error, updateProfile } = useUserProfile(userId);
-  
-  const [formData, setFormData] = useState<UserEditFormData>({
-    email: '',
-    name: '',
-    photoURL: '',
-    gender: '',
-    bio: '',
+  const { user, storeUser } = useAuth() || {};
+  const { profileData, loading, error } = useUserProfile();
+  const [saving, setSaving] = useState(false);
+  const [formData, setFormData] = useState<UserUpdateRequest>({
+    email: "",
+    name: "",
+    gender: "",
+    bio: "",
+    photoURL: "",
+    dateOfBirth: "",
+    phoneNumber: "",
+    alternatePhone: "",
+    address: "",
+    nationality: "",
+    nidOrPassport: "",
+    maritalStatus: undefined,
+    bloodGroup: "",
+    jobTitle: "",
+    department: "",
+    officeLocation: "",
+    hireDate: "",
+    probationEndDate: "",
+    employmentType: undefined,
+    salary: undefined,
+    workShift: "",
+    supervisorId: undefined,
+    bankName: "",
+    bankAccountNumber: "",
+    bankBranch: "",
+    emergencyContactName: "",
+    emergencyContactPhone: "",
+    emergencyRelation: "",
   });
 
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [saveSuccess, setSaveSuccess] = useState(false);
-  const [imageUploading, setImageUploading] = useState(false);
-  const [imageUploadError, setImageUploadError] = useState<string | null>(null);
+  const displayData = profileData || user;
 
   // Initialize form data when profile data loads
   useEffect(() => {
-    if (profileData) {
+    if (displayData) {
       setFormData({
-        email: profileData.email || '',
-        name: profileData.name || '',
-        photoURL: profileData.photoURL || '',
-        gender: profileData.gender || '',
-        bio: profileData.bio || '',
+        email: displayData.email || "",
+        name: displayData.name || "",
+        gender: displayData.gender || "",
+        bio: displayData.bio || "",
+        photoURL: displayData.photoURL || "",
+        dateOfBirth: displayData.dateOfBirth ? new Date(displayData.dateOfBirth).toISOString().split('T')[0] : "",
+        phoneNumber: displayData.phoneNumber || "",
+        alternatePhone: displayData.alternatePhone || "",
+        address: displayData.address || "",
+        nationality: displayData.nationality || "",
+        nidOrPassport: displayData.nidOrPassport || "",
+        maritalStatus: displayData.maritalStatus,
+        bloodGroup: displayData.bloodGroup || "",
+        jobTitle: displayData.jobTitle || "",
+        department: displayData.department || "",
+        officeLocation: displayData.officeLocation || "",
+        hireDate: displayData.hireDate ? new Date(displayData.hireDate).toISOString().split('T')[0] : "",
+        probationEndDate: displayData.probationEndDate ? new Date(displayData.probationEndDate).toISOString().split('T')[0] : "",
+        employmentType: displayData.employmentType,
+        salary: displayData.salary,
+        workShift: displayData.workShift || "",
+        supervisorId: displayData.supervisorId,
+        bankName: displayData.bankName || "",
+        bankAccountNumber: displayData.bankAccountNumber || "",
+        bankBranch: displayData.bankBranch || "",
+        emergencyContactName: displayData.emergencyContactName || "",
+        emergencyContactPhone: displayData.emergencyContactPhone || "",
+        emergencyRelation: displayData.emergencyRelation || "",
       });
     }
-  }, [profileData]);
-
-  const handleInputChange = (field: keyof UserEditFormData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    setSaveError(null);
-    setSaveSuccess(false);
-  };
-
-  const handleImageUpload = async (file: File) => {
-    setImageUploading(true);
-    setImageUploadError(null);
-    
-    try {
-      // Simple placeholder for image upload - you can integrate with ImgBB or your preferred service
-      const formData = new FormData();
-      formData.append('image', file);
-      
-      // For now, just create a local URL
-      const imageUrl = URL.createObjectURL(file);
-      setFormData(prev => ({ ...prev, photoURL: imageUrl }));
-    } catch (err) {
-      setImageUploadError('Failed to upload image. Please try again.');
-      console.error('Image upload failed:', err);
-    } finally {
-      setImageUploading(false);
-    }
-  };
+  }, [displayData]);
 
   const handleSave = async () => {
+    if (!displayData?.id) return;
+    
     setSaving(true);
-    setSaveError(null);
-    setSaveSuccess(false);
-
     try {
-      // Prepare data for API - only include the fields that can be updated
-      const updateData: {
-        email: string;
-        name: string;
-        photoURL: string;
-        gender: string;
-        bio?: string;
-      } = {
-        email: formData.email,
-        name: formData.name,
-        photoURL: formData.photoURL,
-        gender: formData.gender,
-      };
-
-      // Add bio if it exists and is not empty
-      if (formData.bio && formData.bio.trim()) {
-        updateData.bio = formData.bio;
-      }
-
-      const success = await updateProfile(updateData);
-      
-      if (success) {
-        setSaveSuccess(true);
+      const response = await userProfileService.updateUserProfile(displayData.id, formData);
+      if (response.statusCode === 200) {
+        // Update the stored user data
+        if (storeUser) {
+          storeUser(response.data);
+        }
         onSave?.(true);
-      } else {
-        setSaveError('Failed to update profile. Please try again.');
-        onSave?.(false);
       }
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
-      setSaveError(errorMessage);
+    } catch (error) {
+      console.error("Error updating profile:", error);
       onSave?.(false);
     } finally {
       setSaving(false);
@@ -124,198 +111,366 @@ const UserEditForm: React.FC<UserEditFormProps> = ({
 
   const handleCancel = () => {
     // Reset form to original data
-    if (profileData) {
+    if (displayData) {
       setFormData({
-        email: profileData.email || '',
-        name: profileData.name || '',
-        photoURL: profileData.photoURL || '',
-        gender: profileData.gender || '',
-        bio: profileData.bio || '',
+        email: displayData.email || "",
+        name: displayData.name || "",
+        gender: displayData.gender || "",
+        bio: displayData.bio || "",
+        photoURL: displayData.photoURL || "",
+        dateOfBirth: displayData.dateOfBirth ? new Date(displayData.dateOfBirth).toISOString().split('T')[0] : "",
+        phoneNumber: displayData.phoneNumber || "",
+        alternatePhone: displayData.alternatePhone || "",
+        address: displayData.address || "",
+        nationality: displayData.nationality || "",
+        nidOrPassport: displayData.nidOrPassport || "",
+        maritalStatus: displayData.maritalStatus,
+        bloodGroup: displayData.bloodGroup || "",
+        jobTitle: displayData.jobTitle || "",
+        department: displayData.department || "",
+        officeLocation: displayData.officeLocation || "",
+        hireDate: displayData.hireDate ? new Date(displayData.hireDate).toISOString().split('T')[0] : "",
+        probationEndDate: displayData.probationEndDate ? new Date(displayData.probationEndDate).toISOString().split('T')[0] : "",
+        employmentType: displayData.employmentType,
+        salary: displayData.salary,
+        workShift: displayData.workShift || "",
+        supervisorId: displayData.supervisorId,
+        bankName: displayData.bankName || "",
+        bankAccountNumber: displayData.bankAccountNumber || "",
+        bankBranch: displayData.bankBranch || "",
+        emergencyContactName: displayData.emergencyContactName || "",
+        emergencyContactPhone: displayData.emergencyContactPhone || "",
+        emergencyRelation: displayData.emergencyRelation || "",
       });
     }
-    setSaveError(null);
-    setSaveSuccess(false);
     onCancel?.();
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-        <span className="ml-2 text-gray-600 dark:text-gray-400">Loading profile...</span>
+      <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
+        <div className="flex items-center justify-center h-32">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-6 border border-red-200 rounded-lg bg-red-50 dark:border-red-800 dark:bg-red-900/10">
-        <div className="text-red-600 dark:text-red-400">
-          <h3 className="font-semibold mb-2">Error Loading Profile</h3>
-          <p>{error}</p>
+      <div className="p-5 border border-red-200 rounded-2xl bg-red-50 dark:border-red-800 lg:p-6">
+        <div className="text-center text-red-600 dark:text-red-400">
+          <p>Error loading profile information: {error}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 border border-gray-200 rounded-lg dark:border-gray-800">
-      <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90 mb-2">
-          Edit Profile
-        </h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          Update your personal information
+    <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
+      <div className="px-2 pr-14 mb-6">
+        <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
+          Edit User Information
+        </h4>
+        <p className="mb-6 text-sm text-gray-500 dark:text-gray-400 lg:mb-7">
+          Update your complete profile information.
         </p>
       </div>
-
-      {/* Profile Photo Section */}
-      <div className="mb-6">
-        <Label>Profile Photo</Label>
-        <div className="flex items-center gap-4 mt-2">
-          <UserAvatar 
-            src={formData.photoURL} 
-            alt={formData.name || "User"} 
-            size="lg"
-          />
-          <div>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  handleImageUpload(file);
-                }
-              }}
-              className="hidden"
-              id="photo-upload"
-              disabled={imageUploading}
-            />
-            <label
-              htmlFor="photo-upload"
-              className="cursor-pointer inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-            >
-              {imageUploading ? 'Uploading...' : 'Change Photo'}
-            </label>
-            {imageUploadError && (
-              <p className="text-red-500 text-xs mt-1">{imageUploadError}</p>
-            )}
-          </div>
-        </div>
-        
-        {/* Manual URL Input */}
-        <div className="mt-3">
-          <Label>Or enter photo URL</Label>
-          <Input
-            type="url"
-            value={formData.photoURL}
-            onChange={(e) => handleInputChange('photoURL', e.target.value)}
-            placeholder="https://example.com/photo.jpg"
-          />
-        </div>
-      </div>
-
-      {/* Form Fields */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div>
-          <Label>Full Name *</Label>
-          <Input
-            type="text"
-            value={formData.name}
-            onChange={(e) => handleInputChange('name', e.target.value)}
-            placeholder="Enter your full name"
-          />
-        </div>
-
-        <div>
-          <Label>Email Address *</Label>
-          <Input
-            type="email"
-            value={formData.email}
-            onChange={(e) => handleInputChange('email', e.target.value)}
-            placeholder="Enter your email address"
-          />
-        </div>
-
-        <div>
-          <Label>Gender</Label>
-          <select
-            value={formData.gender}
-            onChange={(e) => handleInputChange('gender', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-          >
-            <option value="">Select Gender</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Other">Other</option>
-            <option value="Prefer not to say">Prefer not to say</option>
-          </select>
-        </div>
-
-        <div className="lg:col-span-2">
-          <Label>Bio</Label>
-          <textarea
-            value={formData.bio}
-            onChange={(e) => handleInputChange('bio', e.target.value)}
-            placeholder="Tell us about yourself..."
-            rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white resize-none"
-          />
-        </div>
-      </div>
-
-      {/* User Info Display */}
-      {profileData && (
-        <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-          <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            Account Information
-          </h4>
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <span className="text-gray-500 dark:text-gray-400">User ID:</span>
-              <span className="ml-2 text-gray-800 dark:text-gray-200">#{profileData.id}</span>
-            </div>
-            <div>
-              <span className="text-gray-500 dark:text-gray-400">Role:</span>
-              <span className="ml-2 text-gray-800 dark:text-gray-200">
-                {profileData.role === 1 ? 'Admin' : profileData.role === 2 ? 'Employee' : 'Guest'}
-              </span>
+      
+      <form className="flex flex-col">
+        <div className="custom-scrollbar h-[600px] overflow-y-auto px-2 pb-3">
+          
+          {/* Basic Information */}
+          <div className="mb-8">
+            <h5 className="mb-5 text-lg font-medium text-gray-800 dark:text-white/90 lg:mb-6">
+              Basic Information
+            </h5>
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
+              <div>
+                <Label>Name</Label>
+                <Input 
+                  type="text" 
+                  value={formData.name || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Email Address</Label>
+                <Input 
+                  type="email" 
+                  value={formData.email || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Gender</Label>
+                <Input 
+                  type="text" 
+                  value={formData.gender || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, gender: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Photo URL</Label>
+                <Input 
+                  type="url" 
+                  value={formData.photoURL || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, photoURL: e.target.value }))}
+                />
+              </div>
+              <div className="col-span-2">
+                <Label>Bio</Label>
+                <Input 
+                  type="text" 
+                  value={formData.bio || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, bio: e.target.value }))}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* Status Messages */}
-      {saveError && (
-        <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg dark:bg-red-900/10 dark:border-red-800">
-          <p className="text-red-600 dark:text-red-400 text-sm">{saveError}</p>
-        </div>
-      )}
+          {/* Personal Information */}
+          <div className="mb-8">
+            <h5 className="mb-5 text-lg font-medium text-gray-800 dark:text-white/90 lg:mb-6">
+              Personal Information
+            </h5>
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
+              <div>
+                <Label>Date of Birth</Label>
+                <Input 
+                  type="date" 
+                  value={formData.dateOfBirth || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, dateOfBirth: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Phone Number</Label>
+                <Input 
+                  type="tel" 
+                  value={formData.phoneNumber || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, phoneNumber: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Alternate Phone</Label>
+                <Input 
+                  type="tel" 
+                  value={formData.alternatePhone || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, alternatePhone: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Nationality</Label>
+                <Input 
+                  type="text" 
+                  value={formData.nationality || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, nationality: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>NID/Passport</Label>
+                <Input 
+                  type="text" 
+                  value={formData.nidOrPassport || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, nidOrPassport: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Marital Status</Label>
+                <select
+                  value={formData.maritalStatus?.toString() || ""}
+                  onChange={(e) => setFormData(prev => ({ ...prev, maritalStatus: e.target.value ? parseInt(e.target.value) as MaritalStatus : undefined }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                >
+                  <option value="">Select Marital Status</option>
+                  <option value={MaritalStatus.Single}>Single</option>
+                  <option value={MaritalStatus.Married}>Married</option>
+                  <option value={MaritalStatus.Divorced}>Divorced</option>
+                  <option value={MaritalStatus.Widowed}>Widowed</option>
+                </select>
+              </div>
+              <div>
+                <Label>Blood Group</Label>
+                <Input 
+                  type="text" 
+                  value={formData.bloodGroup || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, bloodGroup: e.target.value }))}
+                />
+              </div>
+              <div className="lg:col-span-2">
+                <Label>Address</Label>
+                <Input 
+                  type="text" 
+                  value={formData.address || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
+                />
+              </div>
+            </div>
+          </div>
 
-      {saveSuccess && (
-        <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg dark:bg-green-900/10 dark:border-green-800">
-          <p className="text-green-600 dark:text-green-400 text-sm">Profile updated successfully!</p>
-        </div>
-      )}
+          {/* Job Information */}
+          <div className="mb-8">
+            <h5 className="mb-5 text-lg font-medium text-gray-800 dark:text-white/90 lg:mb-6">
+              Job Information
+            </h5>
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
+              <div>
+                <Label>Job Title</Label>
+                <Input 
+                  type="text" 
+                  value={formData.jobTitle || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, jobTitle: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Department</Label>
+                <Input 
+                  type="text" 
+                  value={formData.department || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, department: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Office Location</Label>
+                <Input 
+                  type="text" 
+                  value={formData.officeLocation || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, officeLocation: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Employment Type</Label>
+                <select
+                  value={formData.employmentType?.toString() || ""}
+                  onChange={(e) => setFormData(prev => ({ ...prev, employmentType: e.target.value ? parseInt(e.target.value) as EmploymentType : undefined }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                >
+                  <option value="">Select Employment Type</option>
+                  <option value={EmploymentType.FullTime}>Full Time</option>
+                  <option value={EmploymentType.PartTime}>Part Time</option>
+                  <option value={EmploymentType.Contract}>Contract</option>
+                  <option value={EmploymentType.Intern}>Intern</option>
+                </select>
+              </div>
+              <div>
+                <Label>Work Shift</Label>
+                <Input 
+                  type="text" 
+                  value={formData.workShift || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, workShift: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Supervisor ID</Label>
+                <Input 
+                  type="number" 
+                  value={formData.supervisorId?.toString() || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, supervisorId: e.target.value ? parseInt(e.target.value) : undefined }))}
+                />
+              </div>
+              <div>
+                <Label>Hire Date</Label>
+                <Input 
+                  type="date" 
+                  value={formData.hireDate || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, hireDate: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Probation End Date</Label>
+                <Input 
+                  type="date" 
+                  value={formData.probationEndDate || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, probationEndDate: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Salary</Label>
+                <Input 
+                  type="number" 
+                  value={formData.salary?.toString() || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, salary: e.target.value ? parseFloat(e.target.value) : undefined }))}
+                />
+              </div>
+            </div>
+          </div>
 
-      {/* Action Buttons */}
-      <div className="flex justify-end gap-3 mt-6">
-        <Button
-          variant="outline"
-          onClick={handleCancel}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          onClick={handleSave}
-          disabled={saving || !formData.name || !formData.email}
-          className="min-w-[100px]"
-        >
-          {saving ? 'Saving...' : 'Save Changes'}
-        </Button>
-      </div>
+          {/* Banking Information */}
+          <div className="mb-8">
+            <h5 className="mb-5 text-lg font-medium text-gray-800 dark:text-white/90 lg:mb-6">
+              Banking Information
+            </h5>
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
+              <div>
+                <Label>Bank Name</Label>
+                <Input 
+                  type="text" 
+                  value={formData.bankName || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, bankName: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Bank Account Number</Label>
+                <Input 
+                  type="text" 
+                  value={formData.bankAccountNumber || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, bankAccountNumber: e.target.value }))}
+                />
+              </div>
+              <div className="col-span-2">
+                <Label>Bank Branch</Label>
+                <Input 
+                  type="text" 
+                  value={formData.bankBranch || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, bankBranch: e.target.value }))}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Emergency Contact */}
+          <div className="mb-8">
+            <h5 className="mb-5 text-lg font-medium text-gray-800 dark:text-white/90 lg:mb-6">
+              Emergency Contact
+            </h5>
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
+              <div>
+                <Label>Contact Name</Label>
+                <Input 
+                  type="text" 
+                  value={formData.emergencyContactName || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, emergencyContactName: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Contact Phone</Label>
+                <Input 
+                  type="tel" 
+                  value={formData.emergencyContactPhone || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, emergencyContactPhone: e.target.value }))}
+                />
+              </div>
+              <div className="col-span-2">
+                <Label>Relationship</Label>
+                <Input 
+                  type="text" 
+                  value={formData.emergencyRelation || ""} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, emergencyRelation: e.target.value }))}
+                />
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div className="flex items-center gap-3 px-2 mt-6 lg:justify-end">
+          <Button size="sm" variant="outline" onClick={handleCancel}>
+            Cancel
+          </Button>
+          <Button size="sm" onClick={handleSave} disabled={saving}>
+            {saving ? "Saving..." : "Save Changes"}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 };

@@ -10,6 +10,7 @@ import {
   BsCalendar3,
   BsPower
 } from 'react-icons/bs';
+import toast from 'react-hot-toast';
 
 import { holidayService, Holiday, CreateHoliday, UpdateHoliday } from '../services/holidayService';
 import Loader from '../components/common/Loader';
@@ -18,6 +19,7 @@ import { Modal } from '../components/common/Modal';
 import Label from '../components/form/Label';
 import Input from '../components/form/input/InputField';
 import TextArea from '../components/form/input/TextArea';
+import DatePicker from '../components/form/date-picker';
 
 
 
@@ -60,6 +62,7 @@ const HolidayManagement: React.FC = () => {
       setHolidays(data);
     } catch (error) {
       console.error('Error loading holidays:', error);
+      toast.error('Failed to load holidays');
     } finally {
       setLoading(false);
     }
@@ -92,8 +95,10 @@ const HolidayManagement: React.FC = () => {
       setIsAddModalOpen(false);
       resetForm();
       await loadHolidays();
+      toast.success(`Holiday "${formData.name}" created successfully!`);
     } catch (error) {
       console.error('Error creating holiday:', error);
+      toast.error('Failed to create holiday');
     }
   };
 
@@ -110,8 +115,10 @@ const HolidayManagement: React.FC = () => {
       setSelectedHoliday(null);
       resetForm();
       await loadHolidays();
+      toast.success(`Holiday "${formData.name}" updated successfully!`);
     } catch (error) {
       console.error('Error updating holiday:', error);
+      toast.error('Failed to update holiday');
     }
   };
 
@@ -129,8 +136,10 @@ const HolidayManagement: React.FC = () => {
       try {
         await holidayService.deleteHoliday(holiday.id);
         await loadHolidays();
+        toast.success(`Holiday "${holiday.name}" deleted successfully!`);
       } catch (error) {
         console.error('Error deleting holiday:', error);
+        toast.error(`Failed to delete holiday "${holiday.name}"`);
       }
     }
   };
@@ -139,8 +148,10 @@ const HolidayManagement: React.FC = () => {
     try {
       await holidayService.toggleHolidayStatus(holiday.id, !holiday.isActive);
       await loadHolidays();
+      toast.success(`Holiday "${holiday.name}" status updated successfully!`);
     } catch (error) {
       console.error('Error toggling holiday status:', error);
+      toast.error(`Failed to update holiday "${holiday.name}" status`);
     }
   };
 
@@ -252,6 +263,7 @@ const HolidayManagement: React.FC = () => {
         </div>
 
         <div className="">
+        
           <button
             onClick={handleAddHoliday}
             className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -321,7 +333,8 @@ const HolidayManagement: React.FC = () => {
       <Modal
         isOpen={isAddModalOpen}
         onClose={handleCloseModal}
-        size="md"
+        size="lg"
+        
       >
         <Modal.Header onClose={handleCloseModal}>
           <Modal.Title>Add New Holiday</Modal.Title>
@@ -348,12 +361,18 @@ const HolidayManagement: React.FC = () => {
               <Label>
                 Date *
               </Label>
-              <Input
-                type="date"
-                value={formData.date}
-                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-
-
+              <DatePicker
+                id="holiday-date"
+                mode="single"
+                defaultDate={formData.date}
+                onChange={(selectedDates) => {
+                  if (selectedDates.length > 0) {
+                    const date = selectedDates[0];
+                    const formattedDate = date.toISOString().split('T')[0];
+                    setFormData({ ...formData, date: formattedDate });
+                  }
+                }}
+                placeholder="Select holiday date"
               />
             </div>
 
@@ -442,13 +461,36 @@ const HolidayManagement: React.FC = () => {
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Date *
               </label>
-              <input
-                type="date"
-                value={formData.date}
-                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
+              <DatePicker
+                id="edit-holiday-date"
+                mode="single"
+                defaultDate={formData.date}
+                onChange={(selectedDates) => {
+                  if (selectedDates.length > 0) {
+                    const date = selectedDates[0];
+                    const formattedDate = date.toISOString().split('T')[0];
+                    setFormData({ ...formData, date: formattedDate });
+                  }
+                  
+
+                  
+                }}
+
+                
+                placeholder="Select holiday date"
               />
+
+
+     <DatePicker
+            id="date-picker"
+            label="Date Picker Input"
+            placeholder="Select a date"
+            onChange={(dates, currentDateString) => {
+              // Handle your logic
+              console.log({ dates, currentDateString });
+            }}
+          />
+
             </div>
 
             <div>

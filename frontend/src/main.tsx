@@ -9,6 +9,7 @@ import { ThemeProvider } from "./context/ThemeContext.tsx";
 import { NotificationProvider, NotificationContainer } from "./context/NotificationContext.tsx";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { Toaster } from 'react-hot-toast';
 const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")!).render(
@@ -20,6 +21,7 @@ createRoot(document.getElementById("root")!).render(
         <AppWrapper>
           <Router />
           <NotificationContainer />
+          <Toaster  />
         </AppWrapper>
       </ThemeProvider>
     </NotificationProvider>

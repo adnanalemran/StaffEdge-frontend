@@ -1,107 +1,10 @@
-import { useModal } from "../../hooks/useModal";
-import { Modal } from "../ui/modal";
-import Button from "../ui/button/Button";
-import Input from "../form/input/InputField";
-import Label from "../form/Label";
 import useAuth from "../../hooks/useAuth";
 import { useUserProfile } from "../../hooks/useUserProfile";
 import { Role, EmploymentType, MaritalStatus } from "../../types/user";
-import { userProfileService, UserUpdateRequest } from "../../services/userProfileService";
-import { useState } from "react";
 
 export default function UserInfoCard() {
-  const { isOpen, openModal, closeModal } = useModal();
-  const { user, storeUser } = useAuth() || {};
+  const { user } = useAuth() || {};
   const { profileData, loading, error } = useUserProfile();
-  const [saving, setSaving] = useState(false);
-  const [formData, setFormData] = useState<UserUpdateRequest>({
-    email: "",
-    name: "",
-    gender: "",
-    bio: "",
-    photoURL: "",
-    dateOfBirth: "",
-    phoneNumber: "",
-    alternatePhone: "",
-    address: "",
-    nationality: "",
-    nidOrPassport: "",
-    maritalStatus: undefined,
-    bloodGroup: "",
-    jobTitle: "",
-    department: "",
-    officeLocation: "",
-    hireDate: "",
-    probationEndDate: "",
-    employmentType: undefined,
-    salary: undefined,
-    workShift: "",
-    supervisorId: undefined,
-    bankName: "",
-    bankAccountNumber: "",
-    bankBranch: "",
-    emergencyContactName: "",
-    emergencyContactPhone: "",
-    emergencyRelation: "",
-  });
-
-  const handleSave = async () => {
-    if (!displayData?.id) return;
-    
-    setSaving(true);
-    try {
-      const response = await userProfileService.updateUserProfile(displayData.id, formData);
-      if (response.statusCode === 200) {
-        // Update the stored user data
-        if (storeUser) {
-          storeUser(response.data);
-        }
-        closeModal();
-      }
-    } catch (error) {
-      console.error("Error updating profile:", error);
-      // Handle error (show toast, etc.)
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const openEditModal = () => {
-    // Initialize form data with current user data
-    if (displayData) {
-      setFormData({
-        email: displayData.email || "",
-        name: displayData.name || "",
-        gender: displayData.gender || "",
-        bio: displayData.bio || "",
-        photoURL: displayData.photoURL || "",
-        dateOfBirth: displayData.dateOfBirth ? new Date(displayData.dateOfBirth).toISOString().split('T')[0] : "",
-        phoneNumber: displayData.phoneNumber || "",
-        alternatePhone: displayData.alternatePhone || "",
-        address: displayData.address || "",
-        nationality: displayData.nationality || "",
-        nidOrPassport: displayData.nidOrPassport || "",
-        maritalStatus: displayData.maritalStatus,
-        bloodGroup: displayData.bloodGroup || "",
-        jobTitle: displayData.jobTitle || "",
-        department: displayData.department || "",
-        officeLocation: displayData.officeLocation || "",
-        hireDate: displayData.hireDate ? new Date(displayData.hireDate).toISOString().split('T')[0] : "",
-        probationEndDate: displayData.probationEndDate ? new Date(displayData.probationEndDate).toISOString().split('T')[0] : "",
-        employmentType: displayData.employmentType,
-        salary: displayData.salary,
-        workShift: displayData.workShift || "",
-        supervisorId: displayData.supervisorId,
-        bankName: displayData.bankName || "",
-        bankAccountNumber: displayData.bankAccountNumber || "",
-        bankBranch: displayData.bankBranch || "",
-        emergencyContactName: displayData.emergencyContactName || "",
-        emergencyContactPhone: displayData.emergencyContactPhone || "",
-        emergencyRelation: displayData.emergencyRelation || "",
-      });
-    }
-    openModal();
-  };
 
   if (loading) {
     return (
