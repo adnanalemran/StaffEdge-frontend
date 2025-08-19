@@ -53,13 +53,9 @@ namespace TimesheetManagement.API.Controllers
         {
             try
             {
-                // Check if user is Admin
-                var roleClaim = User.FindFirst(ClaimTypes.Role);
-                if (roleClaim == null || roleClaim.Value != "Admin")
-                {
-                    return CustomResult("Only administrators can access working day settings", HttpStatusCode.Forbidden);
-                }
-
+             
+            
+            
                 var response = await _workingDayService.GetWorkingDaysAsync();
                 return CustomResult("Working days configuration retrieved successfully", response);
             }

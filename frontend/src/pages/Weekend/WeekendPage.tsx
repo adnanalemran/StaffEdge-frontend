@@ -6,14 +6,16 @@ import Checkbox from '../../components/form/input/Checkbox';
 import { workingDayService } from '../../services/workingDayService';
 
 import { useState, useEffect } from 'react';
+import useAuth from '../../hooks/useAuth';
 
 export const WeekendPage = () => {
+    const { getRole } = useAuth() || {};
     const [selectedDays, setSelectedDays] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
-
+    const role = getRole();
     // Load working days on component mount
     useEffect(() => {
         loadWorkingDays();
@@ -73,7 +75,7 @@ export const WeekendPage = () => {
         <div>
             <PageMeta title="Weekend Page" description="Admin Weekend Page" />
             <PageBreadcrumb pageTitle="Weekend Page" />
-            
+
             <div className="space-y-6">
                 {/* Error Message */}
                 {error && (
@@ -81,7 +83,7 @@ export const WeekendPage = () => {
                         {error}
                     </div>
                 )}
-                
+
                 {/* Success Message */}
                 {success && (
                     <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
@@ -95,39 +97,44 @@ export const WeekendPage = () => {
                             <div className="text-gray-500">Loading working days...</div>
                         </div>
                     ) : (
+
                         <div className="space-y-4">
-                            <div className="flex items-center space-x-4">
-                                <div className="flex items-center space-x-2">
-                                    <span className='block text-sm font-medium text-gray-700 dark:text-gray-400'>
-                                        Select Working Days:
-                                    </span>
-                                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-                                        <div key={day} className="flex items-center gap-3">
-                                            <Checkbox
-                                                checked={selectedDays.includes(day)}
-                                                onChange={() => handleDayToggle(day)}
-                                                label={day}
-                                                disabled={saving}
-                                            />
-                                        </div>
-                                    ))}
+                        {role == 0 ? (
+                            <>
+                                <div className="flex items-center space-x-4">
+                                    <div className="flex items-center space-x-2">
+                                        <span className='block text-sm font-medium text-gray-700 dark:text-gray-400'>
+                                            Select Working Days:
+                                        </span>
+                                        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+                                            <div key={day} className="flex items-center gap-3">
+                                                <Checkbox
+                                                    checked={selectedDays.includes(day)}
+                                                    onChange={() => handleDayToggle(day)}
+                                                    label={day}
+                                                    disabled={saving}
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
-                            
-                            {/* Save Button */}
-                            <div className="flex justify-end mt-6">
-                                <button
-                                    onClick={saveWorkingDays}
-                                    disabled={saving || loading}
-                                    className={`px-6 py-2 rounded-md font-medium transition-colors ${
-                                        saving || loading
+
+                                {/* Save Button */}
+                                <div className="flex justify-end mt-6">
+                                    <button
+                                        onClick={saveWorkingDays}
+                                        disabled={saving || loading}
+                                        className={`px-6 py-2 rounded-md font-medium transition-colors ${saving || loading
                                             ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                                             : 'bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2'
-                                    }`}
-                                >
-                                    {saving ? 'Saving...' : 'Save Working Days'}
-                                </button>
-                            </div>
+                                            }`}
+                                    >
+                                        {saving ? 'Saving...' : 'Save Working Days'}
+                                    </button>
+                                </div>
+                            </>
+                        ) : null}
+
 
                             {/* Selected Days Preview */}
                             <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
@@ -135,8 +142,8 @@ export const WeekendPage = () => {
                                     Current Working Days:
                                 </h4>
                                 <div className="text-2xl text-gray-600 dark:text-gray-400">
-                                    {selectedDays.length > 0 
-                                        ? selectedDays.join(', ') 
+                                    {selectedDays.length > 0
+                                        ? selectedDays.join(', ')
                                         : 'No working days selected'
                                     }
                                 </div>
@@ -149,4 +156,3 @@ export const WeekendPage = () => {
     );
 };
 
- 

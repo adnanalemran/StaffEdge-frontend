@@ -42,7 +42,7 @@ const RoleBasedRoute = ({ children, allowedRoles }: { children: React.ReactNode;
   const { getRole } = useAuth();
   const userRole = getRole();
 
-  if (!allowedRoles.includes(userRole)) {
+  if (typeof userRole !== "number" || !allowedRoles.includes(Number(userRole))) {
     return <Navigate to="/" replace />;
   }
 
@@ -78,7 +78,7 @@ export default function App() {
 
           {/* Admin-only routes */}
           <Route path="/weekend" element={
-            <RoleBasedRoute allowedRoles={[0]}>
+            <RoleBasedRoute allowedRoles={[0,1,2]}>
               <WeekendPage />
             </RoleBasedRoute>
           } />
@@ -88,7 +88,7 @@ export default function App() {
             </RoleBasedRoute>
           } />
           <Route path="/holiday-management" element={
-            <RoleBasedRoute allowedRoles={[0]}>
+            <RoleBasedRoute allowedRoles={[0,1,2]}>
               <HolidayManagement />
             </RoleBasedRoute>
           } />
