@@ -342,7 +342,8 @@ namespace TimesheetManagement.API.Controllers
             }
         }
 
-        private int GetCurrentUserId()
+    [NonAction]
+    private int GetCurrentUserId()
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
@@ -352,7 +353,8 @@ namespace TimesheetManagement.API.Controllers
             return userId;
         }
 
-        private string GetCurrentUserRole()
+    [NonAction]
+    private string GetCurrentUserRole()
         {
             return User.FindFirst(ClaimTypes.Role)?.Value ?? string.Empty;
         }

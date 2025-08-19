@@ -295,8 +295,8 @@ namespace TimesheetManagement.API.Controllers
             return CustomResult($"{dto.TimesheetIds.Count} timesheets processed successfully");
         }
 
-        // GET: api/timesheet/calculatehours
-        [HttpGet]
+        // GET: api/timesheet/calculatehours/datetime
+        [HttpGet("calculatehours/datetime")]
         [AllowAnonymous]
         public async Task<IActionResult> CalculateHours([FromQuery] DateTime date, [FromQuery] string? checkIn, [FromQuery] string? checkOut, [FromQuery] string? breakStart = null, [FromQuery] string? breakEnd = null)
         {
@@ -332,8 +332,8 @@ namespace TimesheetManagement.API.Controllers
             }
         }
 
-        // GET: api/timesheet/checkweekendholiday/{date}
-        [HttpGet("{date}")]
+        // GET: api/timesheet/checkweekendholiday/datetime/{date}
+        [HttpGet("checkweekendholiday/datetime/{date}")]
         [AllowAnonymous]
         public async Task<IActionResult> CheckWeekendHoliday(DateTime date)
         {
@@ -355,7 +355,7 @@ namespace TimesheetManagement.API.Controllers
         // ============= TIMESHEET MODULE ENDPOINTS =============
         
         // GET: api/timesheet/currentmonth - Default view: Current Month's timesheet
-        [HttpGet]
+        [HttpGet("currentmonth")]
         public async Task<IActionResult> CurrentMonth()
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -856,8 +856,8 @@ namespace TimesheetManagement.API.Controllers
             return await GetTimesheetSummary(startDate, endDate);
         }
 
-        // GET: api/timesheet/checkWeekendHoliday
-        [HttpGet]
+        // GET: api/timesheet/checkWeekendHoliday/string
+        [HttpGet("checkWeekendHoliday/string")]
         public async Task<IActionResult> CheckWeekendHoliday(string date)
         {
             try
@@ -887,8 +887,8 @@ namespace TimesheetManagement.API.Controllers
             }
         }
 
-        // GET: api/timesheet/calculateHours
-        [HttpGet]
+        // GET: api/timesheet/calculateHours/string
+        [HttpGet("calculateHours/string")]
         public async Task<IActionResult> CalculateHours(string date, string checkInTime, string checkOutTime, string? breakStartTime = null, string? breakEndTime = null)
         {
             try

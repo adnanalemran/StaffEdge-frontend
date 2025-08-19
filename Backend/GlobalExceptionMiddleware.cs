@@ -26,12 +26,23 @@ namespace TimesheetManagement.API
             }
             catch (Exception ex)
             {
+                // Skip exception handling for OpenAPI endpoints
+                if (context.Request.Path.StartsWithSegments("/openapi") || 
+                    context.Request.Path.StartsWithSegments("/scalar"))
+                {
+                    throw; // Let the framework handle these
+                }
+
                 _logger.LogError(ex, "Unhandled exception occurred");
-                context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                context.Response.ContentType = "application/json";
-                var result = JsonSerializer.Serialize(new { error = ex.Message });
-                await context.Response.WriteAsync(result);
+                
+                if (!context.Response.HasStarted)
+                {
+                    context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                    context.Response.ContentType = "application/json";
+                    var result = JsonSerializer.Serialize(new { error = ex.Message });
+                    await context.Response.WriteAsync(result);
+                }
             }
         }
     }
-} 
+}
