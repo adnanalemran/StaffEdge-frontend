@@ -14,6 +14,7 @@ namespace TimesheetManagement.BLL.Interface
 
         Task<(bool Success, string? Error, User? Result)> RegisterUserAsync(RegisterUserDto dto);
         Task<(bool Success, string? Error, User? Result, string? Token)> LoginUserAsync(LoginUserDto dto, JwtSettings jwtSettings);
+        Task<(bool Success, string? Error, User? Result)> UpdateUserAsync(int id, UpdateUserDto dto);
         Task<(bool Success, string? Error, User? Result)> UpdateUserAsync(int id, RegisterUserDto dto);
         Task<(bool Success, string? Error)> DeleteUserAsync(int id);
     }

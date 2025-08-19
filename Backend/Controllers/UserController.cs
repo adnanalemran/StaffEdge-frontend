@@ -113,7 +113,7 @@ namespace TimesheetManagement.API.Controllers
         // PUT: api/user/update/{id}
         [HttpPut("{id}")]
         [Authorize]
-        public async Task<IActionResult> Update(int id, [FromBody] RegisterUserDto dto)
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateUserDto dto)
         {
             if (dto == null)
                 return BadRequest("User data is null");
