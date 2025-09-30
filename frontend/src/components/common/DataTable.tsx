@@ -94,27 +94,27 @@ const DataTable = <T extends object>({
   const generatePageSizeOptions = useMemo(() => {
     const dataLength = filteredData.length;
     const baseOptions = [5, 10, 25, 50, 100];
-    
+
     if (dataLength <= 5) {
       return [dataLength]; // Only show the actual data length if it's 5 or less
     }
-    
+
     // Filter options that make sense for the current data length
     const relevantOptions = baseOptions.filter(option => option <= dataLength * 2);
-    
+
     // Always include an option that shows all data if reasonable (up to 100)
     if (dataLength <= 100 && !relevantOptions.includes(dataLength)) {
       relevantOptions.push(dataLength);
     }
-    
+
     // Ensure current page size is included if it's reasonable
     if (currentPageSize <= dataLength && !relevantOptions.includes(currentPageSize)) {
       relevantOptions.push(currentPageSize);
     }
-    
+
     // Sort and ensure we have at least 2-3 meaningful options
     const sortedOptions = [...new Set(relevantOptions)].sort((a, b) => a - b);
-    
+
     // If we don't have enough options, add some based on data length
     if (sortedOptions.length < 2 && dataLength > 5) {
       const halfLength = Math.ceil(dataLength / 2);
@@ -122,7 +122,7 @@ const DataTable = <T extends object>({
         sortedOptions.splice(-1, 0, halfLength);
       }
     }
-    
+
     return sortedOptions.length > 0 ? sortedOptions : [10]; // Fallback
   }, [filteredData.length, currentPageSize]);
 
@@ -195,7 +195,7 @@ const DataTable = <T extends object>({
   }
 
   return (
-    <div className={`border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden ${className}`}> 
+    <div className={`border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden ${className}`}>
       {/* Search Bar */}
       {searchable && showSearchBar && (
         <div className="ml-4 my-4">
@@ -256,14 +256,14 @@ const DataTable = <T extends object>({
               <thead className="bg-gray-50 dark:bg-gray-800">
                 <tr>
                   {showSerialNumber && (
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                       #
                     </th>
                   )}
                   {columns.map((column) => (
                     <th
                       key={column.key}
-                      className="px-6 py-3 text-left text-xs font-medium dark:text-gray-100 uppercase tracking-wider"
+                      className={`px-6 py-3   text-sm font-medium dark:text-gray-100 uppercase tracking-wider text-center  `}
                     >
                       {typeof column.header === 'string' ? column.header : column.header}
                     </th>
@@ -281,12 +281,13 @@ const DataTable = <T extends object>({
                     {columns.map((column) => (
                       <td
                         key={column.key}
-                        className="px-6 py-4 whitespace-nowrap   "
+                        className="px-6 py-4 whitespace-nowrap    "
                       >
-                        {column.render
-                          ? column.render((row as Record<string, unknown>)[column.key], row)
-                          : String((row as Record<string, unknown>)[column.key] ?? '')
-                        }
+                        <div className='flex justify-center'>
+                          {column.render
+                            ? column.render((row as Record<string, unknown>)[column.key], row)
+                            : String((row as Record<string, unknown>)[column.key] ?? '')
+                          } </div>
                       </td>
                     ))}
                   </tr>
@@ -313,9 +314,9 @@ const DataTable = <T extends object>({
                       <span className="text-sm text-gray-700">Show:</span>
                       <Select
                         label=""
-                        options={generatePageSizeOptions.map(size => ({ 
-                          value: size.toString(), 
-                          label: `${size} items per page` 
+                        options={generatePageSizeOptions.map(size => ({
+                          value: size.toString(),
+                          label: `${size} items per page`
                         }))}
                         value={currentPageSize.toString()}
                         onChange={(e) => handlePageSizeChange(Number(e.target.value))}

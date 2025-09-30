@@ -6,7 +6,7 @@ import UserProfiles from "../pages/UserProfiles";
 import EditProfilePage from "../pages/EditProfile";
 
 import Images from "../pages/UiElements/Images";
- 
+
 import BarChart from "../pages/Charts/BarChart";
 
 import FormElements from "../pages/Forms/FormElements";
@@ -62,7 +62,6 @@ export default function App() {
         <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
           <Route index path="/" element={<Home />} />
 
-          {/* Timesheet Routes - Available to all authenticated users */}
 
           <Route path="/timesheet" element={<TimesheetPage />} />
           <Route path="/timesheet/create" element={<TimesheetCreate />} />
@@ -78,7 +77,7 @@ export default function App() {
 
           {/* Admin-only routes */}
           <Route path="/weekend" element={
-            <RoleBasedRoute allowedRoles={[0,1,2]}>
+            <RoleBasedRoute allowedRoles={[0, 1, 2]}>
               <WeekendPage />
             </RoleBasedRoute>
           } />
@@ -88,26 +87,26 @@ export default function App() {
             </RoleBasedRoute>
           } />
           <Route path="/holiday-management" element={
-            <RoleBasedRoute allowedRoles={[0,1,2]}>
+            <RoleBasedRoute allowedRoles={[0, 1, 2]}>
               <HolidayManagement />
             </RoleBasedRoute>
           } />
-         
+
           <Route path="/leave-setup" element={
             <RoleBasedRoute allowedRoles={[1]}>
               <LeaveManagement />
             </RoleBasedRoute>
           } />
-          
+
           {/* Leave Application Routes - Available to all authenticated users */}
           <Route path="/leave-applications" element={<LeaveApplicationManagement />} />
           <Route path="/leave-dashboard" element={<LeaveManagementDashboard />} />
 
 
           <Route path="/bar-chart" element={
-            <RoleBasedRoute allowedRoles={[0]}>
-              <BarChart />
-            </RoleBasedRoute>
+
+            <BarChart />
+
           } />
 
 
@@ -123,7 +122,7 @@ export default function App() {
           } />
 
 
- 
+
 
           {/* Others Page */}
           <Route path="/profile" element={<UserProfiles />} />

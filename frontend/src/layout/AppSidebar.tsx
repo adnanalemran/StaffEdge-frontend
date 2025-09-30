@@ -46,11 +46,11 @@ const AppSidebar: React.FC = () => {
       case 0:
         return null;
       case 1:
-        return adminMainMenu;
+        return adminOthersMenu;
       case 2:
-        return employeeMainMenu;
+        return employeeOthersMenu;
       default:
-        return guestMainMenu;
+        return guestOthersMenu;
     }
   }, [role]);
 
@@ -88,20 +88,23 @@ const AppSidebar: React.FC = () => {
     let submenuMatched = false;
     ["main", "others"].forEach((menuType) => {
       const items = menuType === "main" ? navItems : othersItems;
-      items.forEach((nav, index) => {
-        if (nav.subItems) {
-          nav.subItems.forEach((subItem) => {
-            if (isActive(subItem.path)) {
-              setOpenSubmenu({ type: menuType as "main" | "others", index });
-              submenuMatched = true;
-            }
-          });
-        }
-      });
+      if (items) {
+        items.forEach((nav, index) => {
+          if (nav.subItems) {
+            nav.subItems.forEach((subItem) => {
+              if (isActive(subItem.path)) {
+                setOpenSubmenu({ type: menuType as "main" | "others", index });
+                submenuMatched = true;
+              }
+            });
+          }
+        });
+      }
     });
 
     if (!submenuMatched) setOpenSubmenu(null);
   }, [location, isActive, navItems, othersItems]);
+ 
 
   useEffect(() => {
     if (openSubmenu !== null) {
@@ -258,12 +261,12 @@ const AppSidebar: React.FC = () => {
                 }`}
             >
               {isExpanded || isHovered || isMobileOpen ? (
-                menuTitles.main
+                menuTitles?.main || "Main"
               ) : (
                 <HorizontaLDots className="size-6" />
               )}
             </h2>
-            {renderMenuItems(navItems, "main")}
+            {navItems && renderMenuItems(navItems, "main")}
           </div>
           <div className="">
             <h2
@@ -273,12 +276,12 @@ const AppSidebar: React.FC = () => {
                 }`}
             >
               {isExpanded || isHovered || isMobileOpen ? (
-                menuTitles.others
+                menuTitles?.others || "Others"
               ) : (
                 <HorizontaLDots />
               )}
             </h2>
-            {renderMenuItems(othersItems, "others")}
+            {othersItems && renderMenuItems(othersItems, "others")}
           </div>
         </div>
       </nav>

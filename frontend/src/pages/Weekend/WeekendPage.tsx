@@ -4,17 +4,19 @@ import PageBreadcrumb from '../../components/common/PageBreadCrumb';
 import ComponentCard from '../../components/common/ComponentCard';
 import Checkbox from '../../components/form/input/Checkbox';
 import { workingDayService } from '../../services/workingDayService';
+import toast from 'react-hot-toast';
 
 import { useState, useEffect } from 'react';
 import useAuth from '../../hooks/useAuth';
+import { confirmToast } from '../../components/common/ConfirmToast';
+import Button from '../../components/ui/button/Button';
 
 export const WeekendPage = () => {
     const { getRole } = useAuth() || {};
     const [selectedDays, setSelectedDays] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [success, setSuccess] = useState<string | null>(null);
+
     const role = getRole();
     // Load working days on component mount
     useEffect(() => {
@@ -23,21 +25,21 @@ export const WeekendPage = () => {
 
     const loadWorkingDays = async () => {
         setLoading(true);
-        setError(null);
+
         try {
             const response = await workingDayService.getWorkingDays();
             if (response.statusCode === 200) {
                 setSelectedDays(response.data.selectedWorkingDays || []);
             } else {
-                // If no working days found, initialize with default
+               
                 await workingDayService.initializeWorkingDays();
-                setSelectedDays(['Mon', 'Tue', 'Wed', 'Thu', 'Fri']); // Default working days
+                
             }
         } catch (err) {
             console.error('Error loading working days:', err);
-            setError('Failed to load working days configuration.');
+            toast.success('Failed to load working days configuration.');
             // Set default working days on error
-            setSelectedDays(['Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
+            
         } finally {
             setLoading(false);
         }
@@ -51,24 +53,26 @@ export const WeekendPage = () => {
         }
     };
 
-    const saveWorkingDays = async () => {
-        setSaving(true);
-        setError(null);
-        setSuccess(null);
-        try {
-            const response = await workingDayService.updateWorkingDays(selectedDays);
-            if (response.statusCode === 200) {
-                setSuccess('Working days updated successfully!');
-                setTimeout(() => setSuccess(null), 3000);
-            } else {
-                setError(response.message || 'Failed to update working days.');
-            }
-        } catch (err) {
-            console.error('Error saving working days:', err);
-            setError('Failed to save working days configuration.');
-        } finally {
-            setSaving(false);
-        }
+    const saveWorkingDays = () => {
+        confirmToast({
+            message: "Are you sure you want to update the working days?",
+            onConfirm: async () => {
+                setSaving(true);
+                try {
+                    const response = await workingDayService.updateWorkingDays(selectedDays);
+                    if (response.statusCode === 200) {
+                        toast.success("Working days updated successfully!");
+                    } else {
+                        toast.error("Failed to update working days.");
+                    }
+                } catch (err) {
+                    console.error("Error saving working days:", err);
+                    toast.error("Failed to save working days configuration.");
+                } finally {
+                    setSaving(false);
+                }
+            },
+        });
     };
 
     return (
@@ -77,77 +81,65 @@ export const WeekendPage = () => {
             <PageBreadcrumb pageTitle="Weekend Page" />
 
             <div className="space-y-6">
-                {/* Error Message */}
-                {error && (
-                    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-                        {error}
-                    </div>
-                )}
 
-                {/* Success Message */}
-                {success && (
-                    <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-                        {success}
-                    </div>
-                )}
-
-                <ComponentCard title="List of Working Days">
-                    {loading ? (
+                <ComponentCard title={`Working Days Configuration (${selectedDays.length} Active Days)`}>  {loading ? (
                         <div className="flex items-center justify-center py-8">
                             <div className="text-gray-500">Loading working days...</div>
                         </div>
                     ) : (
 
                         <div className="space-y-4">
-                        {role == 1 ? (
-                            <>
-                                <div className="flex items-center space-x-4">
-                                    <div className="flex items-center space-x-2">
-                                        <span className='block text-sm font-medium text-gray-700 dark:text-gray-400'>
-                                            Select Working Days:
-                                        </span>
-                                        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-                                            <div key={day} className="flex items-center gap-3">
+                            {role == 1 ? (
+                                <>
+                                   <div className="flex flex-col space-y-4">
+                                    <span className='text-sm font-medium text-gray-700 dark:text-gray-400'>
+                                        Select Working Days:
+                                    </span>
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-4">
+                                        {[
+                                            { short: 'Sun', full: 'Sunday', col: 'red' },
+                                            { short: 'Mon', full: 'Monday', col: 'blue' },
+                                            { short: 'Tue', full: 'Tuesday', col: 'blue' },
+                                            { short: 'Wed', full: 'Wednesday', col: 'blue' },
+                                            { short: 'Thu', full: 'Thursday', col: 'blue' },
+                                            { short: 'Fri', full: 'Friday', col: 'blue' },
+                                            { short: 'Sat', full: 'Saturday', col: 'red' }
+                                        ].map(({ short, full, col }) => (
+                                            <div 
+                                                key={short} 
+                                                className={`p-3 rounded-lg border ${
+                                                    selectedDays.includes(short) 
+                                                        ? `border-${col}-500 bg-${col}-50 dark:bg-${col}-900/20` 
+                                                        : 'border-gray-200 dark:border-gray-700'
+                                                }`}
+                                            >
                                                 <Checkbox
-                                                    checked={selectedDays.includes(day)}
-                                                    onChange={() => handleDayToggle(day)}
-                                                    label={day}
+                                                    checked={selectedDays.includes(short)}
+                                                    onChange={() => handleDayToggle(short)}
+                                                    label={full}
                                                     disabled={saving}
+                                                    className="w-full"
                                                 />
                                             </div>
                                         ))}
                                     </div>
                                 </div>
 
-                                {/* Save Button */}
-                                <div className="flex justify-end mt-6">
-                                    <button
-                                        onClick={saveWorkingDays}
-                                        disabled={saving || loading}
-                                        className={`px-6 py-2 rounded-md font-medium transition-colors ${saving || loading
-                                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                                            : 'bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2'
-                                            }`}
-                                    >
-                                        {saving ? 'Saving...' : 'Save Working Days'}
-                                    </button>
-                                </div>
-                            </>
-                        ) : null}
+                                    {/* Save Button */}
+                                    <div className="flex justify-end mt-6">
+                                        <Button
+                                            onClick={saveWorkingDays}
+                                            disabled={saving || loading}
+                                            variant="primary"
+                                        >
+                                            {saving ? 'Saving...' : 'Save Working Days'}
+                                        </Button>
+                                    </div>
+                                </>
+                            ) : null}
 
 
-                            {/* Selected Days Preview */}
-                            <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                    Current Working Days:
-                                </h4>
-                                <div className="text-2xl text-gray-600 dark:text-gray-400">
-                                    {selectedDays.length > 0
-                                        ? selectedDays.join(', ')
-                                        : 'No working days selected'
-                                    }
-                                </div>
-                            </div>
+                           
                         </div>
                     )}
                 </ComponentCard>

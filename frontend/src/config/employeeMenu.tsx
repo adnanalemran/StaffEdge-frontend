@@ -38,7 +38,8 @@ export const employeeMainMenu: NavItem[] = [
     name: "Leave Applications",
     icon: <FaCalendarAlt />,
     subItems: [
-      { name: "Leave Dashboard", path: "/leave-dashboard" },
+       { name: "My Leave Dashboard", path: "/leave-dashboard" },
+  
       { name: "My Leave Applications", path: "/leave-applications" },
     ],
   }, 

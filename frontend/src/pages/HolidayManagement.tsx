@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import moment from 'moment';
 import {
   FiPlus,
   FiEdit,
@@ -20,6 +21,8 @@ import Label from '../components/form/Label';
 import Input from '../components/form/input/InputField';
 import TextArea from '../components/form/input/TextArea';
 import DatePicker from '../components/form/date-picker';
+import Switch from '../components/form/switch/Switch';
+import Button from '../components/ui/button/Button';
 
 
 
@@ -117,7 +120,7 @@ const HolidayManagement: React.FC = () => {
       await loadHolidays();
       toast.success(`Holiday "${formData.name}" updated successfully!`);
     } catch (error) {
-      console.error('Error updating holiday:', error);
+
       toast.error('Failed to update holiday');
     }
   };
@@ -157,13 +160,7 @@ const HolidayManagement: React.FC = () => {
 
 
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
+
 
 
   const activeHolidays = holidays.filter(h => h.isActive).length;
@@ -176,16 +173,17 @@ const HolidayManagement: React.FC = () => {
       key: 'name' as const,
       header: 'Name',
       render: (_value: unknown, holiday: Holiday) => (
-        <div className="flex items-center">
-          <BsCalendar3 className="h-4 w-4 text-blue-500 mr-2" />
-          <span className="font-medium">{holiday.name}</span>
-        </div>
+        <>
+          {holiday.name}
+        </>
       )
     },
     {
       key: 'date' as const,
       header: 'Date',
-      render: (_value: unknown, holiday: Holiday) => formatDate(holiday.date)
+      render: (_value: unknown, holiday: Holiday) => (
+        moment(holiday.date).format('DD MMM YYYY')
+      )
     },
     {
       key: 'type' as const,
@@ -210,10 +208,12 @@ const HolidayManagement: React.FC = () => {
       key: 'isActive' as const,
       header: 'Status',
       render: (_value: unknown, holiday: Holiday) => (
-        <span className={`px-2 py-1 rounded-full text-xs ${holiday.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-          }`}>
-          {holiday.isActive ? 'Active' : 'Inactive'}
-        </span>
+        <Switch
+          label=""
+          defaultChecked={holiday.isActive}
+          onChange={() => handleToggleStatus(holiday)}
+          color="blue"
+        />
       )
     },
     {
@@ -221,30 +221,23 @@ const HolidayManagement: React.FC = () => {
       header: 'Actions',
       render: (_value: unknown, holiday: Holiday) => (
         <div className="flex items-center gap-2">
-          <button
+          <Button
             onClick={() => handleEditHoliday(holiday)}
-            className="p-1 text-blue-600 hover:bg-blue-50 rounded"
-            title="Edit"
-          >
-            <FiEdit className="h-4 w-4" />
-          </button>
-          <button
-            onClick={() => handleToggleStatus(holiday)}
-            className={`p-1 rounded ${holiday.isActive
-              ? 'text-red-600 hover:bg-red-50'
-              : 'text-green-600 hover:bg-green-50'
-              }`}
-            title={holiday.isActive ? 'Deactivate' : 'Activate'}
-          >
-            {holiday.isActive ? <FiPower className="h-4 w-4" /> : <BsPower className="h-4 w-4" />}
-          </button>
-          <button
+            variant='outline'
+            size='sm'
+          >Edit
+
+          </Button>
+
+          <Button
             onClick={() => handleDeleteHoliday(holiday)}
-            className="p-1 text-red-600 hover:bg-red-50 rounded"
-            title="Delete"
+            size='sm'
+            variant='danger'
           >
-            <FiTrash2 className="h-4 w-4" />
-          </button>
+            <FiTrash2 />
+            Delete
+
+          </Button>
         </div>
       )
     }
@@ -263,7 +256,7 @@ const HolidayManagement: React.FC = () => {
         </div>
 
         <div className="">
-        
+
           <button
             onClick={handleAddHoliday}
             className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -322,11 +315,24 @@ const HolidayManagement: React.FC = () => {
 
       {/* Holidays Table */}
       <div className="bg-white rounded-lg shadow-sm border">
+
         <DataTable
-          data={holidays}
           columns={columns}
-          searchable={false} // We have our own search
+          data={holidays}
+          showSerialNumber={true}
+          emptyMessage="No leave categories found. Get started by creating your first leave category."
+          searchable={true}
+          searchPlaceholder="Search leave categories..."
+          searchableColumns={['name', 'description']}
+          pagination={true}
+          pageSize={10}
+        
+          className="bg-white dark:bg-gray-900"
         />
+
+
+
+
       </div>
 
       {/* Add Holiday Modal */}
@@ -334,7 +340,7 @@ const HolidayManagement: React.FC = () => {
         isOpen={isAddModalOpen}
         onClose={handleCloseModal}
         size="lg"
-        
+
       >
         <Modal.Header onClose={handleCloseModal}>
           <Modal.Title>Add New Holiday</Modal.Title>
@@ -471,25 +477,25 @@ const HolidayManagement: React.FC = () => {
                     const formattedDate = date.toISOString().split('T')[0];
                     setFormData({ ...formData, date: formattedDate });
                   }
-                  
 
-                  
+
+
                 }}
 
-                
+
                 placeholder="Select holiday date"
               />
 
 
-     <DatePicker
-            id="date-picker"
-            label="Date Picker Input"
-            placeholder="Select a date"
-            onChange={(dates, currentDateString) => {
-              // Handle your logic
-              console.log({ dates, currentDateString });
-            }}
-          />
+              <DatePicker
+                id="date-picker"
+                label="Date Picker Input"
+                placeholder="Select a date"
+                onChange={(dates, currentDateString) => {
+                  // Handle your logic
+                  console.log({ dates, currentDateString });
+                }}
+              />
 
             </div>
 

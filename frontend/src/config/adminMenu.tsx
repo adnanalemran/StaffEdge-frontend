@@ -1,9 +1,10 @@
-import { IoSettingsOutline } from "react-icons/io5";
+import { LiaCalendarDaySolid } from "react-icons/lia";
+
 import { AiOutlineInfoCircle } from "react-icons/ai";
 import { IoMdHelpCircleOutline } from "react-icons/io";
 import { HiOutlineUserGroup } from "react-icons/hi";
-import { MdAccessTime } from "react-icons/md";
-import { FaCalendarAlt, FaSeedling } from "react-icons/fa";
+import { MdOutlineTimeToLeave } from "react-icons/md";
+import { FaSeedling } from "react-icons/fa";
 import { GridIcon, UserCircleIcon } from "../icons";
 
 // Type definitions for menu items
@@ -21,15 +22,15 @@ export const adminMainMenu: NavItem[] = [
     name: "Setup",
     icon: <FaSeedling />,
     subItems: [
-      { name: "Weekend", path: "/weekend" },
-      { name: "Holiday", path: "/holiday-management" },
-      { name: "Leave", path: "/leave-setup" },
+      { name: "Weekend ", path: "/weekend" },
+      { name: "Holiday Management", path: "/holiday-management" },
+      { name: "Leave Setup", path: "/leave-setup" },
 
     ],
   },
   {
     name: "Timesheet Management",
-    icon: <MdAccessTime />,
+    icon: <LiaCalendarDaySolid />,
     subItems: [
       { name: "My Timesheet", path: "/timesheet" },
       { name: "Create Entry", path: "/timesheet/create" },
@@ -38,11 +39,11 @@ export const adminMainMenu: NavItem[] = [
     ],
   },
   {
-    name: "Leave Management",
-    icon: <FaCalendarAlt />,
+    name: "Employee Leave",
+    icon: <MdOutlineTimeToLeave />,
     subItems: [
-      { name: "Leave Dashboard", path: "/leave-dashboard" },
-      { name: "All Leave Applications", path: "/leave-applications" },
+
+      { name: "Employee Leave Applications", path: "/leave-applications" },
 
     ],
   },
