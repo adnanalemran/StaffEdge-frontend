@@ -99,7 +99,7 @@ export const WeekendPage = () => {
                     ) : (
 
                         <div className="space-y-4">
-                        {role == 0 ? (
+                        {role == 1 ? (
                             <>
                                 <div className="flex items-center space-x-4">
                                     <div className="flex items-center space-x-2">

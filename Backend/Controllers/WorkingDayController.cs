@@ -53,9 +53,6 @@ namespace TimesheetManagement.API.Controllers
         {
             try
             {
-             
-            
-            
                 var response = await _workingDayService.GetWorkingDaysAsync();
                 return CustomResult("Working days configuration retrieved successfully", response);
             }
@@ -73,6 +70,8 @@ namespace TimesheetManagement.API.Controllers
             {
                 // Check if user is Admin
                 var roleClaim = User.FindFirst(ClaimTypes.Role);
+                
+
                 if (roleClaim == null || roleClaim.Value != "Admin")
                 {
                     return CustomResult("Only administrators can update working day settings", HttpStatusCode.Forbidden);

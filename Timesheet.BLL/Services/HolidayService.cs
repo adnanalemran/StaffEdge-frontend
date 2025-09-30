@@ -68,14 +68,6 @@ namespace TimesheetManagement.BLL.Services
             {
                 throw new ArgumentException("Holiday not found");
             }
-
-            // Check if another holiday exists with same name or date (excluding current holiday)
-            var exists = await _holidayRepository.HolidayExistsAsync(updateHolidayDto.Date, updateHolidayDto.Name);
-            if (exists && (existingHoliday.Date.Date != updateHolidayDto.Date.Date || existingHoliday.Name.ToLower() != updateHolidayDto.Name.ToLower()))
-            {
-                throw new InvalidOperationException("A holiday with the same name or date already exists.");
-            }
-
             _mapper.Map(updateHolidayDto, existingHoliday);
             existingHoliday.Id = id; // Ensure ID is preserved
 

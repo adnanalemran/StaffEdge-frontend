@@ -31,11 +31,11 @@ const AppSidebar: React.FC = () => {
   const navItems = useMemo(() => {
     switch (role) {
       case 0:
-        return adminMainMenu;
+        return null;
       case 1:
-        return employeeMainMenu;
+        return adminMainMenu;
       case 2:
-        return guestMainMenu;
+        return employeeMainMenu;
       default:
         return guestMainMenu;
     }
@@ -44,13 +44,13 @@ const AppSidebar: React.FC = () => {
   const othersItems = useMemo(() => {
     switch (role) {
       case 0:
-        return adminOthersMenu;
+        return null;
       case 1:
-        return employeeOthersMenu;
+        return adminMainMenu;
       case 2:
-        return guestOthersMenu;
+        return employeeMainMenu;
       default:
-        return guestOthersMenu;
+        return guestMainMenu;
     }
   }, [role]);
 
@@ -58,11 +58,11 @@ const AppSidebar: React.FC = () => {
   const menuTitles = useMemo(() => {
     switch (role) {
       case 0:
-        return adminMenuTitles;
+        return null ;
       case 1:
-        return employeeMenuTitles;
+        return adminMenuTitles;
       case 2:
-        return guestMenuTitles;
+        return employeeMenuTitles;
       default:
         return guestMenuTitles;
     }

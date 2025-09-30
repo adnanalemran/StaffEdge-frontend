@@ -3,7 +3,7 @@ import { AiOutlineInfoCircle } from "react-icons/ai";
 import { IoMdHelpCircleOutline } from "react-icons/io";
 import { HiOutlineUserGroup } from "react-icons/hi";
 import { MdAccessTime } from "react-icons/md";
-import { FaCalendarAlt } from "react-icons/fa";
+import { FaCalendarAlt, FaSeedling } from "react-icons/fa";
 import { GridIcon, UserCircleIcon } from "../icons";
 
 // Type definitions for menu items
@@ -17,14 +17,14 @@ type NavItem = {
 
 export const adminMainMenu: NavItem[] = [
   { name: "Dashboard", icon: <GridIcon />, path: "/" },
-   {
-    name: "Admin Setup",
-    icon: <IoSettingsOutline />,
+  {
+    name: "Setup",
+    icon: <FaSeedling />,
     subItems: [
-      { name: "Weekend Settings", path: "/weekend" },
-      { name: "Holiday Management", path: "/holiday-management" },
-      { name: "Leave Settings", path: "/leave-management" },
-      
+      { name: "Weekend", path: "/weekend" },
+      { name: "Holiday", path: "/holiday-management" },
+      { name: "Leave", path: "/leave-setup" },
+
     ],
   },
   {
@@ -51,11 +51,11 @@ export const adminMainMenu: NavItem[] = [
     icon: <HiOutlineUserGroup />,
     subItems: [
       { name: "Role Management", path: "/role-management" },
- 
+
     ],
   },
- 
-  
+
+
   { name: "Admin Profile", icon: <UserCircleIcon />, path: "/profile" },
 ];
 

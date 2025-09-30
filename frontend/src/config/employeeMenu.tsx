@@ -1,9 +1,9 @@
 
 import { AiOutlineInfoCircle } from "react-icons/ai";
 import { MdAccessTime } from "react-icons/md";
-import { FaCalendarAlt } from "react-icons/fa";
+import { FaCalendarAlt, FaSeedling } from "react-icons/fa";
 import { GridIcon, UserCircleIcon } from "../icons";
-import { IoIosInformationCircleOutline } from "react-icons/io";
+ 
 
 // Type definitions for menu items
 type SubItem = { name: string; path: string; pro?: boolean; new?: boolean };
@@ -16,16 +16,7 @@ type NavItem = {
 
 export const employeeMainMenu: NavItem[] = [
   { name: "Dashboard", icon: <GridIcon />, path: "/" },
-  {
-    name: "Information",
-    icon: <IoIosInformationCircleOutline />,
-   subItems: [
-      { name: "Weekend", path: "/weekend" },
-      { name: "Holiday", path: "/holiday-management" },
-      { name: "Leave", path: "/leave-management" },
-      
-    ],
-  },
+
   {
     name: "Leave Management",
     icon: <FaCalendarAlt />,

@@ -38,9 +38,10 @@ namespace TimesheetManagement.DAL.Domain
 
     public enum Role
     {
-        Admin = 0,
-        Employee = 1,
-        User = 2
+        Admin = 1,
+        Employee = 2,
+        User = 3,
+        UnAuthorized = 4
     }
 
     public enum EmploymentType

@@ -92,8 +92,9 @@ export default function App() {
               <HolidayManagement />
             </RoleBasedRoute>
           } />
-          <Route path="/leave-management" element={
-            <RoleBasedRoute allowedRoles={[0]}>
+         
+          <Route path="/leave-setup" element={
+            <RoleBasedRoute allowedRoles={[1]}>
               <LeaveManagement />
             </RoleBasedRoute>
           } />
