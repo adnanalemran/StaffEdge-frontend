@@ -1,8 +1,6 @@
-import useAuth from "../../hooks/useAuth";
 
-
-export default function UserAddressCard() {
-  const { user } = useAuth() || {};
+export default function UserAddressCard({ user }: { user?: any }) {
+   
   return (
     <>
       <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
@@ -15,10 +13,10 @@ export default function UserAddressCard() {
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-7 2xl:gap-x-32">
               <div>
                 <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
-                  Country
+                  Nationality
                 </p>
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  Bangladeh
+                  {user?.nationality || "N/A"}
                 </p>
               </div>
 

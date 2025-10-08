@@ -1,32 +1,14 @@
 import useAuth from "../../hooks/useAuth";
 import { useUserProfile } from "../../hooks/useUserProfile";
 import { Role, EmploymentType, MaritalStatus } from "../../types/user";
+import RoleIntToText from "../role/RoleIntToText";
 
-export default function UserInfoCard() {
-  const { user } = useAuth() || {};
-  const { profileData, loading, error } = useUserProfile();
+export default function UserInfoCard({ user }: { user?: any }) {
 
-  if (loading) {
-    return (
-      <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
-        <div className="flex items-center justify-center h-32">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-        </div>
-      </div>
-    );
-  }
+ 
 
-  if (error) {
-    return (
-      <div className="p-5 border border-red-200 rounded-2xl bg-red-50 dark:border-red-800 lg:p-6">
-        <div className="text-center text-red-600 dark:text-red-400">
-          <p>Error loading profile information: {error}</p>
-        </div>
-      </div>
-    );
-  }
 
-  const displayData = profileData || user;
+  const displayData = user;
 
   const formatDate = (date: string | Date | null | undefined) => {
     if (!date) return "Not set";
@@ -38,14 +20,7 @@ export default function UserInfoCard() {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
   };
 
-  const getRoleText = (role: number | undefined) => {
-    switch (role) {
-      case Role.Admin: return "Admin";
-      case Role.Employee: return "Employee";  
-      case Role.User: return "User";
-      default: return "Not set";
-    }
-  };
+
 
   const getEmploymentTypeText = (type: number | undefined) => {
     switch (type) {
@@ -70,7 +45,7 @@ export default function UserInfoCard() {
   return (
     <div className="p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
       <div className="flex flex-col gap-6">
-        
+
         {/* Basic Information */}
         <div>
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">
@@ -95,7 +70,7 @@ export default function UserInfoCard() {
             </div>
             <div>
               <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">Role</p>
-              <p className="text-sm font-medium text-gray-800 dark:text-white/90">{getRoleText(displayData?.role)}</p>
+              <RoleIntToText prop={user?.role} />
             </div>
             <div>
               <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">Status</p>
@@ -250,10 +225,7 @@ export default function UserInfoCard() {
               <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">Created Date</p>
               <p className="text-sm font-medium text-gray-800 dark:text-white/90">{formatDate(displayData?.createdDate)}</p>
             </div>
-            <div>
-              <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">Last Login</p>
-              <p className="text-sm font-medium text-gray-800 dark:text-white/90">{formatDate(displayData?.lastLogin)}</p>
-            </div>
+            
           </div>
         </div>
       </div>

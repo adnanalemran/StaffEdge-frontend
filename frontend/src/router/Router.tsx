@@ -2,7 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-d
 import SignIn from "../pages/AuthPages/SignIn";
 import SignUp from "../pages/AuthPages/SignUp";
 import NotFound from "../pages/OtherPage/NotFound";
-import UserProfiles from "../pages/UserProfiles";
+import CurrentUserProfile from "../pages/UserManagement/CurrentUserProfile";
 import EditProfilePage from "../pages/EditProfile";
 
 import Images from "../pages/UiElements/Images";
@@ -32,6 +32,7 @@ import TimesheetApproval from "../pages/Timesheet/TimesheetApproval";
 import TimesheetPage from "../pages/Timesheet/TimesheetPage";
 import ComeInSoon from "../pages/OtherPage/ComeInSoon";
 import UserManagement from "../pages/UserManagement";
+import SingleUserProfile from "../pages/UserManagement/SingleUserProfile";
 
 
 
@@ -69,7 +70,7 @@ export default function App() {
               <TimesheetApproval />
             </RoleBasedRoute>
           } />
- 
+
           <Route path="/weekend" element={
             <RoleBasedRoute allowedRoles={[1]}>
               <WeekendPage />
@@ -80,6 +81,11 @@ export default function App() {
           <Route path="/user-management" element={
             <RoleBasedRoute allowedRoles={[1]}>
               <UserManagement />
+            </RoleBasedRoute>
+          } />
+          <Route path="/user-profile/:userId" element={
+            <RoleBasedRoute allowedRoles={[1, 2]}>
+              <SingleUserProfile />
             </RoleBasedRoute>
           } />
 
@@ -125,7 +131,7 @@ export default function App() {
 
 
           {/* Others Page */}
-          <Route path="/profile" element={<UserProfiles />} />
+          <Route path="/profile" element={<CurrentUserProfile />} />
           <Route path="/edit-profile" element={<EditProfilePage />} />
           <Route path="/edit-profile/:userId" element={<EditProfilePage />} />
           <Route path="/help-info" element={<HelpInfoPage />} />

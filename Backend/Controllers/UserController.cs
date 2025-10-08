@@ -41,8 +41,8 @@ namespace TimesheetManagement.API.Controllers
 
 
 
-        // POST: api/user/getme
-        [HttpPost("getme")]
+        // POST: (token) api/user/getme
+        [HttpGet]
         [Authorize]
         public async Task<IActionResult> GetMe()
         {

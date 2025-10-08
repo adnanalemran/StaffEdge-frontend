@@ -44,6 +44,7 @@ export interface UserProfileResponse {
 }
 
 export const userProfileService = {
+  
   // Get user profile by ID
   getUserById: async (userId: number): Promise<UserProfileResponse> => {
     const response = await http.get(`/user/getbyid/${userId}`);
@@ -52,7 +53,7 @@ export const userProfileService = {
 
   // Get current user profile
   getCurrentUser: async (): Promise<UserProfileResponse> => {
-    const response = await http.post('/user/getme');
+       const response = await http.get(`User/GetMe`);
     return response.data;
   },
 

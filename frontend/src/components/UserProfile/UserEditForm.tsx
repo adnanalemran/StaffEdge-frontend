@@ -218,7 +218,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({
       </div>
       
       <form className="flex flex-col">
-        <div className="custom-scrollbar h-[600px] overflow-y-auto px-2 pb-3">
+        <div className="custom-scrollbar  overflow-y-auto px-2 pb-3">
           
           {/* Basic Information */}
           <div className="mb-8">

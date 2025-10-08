@@ -121,11 +121,6 @@ namespace TimesheetManagement.API.Controllers
         }
 
 
-
-
-
-
-
         // GET: api/timesheet/getbydaterange
         [HttpGet]
         public async Task<IActionResult> GetByDateRange(DateTime startDate, DateTime endDate)

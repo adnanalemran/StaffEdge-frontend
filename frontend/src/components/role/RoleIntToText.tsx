@@ -7,12 +7,16 @@ interface RoleIntToTextProps {
 
 const RoleIntToText: React.FC<RoleIntToTextProps> = ({prop}) => {
     const roleMap: Record<number, string> = {
-        0: 'Admin',
-        1: 'Employee', 
-        2: 'User'
+        1: 'Admin',
+        2: 'Employee', 
+        3: 'User'
     };
     
-    const roleValue = typeof prop === 'number' ? prop : Number(prop);
+    const roleValue = typeof prop === 'string' 
+        ? parseInt(prop as string) 
+        : typeof prop === 'number' 
+            ? prop 
+            : Number(prop);
     
     return (
         <div>

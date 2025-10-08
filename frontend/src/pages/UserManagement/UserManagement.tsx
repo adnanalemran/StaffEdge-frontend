@@ -11,6 +11,7 @@ import { Modal } from '../../components/common/Modal';
 import PageMeta from '../../components/common/PageMeta';
 import PageBreadcrumb from '../../components/common/PageBreadCrumb';
 import toast from 'react-hot-toast';
+import { Link } from 'react-router';
 
 const UserManagement: React.FC = () => {
   const [users, setUsers] = useState<UserWithRoleDetailsData[]>([]);
@@ -110,7 +111,9 @@ const UserManagement: React.FC = () => {
       key: 'user',
       header: 'User',
       render: (_: unknown, user: UserWithRoleDetailsData) => (
-        <div className="flex items-center gap-3  ">
+       
+       <Link to={`/user-profile/${user.id}`}  >
+       <div className="flex items-center gap-3 cursor-pointer hover:text-green-500">
           <div className="w-8 h-8 flex-shrink-0">
             {user.photoURL ? (
               <img className="w-8 h-8 rounded-full object-cover" src={user.photoURL} alt="" />
@@ -122,7 +125,7 @@ const UserManagement: React.FC = () => {
               </div>
             )}
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="flex-1 cursor-pointer">
             <Label>
               {user.name || 'N/A'}
             </Label>
@@ -132,6 +135,7 @@ const UserManagement: React.FC = () => {
 
           </div>
         </div>
+      </Link>
       )
     },
     {
