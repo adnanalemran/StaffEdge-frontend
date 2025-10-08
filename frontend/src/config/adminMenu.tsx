@@ -53,7 +53,7 @@ export const adminMainMenu: NavItem[] = [
     name: "User Management",
     icon: <HiOutlineUserGroup />,
     subItems: [
-      { name: "Role Management", path: "/role-management" },
+      { name: "User Management", path: "/user-management" },
 
     ],
   },

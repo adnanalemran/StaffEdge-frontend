@@ -21,7 +21,6 @@ import HelpInfoPage from "../pages/HelpInfo/HelpInfoPage";
 import AboutUsPage from "../pages/AboutUs/AboutUsPage";
 
 import { WeekendPage } from "../pages/Weekend/WeekendPage";
-import RoleManagement from "../pages/RoleManagement";
 import HolidayManagement from "../pages/HolidayManagement";
 import LeaveManagement from "../pages/LeaveManagement";
 import LeaveApplicationManagement from "../pages/LeaveApplicationManagement";
@@ -32,8 +31,7 @@ import TimesheetReports from "../pages/Timesheet/TimesheetReports";
 import TimesheetApproval from "../pages/Timesheet/TimesheetApproval";
 import TimesheetPage from "../pages/Timesheet/TimesheetPage";
 import ComeInSoon from "../pages/OtherPage/ComeInSoon";
-
-
+import UserManagement from "../pages/UserManagement";
 
 
 
@@ -49,10 +47,7 @@ const RoleBasedRoute = ({ children, allowedRoles }: { children: React.ReactNode;
   return <>{children}</>;
 };
 
-
 export default function App() {
-  const { getRole } = useAuth();
-  
 
   return (
     <Router>
@@ -70,35 +65,40 @@ export default function App() {
 
           {/* Admin-only Timesheet Routes */}
           <Route path="/timesheet/approval" element={
-            <RoleBasedRoute allowedRoles={[0]}>
+            <RoleBasedRoute allowedRoles={[1]}>
               <TimesheetApproval />
             </RoleBasedRoute>
           } />
-
-          {/* Admin-only routes */}
+ 
           <Route path="/weekend" element={
-            <RoleBasedRoute allowedRoles={[0, 1, 2]}>
+            <RoleBasedRoute allowedRoles={[1]}>
               <WeekendPage />
             </RoleBasedRoute>
           } />
-          <Route path="/role-management" element={
-            <RoleBasedRoute allowedRoles={[0]}>
-              <RoleManagement />
+
+          {/* User Management Routes  */}
+          <Route path="/user-management" element={
+            <RoleBasedRoute allowedRoles={[1]}>
+              <UserManagement />
             </RoleBasedRoute>
           } />
+
+
+
           <Route path="/holiday-management" element={
             <RoleBasedRoute allowedRoles={[0, 1, 2]}>
               <HolidayManagement />
             </RoleBasedRoute>
           } />
 
+
+
+
           <Route path="/leave-setup" element={
             <RoleBasedRoute allowedRoles={[1]}>
               <LeaveManagement />
             </RoleBasedRoute>
           } />
-
-          {/* Leave Application Routes - Available to all authenticated users */}
           <Route path="/leave-applications" element={<LeaveApplicationManagement />} />
           <Route path="/leave-dashboard" element={<LeaveManagementDashboard />} />
 

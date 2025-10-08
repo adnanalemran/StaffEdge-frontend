@@ -2,15 +2,10 @@ import React, { useState, useEffect } from 'react';
 import moment from 'moment';
 import {
   FiPlus,
-  FiEdit,
   FiTrash2,
-  FiPower,
 
 } from 'react-icons/fi';
-import {
-  BsCalendar3,
-  BsPower
-} from 'react-icons/bs';
+ 
 import toast from 'react-hot-toast';
 
 import { holidayService, Holiday, CreateHoliday, UpdateHoliday } from '../services/holidayService';
@@ -23,8 +18,6 @@ import TextArea from '../components/form/input/TextArea';
 import DatePicker from '../components/form/date-picker';
 import Switch from '../components/form/switch/Switch';
 import Button from '../components/ui/button/Button';
-
-
 
 
 const HolidayManagement: React.FC = () => {
@@ -275,10 +268,6 @@ const HolidayManagement: React.FC = () => {
         
           className="bg-white dark:bg-gray-900"
         />
-
-
-
-
       </div>
 
       {/* Add Holiday Modal */}
@@ -423,18 +412,9 @@ const HolidayManagement: React.FC = () => {
                     const formattedDate = date.toISOString().split('T')[0];
                     setFormData({ ...formData, date: formattedDate });
                   }
-
-
-
                 }}
-
-
                 placeholder="Select holiday date"
               />
-
-
-              
-
             </div>
 
             <div>
