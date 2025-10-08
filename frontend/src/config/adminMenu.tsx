@@ -32,10 +32,12 @@ export const adminMainMenu: NavItem[] = [
     name: "Timesheet Management",
     icon: <LiaCalendarDaySolid />,
     subItems: [
-      { name: "My Timesheet", path: "/timesheet" },
+
+      { name: "My Timesheet Reports", path: "/timesheet/my-reports" },
       { name: "Create Entry", path: "/timesheet/create" },
-      { name: "Timesheet Reports", path: "/timesheet/reports" },
+
       { name: "Pending Approvals", path: "/timesheet/approval" },
+      { name: " Timesheet (ALL)", path: "/timesheet" },
     ],
   },
   {

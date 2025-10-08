@@ -9,6 +9,8 @@ using Timesheet.DTO;
 using TimesheetManagement.BLL.Interface;
 using TimesheetManagement.DAL.Domain;
 using AutoMapper;
+using TimesheetManagement.BLL.Services;
+
 
 namespace TimesheetManagement.API.Controllers
 {
@@ -20,10 +22,15 @@ namespace TimesheetManagement.API.Controllers
         private readonly ITimesheetService _timesheetService;
         private readonly IMapper _mapper;
 
-        public TimesheetController(ITimesheetService timesheetService, IMapper mapper)
+        private readonly IUserService _userService;
+       
+
+
+        public TimesheetController(ITimesheetService timesheetService, IMapper mapper , IUserService userService)
         {
             _timesheetService = timesheetService;
             _mapper = mapper;
+            _userService = userService;
         }
 
         // GET: api/timesheet/getall
@@ -33,7 +40,7 @@ namespace TimesheetManagement.API.Controllers
             // Extract user ID and role from JWT token
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             var roleClaim = User.FindFirst(ClaimTypes.Role);
-            
+
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
             {
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
@@ -54,21 +61,54 @@ namespace TimesheetManagement.API.Controllers
             }
         }
 
-        // GET: api/timesheet/getbyid/{id}
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
+       
+
+        // Keep only the GetAll method which already handles both Admin and regular user scenarios:
+        [HttpGet]
+        public async Task<IActionResult> MyGetAll()
         {
-            var timesheet = await _timesheetService.GetByIdAsync(id);
-            if (timesheet == null)
+            // Extract user ID and role from JWT token
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
             {
-                return CustomResult("Timesheet not found", HttpStatusCode.NotFound);
+                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
             }
-            return CustomResult(timesheet);
+
+            // Check if user is Admin
+            if (roleClaim != null && roleClaim.Value == "Admin")
+            {
+                // Admin can see all timesheets
+                var timesheets = (await _timesheetService.GetAllAsync()).ToList();
+                return CustomResult(timesheets);
+            }
+            else
+            {
+                // Regular users can only see their own timesheets
+                var timesheets = (await _timesheetService.GetByUserIdAsync(userId)).ToList();
+                return CustomResult(timesheets);
+            }
         }
 
-        // GET: api/timesheet/getbyuserid
+
+        // GET: api/timesheet/getbyid/{id}
+        [HttpGet("{id}")]
+        [Authorize]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var user = (await _userService.GetByIdAsync(id));
+            if (user == null) {
+                return CustomResult("User not found", HttpStatusCode.NotFound);
+            }
+            var findTimesheet = await _timesheetService.GetByUserIdAsync(user.Id);
+            return CustomResult(findTimesheet);  
+        }
+
+        // GET: api/timesheet/getbytoken
         [HttpGet]
-        public async Task<IActionResult> GetByUserId()
+        [Authorize]
+        public async Task<IActionResult> GetByToken()
         {
             // Extract user ID from JWT token
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -76,10 +116,15 @@ namespace TimesheetManagement.API.Controllers
             {
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
             }
-
             var timesheets = (await _timesheetService.GetByUserIdAsync(userId)).ToList();
-            return CustomResult(timesheets);
+            return CustomResult($"User ID : {userId}", timesheets);
         }
+
+
+
+
+
+
 
         // GET: api/timesheet/getbydaterange
         [HttpGet]
@@ -118,14 +163,14 @@ namespace TimesheetManagement.API.Controllers
             // Extract user ID and role from JWT token
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             var roleClaim = User.FindFirst(ClaimTypes.Role);
-            
+
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
             {
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
             }
 
             var timesheets = await _timesheetService.GetByStatusAsync(status);
-            
+
             // If user is not Admin, filter to show only their own timesheets
             if (roleClaim?.Value != "Admin")
             {
@@ -143,9 +188,12 @@ namespace TimesheetManagement.API.Controllers
                 return BadRequest("Timesheet data is null");
             if (!ModelState.IsValid)
                 return CustomResult(ModelState, HttpStatusCode.BadRequest);
+
+
             var (success, error, result) = await _timesheetService.CreateTimesheetAsync(timesheetDto, User);
-            if (!success)
-                return CustomResult(error, HttpStatusCode.BadRequest);
+
+
+           
             return CustomResult(result, HttpStatusCode.Created);
         }
 
@@ -182,7 +230,7 @@ namespace TimesheetManagement.API.Controllers
                 .Cast<Category>()
                 .Select(c => new { Value = (int)c, Name = c.ToString() })
                 .ToList();
-            
+
             return CustomResult(categories);
         }
 
@@ -195,7 +243,7 @@ namespace TimesheetManagement.API.Controllers
                 .Cast<TimesheetStatus>()
                 .Select(s => new { Value = (int)s, Name = s.ToString() })
                 .ToList();
-            
+
             return CustomResult(statuses);
         }
 
@@ -206,7 +254,7 @@ namespace TimesheetManagement.API.Controllers
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             var roleClaim = User.FindFirst(ClaimTypes.Role);
-            
+
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int currentUserId))
             {
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
@@ -244,7 +292,7 @@ namespace TimesheetManagement.API.Controllers
             }
 
             var (success, error) = await _timesheetService.ApproveTimesheetAsync(dto.TimesheetId, approverId, dto.ApprovalComment);
-            
+
             if (!success)
             {
                 return CustomResult(error, HttpStatusCode.BadRequest);
@@ -265,7 +313,7 @@ namespace TimesheetManagement.API.Controllers
             }
 
             var (success, error) = await _timesheetService.RejectTimesheetAsync(dto.TimesheetId, approverId, dto.ApprovalComment);
-            
+
             if (!success)
             {
                 return CustomResult(error, HttpStatusCode.BadRequest);
@@ -286,7 +334,7 @@ namespace TimesheetManagement.API.Controllers
             }
 
             var (success, error) = await _timesheetService.BulkApproveTimesheetsAsync(dto.TimesheetIds, approverId, dto.ApprovalComment);
-            
+
             if (!success)
             {
                 return CustomResult(error, HttpStatusCode.BadRequest);
@@ -320,7 +368,7 @@ namespace TimesheetManagement.API.Controllers
                     IsWeekend = isWeekend,
                     IsHoliday = isHoliday,
                     HolidayName = holidayName,
-                    BreakHours = breakStartTime.HasValue && breakEndTime.HasValue ? 
+                    BreakHours = breakStartTime.HasValue && breakEndTime.HasValue ?
                         (decimal)(breakEndTime.Value - breakStartTime.Value).TotalHours : 0
                 };
 
@@ -333,7 +381,7 @@ namespace TimesheetManagement.API.Controllers
         }
 
         // GET: api/timesheet/checkweekendholiday/datetime/{date}
-        [HttpGet("checkweekendholiday/datetime/{date}")]
+        [HttpGet("datetime/{date}")]
         [AllowAnonymous]
         public async Task<IActionResult> CheckWeekendHoliday(DateTime date)
         {
@@ -353,14 +401,14 @@ namespace TimesheetManagement.API.Controllers
         }
 
         // ============= TIMESHEET MODULE ENDPOINTS =============
-        
+
         // GET: api/timesheet/currentmonth - Default view: Current Month's timesheet
         [HttpGet("currentmonth")]
         public async Task<IActionResult> CurrentMonth()
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             var roleClaim = User.FindFirst(ClaimTypes.Role);
-            
+
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
             {
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
@@ -369,7 +417,7 @@ namespace TimesheetManagement.API.Controllers
             try
             {
                 IEnumerable<TimesheetManagement.DAL.Domain.Timesheet> timesheets;
-                
+
                 // Admin can see all users' current month timesheets, others see only their own
                 if (roleClaim?.Value == "Admin")
                 {
@@ -409,11 +457,11 @@ namespace TimesheetManagement.API.Controllers
                     CreatedDate = t.CreatedDate,
                     UpdatedDate = t.UpdatedDate
                 }).ToList();
-                
+
                 // Calculate summary for current month
                 var now = DateTime.Now;
                 var (totalHours, overtimeHours) = await _timesheetService.GetMonthlyHoursAsync(userId, now.Year, now.Month);
-                
+
                 var response = new
                 {
                     Month = now.ToString("MMMM yyyy"),
@@ -444,7 +492,7 @@ namespace TimesheetManagement.API.Controllers
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             var roleClaim = User.FindFirst(ClaimTypes.Role);
-            
+
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int currentUserId))
             {
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
@@ -465,9 +513,9 @@ namespace TimesheetManagement.API.Controllers
 
                 var timesheets = await _timesheetService.GetTimesheetsByMonthAsync(userId, targetYear, targetMonth);
                 var timesheetDtos = timesheets.Select(t => new { Id = t.Id, Date = t.Date, WorkingHours = t.WorkingHours, OvertimeHours = t.OvertimeHours, Task = t.Task, Comment = t.Comment, Category = t.Category, UserId = t.UserId, CheckInTime = t.CheckInTime, CheckOutTime = t.CheckOutTime, BreakStartTime = t.BreakStartTime, BreakEndTime = t.BreakEndTime, BreakHours = t.BreakHours, WorkLocation = t.WorkLocation, IsWeekend = t.IsWeekend, IsHoliday = t.IsHoliday, HolidayName = t.HolidayName, Status = t.Status, ApprovedBy = t.ApprovedBy, ApprovedDate = t.ApprovedDate, ApprovalComment = t.ApprovalComment, CreatedDate = t.CreatedDate, UpdatedDate = t.UpdatedDate }).ToList();
-                
+
                 var (totalHours, overtimeHours) = await _timesheetService.GetMonthlyHoursAsync(userId, targetYear, targetMonth);
-                
+
                 var response = new
                 {
                     UserId = userId,
@@ -498,7 +546,7 @@ namespace TimesheetManagement.API.Controllers
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             var roleClaim = User.FindFirst(ClaimTypes.Role);
-            
+
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int currentUserId))
             {
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
@@ -507,7 +555,7 @@ namespace TimesheetManagement.API.Controllers
             try
             {
                 IEnumerable<TimesheetManagement.DAL.Domain.Timesheet> timesheets;
-                
+
                 // Determine which user's timesheets to show
                 if (userId.HasValue)
                 {
@@ -532,12 +580,13 @@ namespace TimesheetManagement.API.Controllers
                 }
 
                 var timesheetDtos = timesheets.Select(t => new { Id = t.Id, Date = t.Date, WorkingHours = t.WorkingHours, OvertimeHours = t.OvertimeHours, Task = t.Task, Comment = t.Comment, Category = t.Category, UserId = t.UserId, CheckInTime = t.CheckInTime, CheckOutTime = t.CheckOutTime, BreakStartTime = t.BreakStartTime, BreakEndTime = t.BreakEndTime, BreakHours = t.BreakHours, WorkLocation = t.WorkLocation, IsWeekend = t.IsWeekend, IsHoliday = t.IsHoliday, HolidayName = t.HolidayName, Status = t.Status, ApprovedBy = t.ApprovedBy, ApprovedDate = t.ApprovedDate, ApprovalComment = t.ApprovalComment, CreatedDate = t.CreatedDate, UpdatedDate = t.UpdatedDate }).ToList();
-                
+
                 // Group by user if showing multiple users
-                var groupedData = userId.HasValue || roleClaim?.Value != "Admin" 
-                    ? null 
+                var groupedData = userId.HasValue || roleClaim?.Value != "Admin"
+                    ? null
                     : timesheetDtos.GroupBy(t => t.UserId)
-                                  .Select(g => new {
+                                  .Select(g => new
+                                  {
                                       UserId = g.Key,
                                       UserName = $"User {g.Key}", // TODO: Join with User table for actual name
                                       TotalHours = g.Sum(t => t.WorkingHours),
@@ -572,7 +621,7 @@ namespace TimesheetManagement.API.Controllers
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             var roleClaim = User.FindFirst(ClaimTypes.Role);
-            
+
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int currentUserId))
             {
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
@@ -593,7 +642,7 @@ namespace TimesheetManagement.API.Controllers
             try
             {
                 IEnumerable<TimesheetManagement.DAL.Domain.Timesheet> timesheets;
-                
+
                 // Determine which user's timesheets to show
                 if (userId.HasValue)
                 {
@@ -618,16 +667,17 @@ namespace TimesheetManagement.API.Controllers
                 }
 
                 var timesheetDtos = timesheets.Select(t => new { Id = t.Id, Date = t.Date, WorkingHours = t.WorkingHours, OvertimeHours = t.OvertimeHours, Task = t.Task, Comment = t.Comment, Category = t.Category, UserId = t.UserId, CheckInTime = t.CheckInTime, CheckOutTime = t.CheckOutTime, BreakStartTime = t.BreakStartTime, BreakEndTime = t.BreakEndTime, BreakHours = t.BreakHours, WorkLocation = t.WorkLocation, IsWeekend = t.IsWeekend, IsHoliday = t.IsHoliday, HolidayName = t.HolidayName, Status = t.Status, ApprovedBy = t.ApprovedBy, ApprovedDate = t.ApprovedDate, ApprovalComment = t.ApprovalComment, CreatedDate = t.CreatedDate, UpdatedDate = t.UpdatedDate }).ToList();
-                
+
                 // Calculate summary for the date range
                 var totalHours = timesheetDtos.Sum(t => t.WorkingHours);
                 var overtimeHours = timesheetDtos.Sum(t => t.OvertimeHours);
-                
+
                 // Group by user if showing multiple users
-                var userSummaries = userId.HasValue || roleClaim?.Value != "Admin" 
-                    ? null 
+                var userSummaries = userId.HasValue || roleClaim?.Value != "Admin"
+                    ? null
                     : timesheetDtos.GroupBy(t => t.UserId)
-                                  .Select(g => new {
+                                  .Select(g => new
+                                  {
                                       UserId = g.Key,
                                       UserName = $"User {g.Key}", // TODO: Join with User table for actual name
                                       TotalHours = g.Sum(t => t.WorkingHours),
@@ -670,7 +720,7 @@ namespace TimesheetManagement.API.Controllers
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             var roleClaim = User.FindFirst(ClaimTypes.Role);
-            
+
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int currentUserId))
             {
                 return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
@@ -679,7 +729,7 @@ namespace TimesheetManagement.API.Controllers
             try
             {
                 IEnumerable<TimesheetManagement.DAL.Domain.Timesheet> timesheets;
-                
+
                 // Determine which user's timesheets to show
                 if (userId.HasValue)
                 {
@@ -704,7 +754,7 @@ namespace TimesheetManagement.API.Controllers
                 }
 
                 var timesheetDtos = timesheets.Select(t => new { Id = t.Id, Date = t.Date, WorkingHours = t.WorkingHours, OvertimeHours = t.OvertimeHours, Task = t.Task, Comment = t.Comment, Category = t.Category, UserId = t.UserId, CheckInTime = t.CheckInTime, CheckOutTime = t.CheckOutTime, BreakStartTime = t.BreakStartTime, BreakEndTime = t.BreakEndTime, BreakHours = t.BreakHours, WorkLocation = t.WorkLocation, IsWeekend = t.IsWeekend, IsHoliday = t.IsHoliday, HolidayName = t.HolidayName, Status = t.Status, ApprovedBy = t.ApprovedBy, ApprovedDate = t.ApprovedDate, ApprovalComment = t.ApprovalComment, CreatedDate = t.CreatedDate, UpdatedDate = t.UpdatedDate }).ToList();
-                
+
                 // Get date information
                 var isWeekend = await _timesheetService.IsWeekendAsync(date);
                 var (isHoliday, holidayName) = await _timesheetService.IsHolidayAsync(date);
@@ -856,56 +906,56 @@ namespace TimesheetManagement.API.Controllers
             return await GetTimesheetSummary(startDate, endDate);
         }
 
-        // GET: api/timesheet/checkWeekendHoliday/string
-        [HttpGet("checkWeekendHoliday/string")]
-        public async Task<IActionResult> CheckWeekendHoliday(string date)
-        {
-            try
-            {
-                if (!DateTime.TryParse(date, out DateTime checkDate))
-                {
-                    return CustomResult("Invalid date format", HttpStatusCode.BadRequest);
-                }
 
-                var isWeekend = await _timesheetService.IsWeekendAsync(checkDate);
-                var (isHoliday, holidayName) = await _timesheetService.IsHolidayAsync(checkDate);
 
-                var response = new
-                {
-                    Date = checkDate.ToString("yyyy-MM-dd"),
-                    IsWeekend = isWeekend,
-                    IsHoliday = isHoliday,
-                    HolidayName = holidayName,
-                    IsWorkingDay = !isWeekend && !isHoliday
-                };
+        // Fix for CS0165: Use of unassigned local variable 'parsedBreakStart' and 'parsedBreakEnd'
+        // The variables 'parsedBreakStart' and 'parsedBreakEnd' must be declared before use in the TryParse pattern.
 
-                return CustomResult(response);
-            }
-            catch (Exception ex)
-            {
-                return CustomResult($"Error checking date info: {ex.Message}", HttpStatusCode.InternalServerError);
-            }
-        }
-
-        // GET: api/timesheet/calculateHours/string
-        [HttpGet("calculateHours/string")]
-        public async Task<IActionResult> CalculateHours(string date, string checkInTime, string checkOutTime, string? breakStartTime = null, string? breakEndTime = null)
+        [HttpGet("calculatehours")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CalculateHoursFromQuery([FromQuery] string date, [FromQuery] string checkIn, [FromQuery] string checkOut, [FromQuery] string? breakStart = null, [FromQuery] string? breakEnd = null)
         {
             try
             {
                 if (!DateTime.TryParse(date, out DateTime workDate))
                 {
-                    return CustomResult("Invalid date format", HttpStatusCode.BadRequest);
+                    return CustomResult("Invalid date format. Please use YYYY-MM-DD format.", HttpStatusCode.BadRequest);
                 }
 
-                if (!TimeOnly.TryParse(checkInTime, out TimeOnly checkIn) || !TimeOnly.TryParse(checkOutTime, out TimeOnly checkOut))
+                if (!TimeOnly.TryParse(checkIn, out TimeOnly checkInTime))
                 {
-                    return CustomResult("Invalid time format", HttpStatusCode.BadRequest);
+                    return CustomResult("Invalid check-in time format. Please use HH:mm format.", HttpStatusCode.BadRequest);
                 }
 
-                var calculatedHours = await _timesheetService.CalculateWorkingHoursWithDetailsAsync(workDate, checkIn, checkOut, 
-                    TimeOnly.TryParse(breakStartTime, out TimeOnly breakStart) ? breakStart : null,
-                    TimeOnly.TryParse(breakEndTime, out TimeOnly breakEnd) ? breakEnd : null);
+                if (!TimeOnly.TryParse(checkOut, out TimeOnly checkOutTime))
+                {
+                    return CustomResult("Invalid check-out time format. Please use HH:mm format.", HttpStatusCode.BadRequest);
+                }
+
+                TimeOnly? breakStartTime = null;
+                TimeOnly? breakEndTime = null;
+
+                TimeOnly parsedBreakStart;
+                if (!string.IsNullOrEmpty(breakStart))
+                {
+                    if (!TimeOnly.TryParse(breakStart, out parsedBreakStart))
+                    {
+                        return CustomResult("Invalid break start time format. Please use HH:mm format.", HttpStatusCode.BadRequest);
+                    }
+                    breakStartTime = parsedBreakStart;
+                }
+
+                TimeOnly parsedBreakEnd;
+                if (!string.IsNullOrEmpty(breakEnd))
+                {
+                    if (!TimeOnly.TryParse(breakEnd, out parsedBreakEnd))
+                    {
+                        return CustomResult("Invalid break end time format. Please use HH:mm format.", HttpStatusCode.BadRequest);
+                    }
+                    breakEndTime = parsedBreakEnd;
+                }
+
+                var calculatedHours = await _timesheetService.CalculateWorkingHoursWithDetailsAsync(workDate, checkInTime, checkOutTime, breakStartTime, breakEndTime);
 
                 return CustomResult(calculatedHours);
             }
@@ -915,4 +965,4 @@ namespace TimesheetManagement.API.Controllers
             }
         }
     }
-} 
+    } 

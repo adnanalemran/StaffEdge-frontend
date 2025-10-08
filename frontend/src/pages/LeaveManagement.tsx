@@ -4,6 +4,9 @@ import PageMeta from '../components/common/PageMeta';
 import DataTable from '../components/common/DataTable';
 import { Modal } from '../components/common/Modal';
 import { leaveService, Leave, CreateLeave, UpdateLeave } from '../services/leaveService';
+import Button from '../components/ui/button/Button';
+import { FiTrash2 } from 'react-icons/fi';
+import Switch from '../components/form/switch/Switch';
 
 interface ApiError extends Error {
   response?: {
@@ -27,7 +30,7 @@ const LeaveManagement: React.FC = () => {
   const [selectedLeave, setSelectedLeave] = useState<Leave | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [notification, setNotification] = useState<{ type: 'success' | 'error', message: string } | null>(null);
-  
+
   const queryClient = useQueryClient();
 
   // Show notification
@@ -59,7 +62,7 @@ const LeaveManagement: React.FC = () => {
 
   // Update leave mutation
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: UpdateLeave }) => 
+    mutationFn: ({ id, data }: { id: number; data: UpdateLeave }) =>
       leaveService.updateLeave(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leaves'] });
@@ -92,7 +95,7 @@ const LeaveManagement: React.FC = () => {
 
   // Toggle status mutation
   const toggleStatusMutation = useMutation({
-    mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) => 
+    mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) =>
       leaveService.toggleLeaveStatus(id, isActive),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leaves'] });
@@ -122,27 +125,12 @@ const LeaveManagement: React.FC = () => {
   // Define table columns
   const columns = useMemo(() => [
     {
-      key: 'name',
+      key: 'name' as const,
       header: 'Name',
-      render: (_: unknown, row: Leave) => (
-        <div className="flex items-center">
-          {row.color && (
-            <div 
-              className="w-4 h-4 rounded-full mr-3" 
-              style={{ backgroundColor: row.color }}
-            ></div>
-          )}
-          <div>
-            <div className="text-sm font-medium text-gray-900 dark:text-white">
-              {row.name}
-            </div>
-            {row.description && (
-              <div className="text-sm text-gray-500 dark:text-gray-400">
-                {row.description}
-              </div>
-            )}
-          </div>
-        </div>
+      render: (_value: unknown, holiday: Leave) => (
+        <>
+          {holiday.name}
+        </>
       )
     },
     {
@@ -170,47 +158,40 @@ const LeaveManagement: React.FC = () => {
       )
     },
     {
-      key: 'status',
+      key: 'isActive' as const,
       header: 'Status',
-      render: (_: unknown, row: Leave) => (
-        <span 
-          className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-            row.isActive 
-              ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' 
-              : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-          }`}
-        >
-          {row.isActive ? 'Active' : 'Inactive'}
-        </span>
+      render: (_value: unknown,  row: Leave) => (
+        <Switch
+          label=""
+          defaultChecked={row.isActive}
+          onChange={() => handleToggleStatus(row)}
+          color="blue"
+        />
       )
     },
+    
     {
-      key: 'actions',
+      key: 'actions' as const,
       header: 'Actions',
-      render: (_: unknown, row: Leave) => (
-        <div className="flex space-x-2">
-          <button
+      render: (_value: unknown, row: Leave) => (
+        <div className="flex items-center gap-2">
+          <Button
             onClick={() => handleEdit(row)}
-            className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 text-sm font-medium"
-          >
-            Edit
-          </button>
-          <button
-            onClick={() => handleToggleStatus(row)}
-            className={`text-sm font-medium ${
-              row.isActive 
-                ? 'text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300'
-                : 'text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300'
-            }`}
-          >
-            {row.isActive ? 'Deactivate' : 'Activate'}
-          </button>
-          <button
+            variant='outline'
+            size='sm'
+          >Edit
+
+          </Button>
+
+          <Button
             onClick={() => handleDelete(row)}
-            className="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 text-sm font-medium"
+            size='sm'
+            variant='danger'
           >
+            <FiTrash2 />
             Delete
-          </button>
+
+          </Button>
         </div>
       )
     }
@@ -230,15 +211,14 @@ const LeaveManagement: React.FC = () => {
         title="Leave Management | Admin Dashboard"
         description="Manage leave categories and settings"
       />
-      
-      
+
+
       {/* Notification */}
       {notification && (
-        <div className={`mb-4 p-4 rounded-md ${
-          notification.type === 'success' 
-            ? 'bg-green-50 text-green-800 border border-green-200' 
+        <div className={`mb-4 p-4 rounded-md ${notification.type === 'success'
+            ? 'bg-green-50 text-green-800 border border-green-200'
             : 'bg-red-50 text-red-800 border border-red-200'
-        }`}>
+          }`}>
           <div className="flex">
             <div className="flex-shrink-0">
               {notification.type === 'success' ? (
@@ -260,11 +240,10 @@ const LeaveManagement: React.FC = () => {
               <div className="-mx-1.5 -my-1.5">
                 <button
                   onClick={() => setNotification(null)}
-                  className={`inline-flex rounded-md p-1.5 focus:outline-none focus:ring-2 focus:ring-offset-2 ${
-                    notification.type === 'success'
+                  className={`inline-flex rounded-md p-1.5 focus:outline-none focus:ring-2 focus:ring-offset-2 ${notification.type === 'success'
                       ? 'text-green-500 hover:bg-green-100 focus:ring-green-600'
                       : 'text-red-500 hover:bg-red-100 focus:ring-red-600'
-                  }`}
+                    }`}
                 >
                   <span className="sr-only">Dismiss</span>
                   <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -276,7 +255,7 @@ const LeaveManagement: React.FC = () => {
           </div>
         </div>
       )}
-      
+
       <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
         {/* Header */}
         <div className="flex justify-between items-center mb-6">
@@ -328,7 +307,7 @@ const LeaveManagement: React.FC = () => {
           setIsEditModalOpen(false);
           setSelectedLeave(null);
         }}
-        onSubmit={(data) => 
+        onSubmit={(data) =>
           selectedLeave && updateMutation.mutate({ id: selectedLeave.id, data })
         }
         leave={selectedLeave}
@@ -388,7 +367,7 @@ const CreateLeaveModal: React.FC<{
       <Modal.Header onClose={handleClose}>
         <Modal.Title>Create Leave Category</Modal.Title>
       </Modal.Header>
-      
+
       <Modal.Body>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -450,8 +429,8 @@ const CreateLeaveModal: React.FC<{
               type="checkbox"
               id="isCarryForward"
               checked={formData.isCarryForward}
-              onChange={(e) => setFormData({ 
-                ...formData, 
+              onChange={(e) => setFormData({
+                ...formData,
                 isCarryForward: e.target.checked,
                 maxCarryForwardDays: e.target.checked ? formData.maxCarryForwardDays : 0
               })}
@@ -544,7 +523,7 @@ const EditLeaveModal: React.FC<{
       <Modal.Header onClose={onClose}>
         <Modal.Title>Edit Leave Category</Modal.Title>
       </Modal.Header>
-      
+
       <Modal.Body>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -617,8 +596,8 @@ const EditLeaveModal: React.FC<{
               type="checkbox"
               id="editIsCarryForward"
               checked={formData.isCarryForward}
-              onChange={(e) => setFormData({ 
-                ...formData, 
+              onChange={(e) => setFormData({
+                ...formData,
                 isCarryForward: e.target.checked,
                 maxCarryForwardDays: e.target.checked ? formData.maxCarryForwardDays : 0
               })}
@@ -682,7 +661,7 @@ const DeleteConfirmationModal: React.FC<{
       <Modal.Header onClose={onClose}>
         <Modal.Title>Delete Leave Category</Modal.Title>
       </Modal.Header>
-      
+
       <Modal.Body>
         <p className="text-sm text-gray-600 dark:text-gray-400">
           Are you sure you want to delete "{leaveName}"? This action cannot be undone.

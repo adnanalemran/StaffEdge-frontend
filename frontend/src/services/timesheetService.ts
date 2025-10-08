@@ -205,26 +205,59 @@ export const timesheetService = {
   },
 
   checkWeekendHoliday: async (date: string): Promise<ApiResponse<WeekendHolidayInfo>> => {
-    const response = await http.get(`/timesheet/checkweekendholiday/${date}`);
+    const response = await http.get(`/timesheet/checkweekendholiday/datetime/${date}`);
     return response.data;
-  },
+    },
 
-  calculateHours: async (
+    calculateHours: async (
     date: string,
     checkIn?: string,
     checkOut?: string,
     breakStart?: string,
     breakEnd?: string
-  ): Promise<ApiResponse<HourCalculation>> => {
-    const params = new URLSearchParams({ date });
-    if (checkIn) params.append('checkIn', checkIn);
-    if (checkOut) params.append('checkOut', checkOut);
-    if (breakStart) params.append('breakStart', breakStart);
-    if (breakEnd) params.append('breakEnd', breakEnd);
+    ): Promise<HourCalculation> => {
+    // Get weekend/holiday info
+    const weekendHolidayInfo = await timesheetService.checkWeekendHoliday(date);
+    
+    // Initialize calculation
+    const calculation: HourCalculation = {
+      workingHours: 0,
+      overtimeHours: 0,
+      regularHours: 0,
+      breakHours: 0,
+      isWeekend: weekendHolidayInfo.data.isWeekend,
+      isHoliday: weekendHolidayInfo.data.isHoliday,
+      holidayName: weekendHolidayInfo.data.holidayName
+    };
 
-    const response = await http.get(`/timesheet/calculatehours?${params.toString()}`);
-    return response.data;
-  },
+    if (!checkIn || !checkOut) {
+      return calculation;
+    }
+
+    // Calculate total hours between check-in and check-out
+    const checkInTime = new Date(`${date}T${checkIn}`);
+    const checkOutTime = new Date(`${date}T${checkOut}`);
+    let totalMinutes = (checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60);
+
+    // Calculate break hours if both break times are provided
+    if (breakStart && breakEnd) {
+      const breakStartTime = new Date(`${date}T${breakStart}`);
+      const breakEndTime = new Date(`${date}T${breakEnd}`);
+      calculation.breakHours = (breakEndTime.getTime() - breakStartTime.getTime()) / (1000 * 60 * 60);
+      totalMinutes -= calculation.breakHours * 60;
+    }
+
+    // Convert minutes to hours
+    const totalHours = totalMinutes / 60;
+    
+    // Regular working hours is 8
+    calculation.workingHours = totalHours;
+    calculation.regularHours = Math.min(totalHours, 8);
+    calculation.overtimeHours = Math.max(0, totalHours - 8);
+
+    return calculation;
+    },
+
 
   // Main CRUD operations
   getAllTimesheets: async (): Promise<ApiResponse<TimesheetData[]>> => {
@@ -339,7 +372,7 @@ export const timesheetService = {
 
   // Report endpoints
   getTimesheetReports: async (startDate: string, endDate: string): Promise<ApiResponse<TimesheetReport[]>> => {
-    const response = await http.get(`/timesheet/getall?startDate=${startDate}&endDate=${endDate}`);
+    const response = await http.get(`/timesheet/GetByToken?startDate=${startDate}&endDate=${endDate}`);
     return response.data;
   },
 

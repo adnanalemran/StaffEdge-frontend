@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import TimePicker from 'react-time-picker';
 import { timesheetService, CreateTimesheetRequest, Category } from '../../services/timesheetService';
 import { useTimesheetNotifications } from '../../context/NotificationContext';
 import '../../styles/timepicker.css';
+import DatePicker from '../../components/form/date-picker';
+import { TimeIcon } from '../../icons';
+import Input from '../../components/form/input/InputField';
+import Label from '../../components/form/Label';
+import TextArea from '../../components/form/input/TextArea';
+import PageMeta from '../../components/common/PageMeta';
+import PageBreadcrumb from '../../components/common/PageBreadCrumb';
 
 const TimesheetCreate: React.FC = () => {
   const navigate = useNavigate();
@@ -38,34 +44,53 @@ const TimesheetCreate: React.FC = () => {
   });
 
   // Calculate hours when times change
-  const { data: calculatedHours } = useQuery({
-    queryKey: ['calculateHours', formData.date, formData.checkInTime, formData.checkOutTime, formData.breakStartTime, formData.breakEndTime],
-    queryFn: () => timesheetService.calculateHours(
-      formData.date,
-      formData.checkInTime,
-      formData.checkOutTime,
-      formData.breakStartTime,
-      formData.breakEndTime
-    ),
-    enabled: !!(formData.date && formData.checkInTime && formData.checkOutTime)
-  });
+  // Function to calculate hours
+  const calculateHours = () => {
+    if (!formData.checkInTime || !formData.checkOutTime) return null;
 
-  // Update working hours when calculation is done
-  useEffect(() => {
-    if (calculatedHours?.data?.workingHours) {
-      setFormData(prev => ({
-        ...prev,
-        workingHours: calculatedHours.data.workingHours
-      }));
+    const getMinutes = (timeStr: string) => {
+      const [hours, minutes] = timeStr.split(':').map(Number);
+      return hours * 60 + minutes;
+    };
+
+    const checkIn = getMinutes(formData.checkInTime);
+    const checkOut = getMinutes(formData.checkOutTime);
+    let breakTime = 0;
+
+    if (formData.breakStartTime && formData.breakEndTime) {
+      const breakStart = getMinutes(formData.breakStartTime);
+      const breakEnd = getMinutes(formData.breakEndTime);
+      breakTime = breakEnd - breakStart;
     }
-  }, [calculatedHours]);
+
+    let totalMinutes = checkOut - checkIn - breakTime;
+    if (totalMinutes < 0) totalMinutes += 24 * 60; // Handle overnight shifts
+
+    const workingHours = Math.round((totalMinutes / 60) * 100) / 100;
+    const overtimeHours = Math.max(0, workingHours - 8);
+
+    return {
+      workingHours,
+      overtimeHours
+    };
+  };
+
+  // Calculate hours whenever time inputs change
+  useEffect(() => {
+    const hours = calculateHours();
+    if (hours) {
+      handleInputChange('workingHours', hours.workingHours);
+    }
+  }, [formData.checkInTime, formData.checkOutTime, formData.breakStartTime, formData.breakEndTime]);
+
+ 
 
   const createMutation = useMutation({
     mutationFn: (data: CreateTimesheetRequest) => timesheetService.createTimesheet(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['timesheets'] });
       notifyTimesheetCreated(formData.date);
-      navigate('/timesheet');
+      navigate('/timesheet/my-reports');
     },
     onError: (error: unknown) => {
       console.error('Failed to create timesheet:', error);
@@ -91,13 +116,13 @@ const TimesheetCreate: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Basic validation
     const newErrors: Record<string, string> = {};
     if (!formData.task.trim()) newErrors.task = 'Task is required';
     if (!formData.date) newErrors.date = 'Date is required';
     if (formData.workingHours <= 0) newErrors.workingHours = 'Working hours must be greater than 0';
-    
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -112,26 +137,11 @@ const TimesheetCreate: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 py-6">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center">
-            <button
-              onClick={handleCancel}
-              className="mr-4 text-gray-400 hover:text-gray-600"
-            >
-              <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Add New Timesheet Entry</h1>
-              <p className="mt-1 text-sm text-gray-500">
-                Create a new timesheet entry for your work hours and tasks
-              </p>
-            </div>
-          </div>
-        </div>
+      <PageMeta
+        title="EmPowerForm Elements Dashboard | TailAdmin - EmPowerAdmin Dashboard Template"
+        description="This is EmPowerForm Elements  Dashboard page for TailAdmin - EmPowerTailwind CSS Admin Dashboard Template"
+      />
+      <PageBreadcrumb pageTitle="Add Timesheet Entry" />
 
         {/* Form */}
         <div className="bg-white shadow rounded-lg">
@@ -139,19 +149,23 @@ const TimesheetCreate: React.FC = () => {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               {/* Date */}
               <div className="sm:col-span-2">
-                <label htmlFor="date" className="block text-sm font-medium text-gray-700">
-                  Date
-                </label>
-                <input
-                  type="date"
-                  id="date"
-                  value={formData.date}
-                  onChange={(e) => handleInputChange('date', e.target.value)}
-                  className={`mt-1 block w-full border rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm ${
-                    errors.date ? 'border-red-300' : 'border-gray-300'
-                  }`}
+
+                <DatePicker
+                  id="date-picker"
+                  label="Date *"
+                  placeholder="Select a date"
+                  value={new Date(formData.date)}
+                  onChange={(date: Date | null) => {
+                    if (date) {
+                      handleInputChange('date', date.toISOString().split('T')[0]);
+                    }
+                  }}
                 />
+
+
                 {errors.date && <p className="mt-1 text-sm text-red-600">{errors.date}</p>}
+
+
                 {dateInfo?.data && (
                   <div className="mt-2 flex space-x-2">
                     {dateInfo.data.isWeekend && (
@@ -170,18 +184,12 @@ const TimesheetCreate: React.FC = () => {
 
               {/* Task */}
               <div className="sm:col-span-2">
-                <label htmlFor="task" className="block text-sm font-medium text-gray-700">
-                  Task Description *
-                </label>
-                <textarea
-                  id="task"
-                  rows={4}
+                <Label htmlFor="task">Task Description *</Label>
+                <TextArea
+                  rows={3}
                   value={formData.task}
-                  onChange={(e) => handleInputChange('task', e.target.value)}
-                  placeholder="Describe what you worked on..."
-                  className={`mt-1 block w-full border rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm ${
-                    errors.task ? 'border-red-300' : 'border-gray-300'
-                  }`}
+                  onChange={(value) => handleInputChange('task', value)}
+                  placeholder="Any additional notes or comments..."
                 />
                 {errors.task && <p className="mt-1 text-sm text-red-600">{errors.task}</p>}
               </div>
@@ -222,29 +230,21 @@ const TimesheetCreate: React.FC = () => {
 
               {/* Time inputs */}
               <div>
-                <label htmlFor="checkInTime" className="block text-sm font-medium text-gray-700">
-                  Check In Time
-                </label>
-                <div className="mt-1">
-                  <TimePicker
-                    onChange={(value) => handleInputChange('checkInTime', value || '')}
+                <Label htmlFor="tm">Check In Time</Label>
+
+                <div className="relative">
+                  <Input
+                    type="time"
+                    id="tm"
+                    name="tm"
                     value={formData.checkInTime}
-                    format="HH:mm"
-                    clearIcon={
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    }
-                    clockIcon={
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    }
-                    className="react-time-picker"
-                    disableClock={false}
-                    locale="en-US"
+                    onChange={(e) => handleInputChange('checkInTime', e.target.value)}
                   />
+                  <span className="absolute text-gray-500 -translate-y-1/2 pointer-events-none right-3 top-1/2 dark:text-gray-400">
+                    <TimeIcon className="size-6" />
+                  </span>
                 </div>
+
                 <div className="time-quick-actions">
                   <button
                     type="button"
@@ -270,28 +270,18 @@ const TimesheetCreate: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label htmlFor="checkOutTime" className="block text-sm font-medium text-gray-700">
-                  Check Out Time
-                </label>
-                <div className="mt-1">
-                  <TimePicker
-                    onChange={(value) => handleInputChange('checkOutTime', value || '')}
+                <Label htmlFor="checkOutTime">Check Out Time</Label>
+                <div className="relative">
+                  <Input
+                    type="time"
+                    id="checkOutTime"
+                    name="checkOutTime"
                     value={formData.checkOutTime}
-                    format="HH:mm"
-                    clearIcon={
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    }
-                    clockIcon={
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    }
-                    className="react-time-picker"
-                    disableClock={false}
-                    locale="en-US"
+                    onChange={(e) => handleInputChange('checkOutTime', e.target.value)}
                   />
+                  <span className="absolute text-gray-500 -translate-y-1/2 pointer-events-none right-3 top-1/2 dark:text-gray-400">
+                    <TimeIcon className="size-6" />
+                  </span>
                 </div>
                 <div className="time-quick-actions">
                   <button
@@ -320,29 +310,19 @@ const TimesheetCreate: React.FC = () => {
 
               {/* Break times */}
               <div>
-                <label htmlFor="breakStartTime" className="block text-sm font-medium text-gray-700">
-                  Break Start Time
-                  <span className="text-gray-400 text-xs ml-1">(Optional)</span>
-                </label>
-                <div className="mt-1">
-                  <TimePicker
-                    onChange={(value) => handleInputChange('breakStartTime', value || '')}
+                <Label htmlFor="breakStartTime">Break Start Time   <span className="text-gray-400 text-xs ml-1">(Optional)</span></Label>
+
+                <div className="relative">
+                  <Input
+                    type="time"
+                    id="breakStartTime"
+                    name="breakStartTime"
                     value={formData.breakStartTime}
-                    format="HH:mm"
-                    clearIcon={
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    }
-                    clockIcon={
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    }
-                    className="react-time-picker"
-                    disableClock={false}
-                    locale="en-US"
+                    onChange={(e) => handleInputChange('breakStartTime', e.target.value)}
                   />
+                  <span className="absolute text-gray-500 -translate-y-1/2 pointer-events-none right-3 top-1/2 dark:text-gray-400">
+                    <TimeIcon className="size-6" />
+                  </span>
                 </div>
                 <div className="time-quick-actions">
                   <button
@@ -362,29 +342,18 @@ const TimesheetCreate: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label htmlFor="breakEndTime" className="block text-sm font-medium text-gray-700">
-                  Break End Time
-                  <span className="text-gray-400 text-xs ml-1">(Optional)</span>
-                </label>
-                <div className="mt-1">
-                  <TimePicker
-                    onChange={(value) => handleInputChange('breakEndTime', value || '')}
+                <Label htmlFor="breakEndTime">Break End Time   <span className="text-gray-400 text-xs ml-1">(Optional)</span></Label>
+                <div className="relative">
+                  <Input
+                    type="time"
+                    id="breakEndTime"
+                    name="breakEndTime"
                     value={formData.breakEndTime}
-                    format="HH:mm"
-                    clearIcon={
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    }
-                    clockIcon={
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    }
-                    className="react-time-picker"
-                    disableClock={false}
-                    locale="en-US"
+                    onChange={(e) => handleInputChange('breakEndTime', e.target.value)}
                   />
+                  <span className="absolute text-gray-500 -translate-y-1/2 pointer-events-none right-3 top-1/2 dark:text-gray-400">
+                    <TimeIcon className="size-6" />
+                  </span>
                 </div>
                 <div className="time-quick-actions">
                   <button
@@ -406,44 +375,29 @@ const TimesheetCreate: React.FC = () => {
 
               {/* Working Hours */}
               <div className="sm:col-span-2">
-                <label htmlFor="workingHours" className="block text-sm font-medium text-gray-700">
-                  Working Hours *
-                </label>
-                <input
+                <Label htmlFor="workingHours">Working Hours *</Label>
+                <Input
                   type="number"
-                  step="0.5"
                   min="0"
                   max="24"
                   id="workingHours"
+                  disabled
                   value={formData.workingHours}
                   onChange={(e) => handleInputChange('workingHours', parseFloat(e.target.value))}
-                  className={`mt-1 block w-full border rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm ${
-                    errors.workingHours ? 'border-red-300' : 'border-gray-300'
-                  }`}
                 />
                 {errors.workingHours && <p className="mt-1 text-sm text-red-600">{errors.workingHours}</p>}
-                {calculatedHours?.data && (
-                  <p className="mt-1 text-sm text-gray-600">
-                    Calculated: {calculatedHours.data.workingHours}h 
-                    {calculatedHours.data.overtimeHours > 0 && (
-                      <span className="text-amber-600"> (+{calculatedHours.data.overtimeHours}h OT)</span>
-                    )}
-                  </p>
-                )}
+                 
               </div>
 
-              {/* Comment */}
+
               <div className="sm:col-span-2">
-                <label htmlFor="comment" className="block text-sm font-medium text-gray-700">
-                  Additional Comments
-                </label>
-                <textarea
+                <Label htmlFor="comment">Additional Comments   <span className="text-gray-400 text-xs ml-1">(Optional)</span></Label>
+                <TextArea
                   id="comment"
                   rows={3}
                   value={formData.comment}
-                  onChange={(e) => handleInputChange('comment', e.target.value)}
+                  onChange={(value) => handleInputChange('comment', value)}
                   placeholder="Any additional notes or comments..."
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
               </div>
             </div>
@@ -468,8 +422,10 @@ const TimesheetCreate: React.FC = () => {
           </form>
         </div>
       </div>
-    </div>
+     
   );
 };
+
+
 
 export default TimesheetCreate;

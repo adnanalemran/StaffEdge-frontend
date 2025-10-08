@@ -3,6 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import { timesheetService, TimesheetReport, Status } from '../../services/timesheetService';
 import useAuth from '../../hooks/useAuth';
 import { Link } from 'react-router';
+import { Table } from '../../components/ui/table';
+import DataTable from '../../components/common/DataTable';
+import { head } from 'lodash';
+import SummaryCards from './status/SummaryCards';
+import Input from '../../components/form/input/InputField';
+import Label from '../../components/form/Label';
+import moment from 'moment';
+import Button from '../../components/ui/button/Button';
+import { FiTrash2 } from 'react-icons/fi';
 
 const TimesheetReports: React.FC = () => {
   const { getRole } = useAuth();
@@ -47,13 +56,114 @@ const TimesheetReports: React.FC = () => {
     );
   }
 
+
+
+  const columns = [
+    {
+      key: 'date' as const,
+      header: 'Date',
+      render: (_value: unknown, row: TimesheetReport) => moment(row.date).format('DD/MM/YYYY')
+    },
+    {
+      key: 'task' as const,
+      header: 'Task',
+      render: (_value: unknown, row: TimesheetReport) => (
+        <div className="max-w-xs truncate">{row.task}</div>
+      )
+    },
+    // {
+    //   key: 'category' as const,
+    //   header: 'Category',
+    //   render: (_value: unknown, row: TimesheetReport) => (
+    //     <div className="max-w-xs truncate">{row.category}</div>
+    //   )
+    // },
+    {
+      key: 'workingHours' as const,
+      header: 'Hours',
+      render: (_value: unknown, row: TimesheetReport) => (
+        <div className="max-w-xs truncate">{row.workingHours} Hr</div>
+      )
+    },
+    {
+      key: 'checkInOut' as const,
+      header: 'Check In/Out',
+      render: (_value: unknown, row: TimesheetReport) => (
+        <>
+          {row.checkInTime && row.checkOutTime ? (
+            <div>
+              <div>{moment(row.checkInTime, 'HH:mm').format('LT')} - {moment(row.checkOutTime, 'HH:mm').format('LT')}</div>
+              {row.breakStartTime && row.breakEndTime && (
+                <div className="text-xs text-gray-400">
+                  Break: {moment(row.breakStartTime, 'HH:mm').format('LT')} - {moment(row.breakEndTime, 'HH:mm').format('LT')}
+                </div>
+              )}
+            </div>
+          ) : (
+            '-'
+          )}
+        </>
+      )
+    },
+    {
+      key: 'status' as const,
+      header: 'Status',
+      render: (_value: unknown, row: TimesheetReport) => (
+        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.status === Status.Approved ? 'bg-green-100 text-green-800' :
+          row.status === Status.Submitted ? 'bg-yellow-100 text-yellow-800' :
+            row.status === Status.Rejected ? 'bg-red-100 text-red-800' :
+              'bg-gray-100 text-gray-800'
+          }`}>
+          {row.status === Status.Approved ? 'Approved' :
+            row.status === Status.Submitted ? 'Submitted' :
+              row.status === Status.Rejected ? 'Rejected' :
+                row.status === Status.Draft ? 'Draft' : 'Revised'}
+        </span>
+      )
+    },
+    {
+      key: 'workLocation' as const,
+      header: 'Location',
+      render: (_value: unknown, row: TimesheetReport) => (
+        <div className="max-w-xs truncate">{row.workLocation || '-'}</div>
+      )
+    }
+    ,{
+      key: 'Action ' as const,
+      header: 'Action',
+      render: (_value: unknown, row: TimesheetReport) => (
+          <div className="flex items-center gap-2">
+          <Button
+          disabled
+            // onClick={() => handleEdit(row)}
+            variant='outline'
+            size='sm'
+          >Edit
+
+          </Button>
+
+          <Button
+            // onClick={() => handleDelete(row)}
+            size='sm'
+            variant='danger'
+            disabled
+          >
+            <FiTrash2 />
+            Delete
+
+          </Button>
+        </div>
+      )
+    }
+  ];
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="bg-white shadow rounded-lg p-6">
         <div className="flex justify-between items-center">
           <h1 className="text-2xl font-bold text-gray-900">
-            {isAdmin ? 'All Timesheet Reports' : 'My Timesheet Reports'}
+            My Timesheet Reports
           </h1>
           <Link
             to="/timesheet/create"
@@ -67,10 +177,10 @@ const TimesheetReports: React.FC = () => {
         {/* Date Range Filter */}
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="startDate" className="block text-sm font-medium text-gray-700">
+            <Label htmlFor="startDate" className="block text-sm font-medium text-gray-700">
               Start Date
-            </label>
-            <input
+            </Label>
+            <Input
               type="date"
               id="startDate"
               value={dateRange.startDate}
@@ -79,10 +189,10 @@ const TimesheetReports: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="endDate" className="block text-sm font-medium text-gray-700">
+            <Label htmlFor="endDate" className="block text-sm font-medium text-gray-700">
               End Date
-            </label>
-            <input
+            </Label>
+            <Input
               type="date"
               id="endDate"
               value={dateRange.endDate}
@@ -91,208 +201,14 @@ const TimesheetReports: React.FC = () => {
             />
           </div>
         </div>
+        <div className="  py-5 ">
+          <DataTable pagination={true} searchable={true} emptyMessage="No timesheet entries found. Get started by creating your first timesheet entry." data={reportData?.data ?? []} columns={columns} />
+        </div>
       </div>
 
-      {/* Summary Cards */}
-      {summaryData?.data && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div className="bg-white overflow-hidden shadow rounded-lg">
-            <div className="p-5">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <svg className="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div className="ml-5 w-0 flex-1">
-                  <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">Total Hours</dt>
-                    <dd className="text-lg font-medium text-gray-900">{summaryData.data.totalHours}h</dd>
-                  </dl>
-                </div>
-              </div>
-            </div>
-          </div>
+      {/* Summary Cards
+      <SummaryCards data={summaryData?.data} /> */}
 
-          <div className="bg-white overflow-hidden shadow rounded-lg">
-            <div className="p-5">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <svg className="h-6 w-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                </div>
-                <div className="ml-5 w-0 flex-1">
-                  <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">Overtime Hours</dt>
-                    <dd className="text-lg font-medium text-gray-900">{summaryData.data.overtimeHours}h</dd>
-                  </dl>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white overflow-hidden shadow rounded-lg">
-            <div className="p-5">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <svg className="h-6 w-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div className="ml-5 w-0 flex-1">
-                  <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">Working Days</dt>
-                    <dd className="text-lg font-medium text-gray-900">{summaryData.data.workingDays}</dd>
-                  </dl>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white overflow-hidden shadow rounded-lg">
-            <div className="p-5">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <svg className="h-6 w-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                  </svg>
-                </div>
-                <div className="ml-5 w-0 flex-1">
-                  <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">Avg Hours/Day</dt>
-                    <dd className="text-lg font-medium text-gray-900">{summaryData.data.averageHoursPerDay}h</dd>
-                  </dl>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Detailed Report Table */}
-      <div className="bg-white shadow overflow-hidden sm:rounded-md">
-        <div className="px-4 py-5 sm:px-6">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">
-            {isAdmin ? 'All Employee Timesheet Reports' : 'My Detailed Timesheet Report'}
-          </h3>
-          <p className="mt-1 max-w-2xl text-sm text-gray-500">
-            {isAdmin
-              ? 'Complete breakdown of all employee timesheet entries for the selected date range.'
-              : 'Complete breakdown of your timesheet entries for the selected date range.'
-            }
-          </p>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Date
-                </th>
-                {isAdmin && (
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Employee
-                  </th>
-                )}
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Task
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Category
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Hours
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Check In/Out
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Location
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {reportData?.data?.map((report: TimesheetReport) => (
-                <tr key={report.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {new Date(report.date).toLocaleDateString()}
-                  </td>
-                  {isAdmin && (
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      <div className="font-medium">
-                        {report.user?.userName || `User ${report.userId}`}
-                      </div>
-                    </td>
-                  )}
-                  <td className="px-6 py-4 text-sm text-gray-900">
-                    <div className="max-w-xs truncate" title={report.task}>
-                      {report.task}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${report.category === 2 ? 'bg-green-100 text-green-800' :
-                        report.category === 1 ? 'bg-red-100 text-red-800' :
-                          report.category === 3 ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-gray-100 text-gray-800'
-                      }`}>
-                      {report.category === 2 ? 'Present' :
-                        report.category === 1 ? 'Absent' :
-                          report.category === 3 ? 'Leave' :
-                            'Other'}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {report.workingHours}h
-                    {report.overtimeHours > 0 && (
-                      <span className="text-amber-600 ml-1">(+{report.overtimeHours}h OT)</span>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {report.checkInTime && report.checkOutTime ? (
-                      <div>
-                        <div>{report.checkInTime} - {report.checkOutTime}</div>
-                        {report.breakStartTime && report.breakEndTime && (
-                          <div className="text-xs text-gray-400">
-                            Break: {report.breakStartTime} - {report.breakEndTime}
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      '-'
-                    )}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${report.status === Status.Approved ? 'bg-green-100 text-green-800' :
-                        report.status === Status.Submitted ? 'bg-yellow-100 text-yellow-800' :
-                          report.status === Status.Rejected ? 'bg-red-100 text-red-800' :
-                            'bg-gray-100 text-gray-800'
-                      }`}>
-                      {report.status === Status.Approved ? 'Approved' :
-                        report.status === Status.Submitted ? 'Submitted' :
-                          report.status === Status.Rejected ? 'Rejected' :
-                            report.status === Status.Draft ? 'Draft' :
-                              'Revised'}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {report.workLocation || '-'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {(!reportData?.data || reportData.data.length === 0) && (
-          <div className="text-center py-8">
-            <p className="text-gray-500">No timesheet entries found for the selected date range.</p>
-          </div>
-        )}
-      </div>
     </div>
   );
 };

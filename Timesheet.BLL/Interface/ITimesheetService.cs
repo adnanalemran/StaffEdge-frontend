@@ -1,7 +1,8 @@
 using EF.Core.Repository.Interface.Manager;
-using TimesheetManagement.DAL.Domain;
-using Timesheet.DTO;
 using System.Security.Claims;
+using Timesheet.DTO;
+using TimesheetManagement.BLL.dto;
+using TimesheetManagement.DAL.Domain;
 
 namespace TimesheetManagement.BLL.Interface
 {
@@ -15,7 +16,7 @@ namespace TimesheetManagement.BLL.Interface
         Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetByStatusAsync(TimesheetStatus status);
 
         // CRUD operations
-        Task<(bool Success, string? Error, TimesheetManagement.DAL.Domain.Timesheet? Result)> CreateTimesheetAsync(TimesheetDto dto, ClaimsPrincipal user);
+        Task<(bool Success, string? Error, CreateTimesheetRes Result)> CreateTimesheetAsync(TimesheetDto dto, ClaimsPrincipal user);
         Task<(bool Success, string? Error, TimesheetManagement.DAL.Domain.Timesheet? Result)> UpdateTimesheetAsync(int id, TimesheetDto dto, ClaimsPrincipal user);
         Task<(bool Success, string? Error)> DeleteTimesheetAsync(int id, ClaimsPrincipal user);
         

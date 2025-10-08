@@ -31,7 +31,7 @@ export const employeeMainMenu: NavItem[] = [
     subItems: [
       { name: "Timesheet Entry", path: "/timesheet" },
       { name: "Add New Entry", path: "/timesheet/create" },
-      { name: "My Reports", path: "/timesheet/reports" },
+      { name: "My Reports", path: "/timesheet/my-reports" },
     ],
   },
   {

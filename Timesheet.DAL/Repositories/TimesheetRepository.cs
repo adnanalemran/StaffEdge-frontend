@@ -25,5 +25,13 @@ namespace TimesheetManagement.DAL.Domain
                 .Where(t => t.UserId == userId && t.Date >= start && t.Date <= end)
                 .ToListAsync();
         }
+        public async Task<IEnumerable<Timesheet>> GetByUserIdAndDateAsync(int userId, DateTime date)
+        {
+            return await _context.Timesheets
+                .Where(t => t.UserId == userId && t.Date.Date == date.Date)
+                .ToListAsync();
+        }
+         
+
     }
 } 

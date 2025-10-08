@@ -44,8 +44,7 @@ const LeaveApplicationManagement: React.FC = () => {
     setNotification({ type, message });
     setTimeout(() => setNotification(null), 5000);
   };
-
-  // Fetch leave categories
+ 
   const { data: leaves = [] } = useQuery({
     queryKey: ['leaves'],
     queryFn: leaveService.getAllLeaves

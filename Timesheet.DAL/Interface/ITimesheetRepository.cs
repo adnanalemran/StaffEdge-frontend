@@ -8,6 +8,7 @@ namespace TimesheetManagement.DAL.Interface
     {
         Task<IEnumerable<Timesheet>> GetByUserIdAsync(int userId);
         Task<IEnumerable<Timesheet>> GetByDateRangeAsync(int userId, DateTime start, DateTime end);
+        Task<IEnumerable<Timesheet>> GetByUserIdAndDateAsync(int userId, DateTime date);
         // Add more as needed
     }
 } 

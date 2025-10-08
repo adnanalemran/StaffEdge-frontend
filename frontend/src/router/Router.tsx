@@ -33,7 +33,7 @@ import TimesheetApproval from "../pages/Timesheet/TimesheetApproval";
 import TimesheetPage from "../pages/Timesheet/TimesheetPage";
 import ComeInSoon from "../pages/OtherPage/ComeInSoon";
 
-// Timesheet Pages
+
 
 
 
@@ -52,7 +52,7 @@ const RoleBasedRoute = ({ children, allowedRoles }: { children: React.ReactNode;
 
 export default function App() {
   const { getRole } = useAuth();
-  console.log("Current user role:", getRole());
+  
 
   return (
     <Router>
@@ -66,7 +66,7 @@ export default function App() {
           <Route path="/timesheet" element={<TimesheetPage />} />
           <Route path="/timesheet/create" element={<TimesheetCreate />} />
           <Route path="/timesheet/edit/:id" element={<TimesheetEdit />} />
-          <Route path="/timesheet/reports" element={<TimesheetReports />} />
+          <Route path="/timesheet/my-reports" element={<TimesheetReports />} />
 
           {/* Admin-only Timesheet Routes */}
           <Route path="/timesheet/approval" element={

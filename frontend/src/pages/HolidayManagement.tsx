@@ -99,9 +99,9 @@ const HolidayManagement: React.FC = () => {
       resetForm();
       await loadHolidays();
       toast.success(`Holiday "${formData.name}" created successfully!`);
-    } catch (error) {
-      console.error('Error creating holiday:', error);
-      toast.error('Failed to create holiday');
+    } catch (error: any) {
+ 
+      toast.error(error?.response?.data?.message || 'Failed to create holiday');
     }
   };
 
@@ -158,15 +158,6 @@ const HolidayManagement: React.FC = () => {
     }
   };
 
-
-
-
-
-
-  const activeHolidays = holidays.filter(h => h.isActive).length;
-  const upcomingHolidays = holidays.filter(h =>
-    h.isActive && new Date(h.date) > new Date()
-  ).length;
 
   const columns = [
     {
@@ -267,52 +258,7 @@ const HolidayManagement: React.FC = () => {
         </div>
       </div>
 
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div className="bg-white p-6 rounded-lg shadow-sm border">
-          <div className="flex items-center">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <BsCalendar3 className="h-5 w-5 text-blue-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Total Holidays</p>
-              <p className="text-2xl font-semibold text-gray-900">{holidays.length}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-lg shadow-sm border">
-          <div className="flex items-center">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <FiPower className="h-5 w-5 text-green-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Active Holidays</p>
-              <p className="text-2xl font-semibold text-gray-900">{activeHolidays}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-lg shadow-sm border">
-          <div className="flex items-center">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <BsCalendar3 className="h-5 w-5 text-orange-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Upcoming</p>
-              <p className="text-2xl font-semibold text-gray-900">{upcomingHolidays}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Actions and Search */}
-      <div className="flex justify-between items-center mb-6">
-
-
-
-      </div>
-
+ 
       {/* Holidays Table */}
       <div className="bg-white rounded-lg shadow-sm border">
 
@@ -487,15 +433,7 @@ const HolidayManagement: React.FC = () => {
               />
 
 
-              <DatePicker
-                id="date-picker"
-                label="Date Picker Input"
-                placeholder="Select a date"
-                onChange={(dates, currentDateString) => {
-                  // Handle your logic
-                  console.log({ dates, currentDateString });
-                }}
-              />
+              
 
             </div>
 

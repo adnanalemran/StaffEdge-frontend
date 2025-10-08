@@ -1,9 +1,10 @@
 using EF.Core.Repository.Manager;
+using System.Net;
+using System.Security.Claims;
+using TimesheetManagement.BLL.dto;
+using TimesheetManagement.BLL.Interface;
 using TimesheetManagement.DAL.Domain;
 using TimesheetManagement.DAL.Interface;
-using TimesheetManagement.BLL.Interface;
-using System.Security.Claims;
-using System.Net;
 
 namespace TimesheetManagement.BLL.Services
 {
@@ -30,6 +31,12 @@ namespace TimesheetManagement.BLL.Services
             return await _timesheetRepository.GetByUserIdAsync(userId);
         }
 
+
+        public async Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetByUserIdAsync(int userId, DateTime date)
+        {
+            return await _timesheetRepository.GetByUserIdAndDateAsync(userId, date);
+        }
+
         public async Task<IEnumerable<TimesheetManagement.DAL.Domain.Timesheet>> GetByDateRangeAsync(int userId, DateTime startDate, DateTime endDate)
         {
             return await _timesheetRepository.GetByDateRangeAsync(userId, startDate, endDate);
@@ -45,26 +52,18 @@ namespace TimesheetManagement.BLL.Services
             return await Task.FromResult(Get(x => x.Status == status));
         }
 
-        public async Task<(bool Success, string? Error, TimesheetManagement.DAL.Domain.Timesheet? Result)> CreateTimesheetAsync(Timesheet.DTO.TimesheetDto dto, ClaimsPrincipal user)
+
+
+        public async Task<(bool Success, string? Error, CreateTimesheetRes Result)> CreateTimesheetAsync(Timesheet.DTO.TimesheetDto dto, ClaimsPrincipal user)
         {
             var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
             if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
                 return (false, "Invalid user token", null);
+ 
 
-            // Check if user is on approved leave for this date
-            var isOnLeave = await IsUserOnLeaveAsync(userId, dto.Date);
-            if (isOnLeave)
-                return (false, "Cannot create timesheet for a date when you are on approved leave", null);
+            var existingTimesheet = await GetByUserIdAsync(userId, dto.Date);
 
-            // Handle Absent category logic
-            if (dto.Category == Category.Absent)
-            {
-                dto.WorkingHours = 0;
-                if (string.IsNullOrWhiteSpace(dto.Task))
-                    dto.Task = "Absent";
-            }
 
-            // Map DTO to entity with enhanced fields
             var timesheet = new TimesheetManagement.DAL.Domain.Timesheet
             {
                 Date = dto.Date,
@@ -84,15 +83,19 @@ namespace TimesheetManagement.BLL.Services
                 Status = TimesheetStatus.Draft,
                 CreatedDate = DateTime.Now
             };
-
-            // Set holiday information
-            var (isHoliday, holidayName) = await IsHolidayAsync(dto.Date);
-            timesheet.IsHoliday = isHoliday;
-            timesheet.HolidayName = holidayName;
-
+         
             await AddAsync(timesheet);
-            return (true, null, timesheet);
+            var result = new CreateTimesheetRes
+            {
+                Id = timesheet.Id,
+                TaskName = timesheet.Task
+
+            };
+
+            return (Success: true, Error: null, Result: result);
         }
+
+
 
         public async Task<(bool Success, string? Error, TimesheetManagement.DAL.Domain.Timesheet? Result)> UpdateTimesheetAsync(int id, Timesheet.DTO.TimesheetDto dto, ClaimsPrincipal user)
         {
