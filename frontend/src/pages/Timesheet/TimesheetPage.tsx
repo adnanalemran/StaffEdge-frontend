@@ -214,7 +214,7 @@ const TimesheetPage: React.FC = () => {
               }, {
                 key: 'User' as const,
                 header: 'User',
-                render: (_value: unknown, row: TimesheetReport) => row.userId
+                render: (_value: unknown, row: TimesheetReport) => row.user?.name
               },
             ]}
           />
