@@ -35,30 +35,12 @@ namespace TimesheetManagement.API.Controllers
 
         // GET: api/timesheet/getall
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetAll()
         {
-            // Extract user ID and role from JWT token
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-            var roleClaim = User.FindFirst(ClaimTypes.Role);
-
-            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
-            {
-                return CustomResult("Invalid user token", HttpStatusCode.Unauthorized);
-            }
-
-            // Check if user is Admin
-            if (roleClaim != null && roleClaim.Value == "Admin")
-            {
-                // Admin can see all timesheets
-                var timesheets = (await _timesheetService.GetAllAsync()).ToList();
+                var timesheets = (await _timesheetService.GetAllAsync(include:t=>t.User)).ToList();
                 return CustomResult(timesheets);
-            }
-            else
-            {
-                // Regular users can only see their own timesheets
-                var timesheets = (await _timesheetService.GetByUserIdAsync(userId)).ToList();
-                return CustomResult(timesheets);
-            }
+
         }
 
        

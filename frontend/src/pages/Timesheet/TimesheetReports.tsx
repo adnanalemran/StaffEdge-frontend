@@ -71,13 +71,7 @@ const TimesheetReports: React.FC = () => {
         <div className="max-w-xs truncate">{row.task}</div>
       )
     },
-    // {
-    //   key: 'category' as const,
-    //   header: 'Category',
-    //   render: (_value: unknown, row: TimesheetReport) => (
-    //     <div className="max-w-xs truncate">{row.category}</div>
-    //   )
-    // },
+     
     {
       key: 'workingHours' as const,
       header: 'Hours',

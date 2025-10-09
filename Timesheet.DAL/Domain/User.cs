@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace TimesheetManagement.DAL.Domain
 {
@@ -65,6 +66,7 @@ namespace TimesheetManagement.DAL.Domain
         public string? IPAddress { get; set; }
 
         // === Navigation Properties ===
+        [JsonIgnore]
         public ICollection<Timesheet> Timesheets { get; set; } = new List<Timesheet>();
     }
 }

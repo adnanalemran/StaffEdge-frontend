@@ -30,7 +30,7 @@ const UserAvatar: React.FC<UserAvatarProps> = ({
   };
 
   return (
-    <div className={`overflow-hidden rounded-full border border-gray-200 dark:border-gray-800 ${sizeClasses[size]} ${className}`}>
+    <div className={`overflow-hidden object-cover rounded-full border border-gray-200 dark:border-gray-800 ${sizeClasses[size]} ${className}`}>
       <img 
         src={src || fallbackSrc} 
         alt={alt}
