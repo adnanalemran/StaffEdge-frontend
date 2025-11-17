@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
 
 const ACCESS_TOKEN = 'thisisjustarandomstring'
+const AUTH_USER_KEY = 'auth_user'
 
 export interface ApiUser {
   id: number
@@ -43,16 +44,38 @@ interface AuthState {
     reset: () => void
   }
 }
- 
+
+const readStoredUser = (): ApiUser | null => {
+  if (typeof window === 'undefined') return null
+  const stored = window.localStorage.getItem(AUTH_USER_KEY)
+  if (!stored) return null
+  try {
+    return JSON.parse(stored) as ApiUser
+  } catch {
+    window.localStorage.removeItem(AUTH_USER_KEY)
+    return null
+  }
+}
 
 export const useAuthStore = create<AuthState>()((set) => {
   const cookieState = getCookie(ACCESS_TOKEN)
   const initToken = cookieState ? JSON.parse(cookieState) : ''
+  const initUser = readStoredUser()
+
   return {
     auth: {
-      user: null,
+      user: initUser,
       setUser: (user) =>
-        set((state) => ({ ...state, auth: { ...state.auth, user } })),
+        set((state) => {
+          if (typeof window !== 'undefined') {
+            if (user) {
+              window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user))
+            } else {
+              window.localStorage.removeItem(AUTH_USER_KEY)
+            }
+          }
+          return { ...state, auth: { ...state.auth, user } }
+        }),
       accessToken: initToken,
       setAccessToken: (accessToken) =>
         set((state) => {
@@ -67,6 +90,9 @@ export const useAuthStore = create<AuthState>()((set) => {
       reset: () =>
         set((state) => {
           removeCookie(ACCESS_TOKEN)
+          if (typeof window !== 'undefined') {
+            window.localStorage.removeItem(AUTH_USER_KEY)
+          }
           return {
             ...state,
             auth: { ...state.auth, user: null, accessToken: '' },
