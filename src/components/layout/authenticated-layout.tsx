@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Outlet } from '@tanstack/react-router'
+import { Outlet, useNavigate } from '@tanstack/react-router'
 import { getCookie } from '@/lib/cookies'
 import { cn } from '@/lib/utils'
 import { LayoutProvider } from '@/context/layout-provider'
@@ -19,6 +19,12 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
   const { accessToken, user, setAccessToken, setUser } = useAuthStore(
     (state) => state.auth
   )
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (accessToken) return
+    navigate({ to: '/sign-in', replace: true })
+  }, [accessToken, navigate])
 
   useEffect(() => {
     if (!accessToken || user) return
@@ -44,6 +50,10 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
       isCancelled = true
     }
   }, [accessToken, user, setAccessToken, setUser])
+
+  if (!accessToken) {
+    return null
+  }
 
   return (
     <SearchProvider>

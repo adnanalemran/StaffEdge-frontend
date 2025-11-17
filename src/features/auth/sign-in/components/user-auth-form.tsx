@@ -7,7 +7,7 @@ import { Loader2, LogIn } from 'lucide-react'
 import { toast } from 'sonner'
 import { IconFacebook, IconGithub } from '@/assets/brand-icons'
 import { useAuthStore } from '@/stores/auth-store'
-import { sleep, cn } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -52,31 +52,30 @@ export function UserAuthForm({
     },
   })
 
-  function onSubmit(data: z.infer<typeof formSchema>) {
+  async function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
 
-    toast.promise(sleep(2000), {
-      loading: 'Signing in...',
-      success: () => {
-        setIsLoading(false)
-        http.post('/auth/login', data)
-          .then((response) => {
-            console.log(response.data.user);
-            auth.setUser(response.data.user)
-            auth.setAccessToken(response.data.token)
-           
-          })
-          .catch((error) => {
-            console.error("Error:", error);
-          });
-        
-        const targetPath = redirectTo || '/'
-        navigate({ to: targetPath, replace: true })
+    try {
+      const loginPromise = http.post('/auth/login', data)
 
-        return `Welcome back, ${data.email}!`
-      },
-      error: 'Error',
-    })
+      toast.promise(loginPromise, {
+        loading: 'Signing in...',
+        success: `Welcome back, ${data.email}!`,
+        error: 'Invalid email or password',
+      })
+
+      const response = await loginPromise
+
+      auth.setUser(response.data.user)
+      auth.setAccessToken(response.data.token)
+
+      const targetPath = redirectTo || '/'
+      navigate({ to: targetPath, replace: true })
+    } catch (error) {
+      console.error('Error:', error)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
