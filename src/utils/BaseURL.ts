@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/stores/auth-store';
 import axios from 'axios';
 
 export interface HttpError extends Error {
@@ -5,16 +6,17 @@ export interface HttpError extends Error {
     status?: number;
   };
 }
-const { NODE_ENV, REACT_APP_SERVER_DEV_URL , REACT_APP_SERVER_PROD_URL } =
+const {  } =
   import.meta.env;
-const baseURL = NODE_ENV === 'production' ? REACT_APP_SERVER_PROD_URL : REACT_APP_SERVER_DEV_URL || 'https://localhost:7106/api/';
+const baseURL = "http://localhost:5063/api/";
 const http = axios.create({
   baseURL,
 });
 
 http.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const { auth } = useAuthStore.getState();
+    const token = auth.accessToken;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
       config.baseURL = baseURL ;
@@ -28,6 +30,7 @@ http.interceptors.request.use(
     return Promise.reject(error);
   },
 );
+ 
 http.interceptors.response.use(
   (response) => {
     return response;
@@ -38,9 +41,8 @@ http.interceptors.response.use(
       error.response.status === 401 &&
       error.response.data.message === 'Unauthenticated.'
     ) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      window.location.href = '/';
+      const { auth } = useAuthStore.getState();
+      auth.resetAccessToken();
     }
     return Promise.reject(error);
   },

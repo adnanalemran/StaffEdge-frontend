@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Outlet } from '@tanstack/react-router'
 import { getCookie } from '@/lib/cookies'
 import { cn } from '@/lib/utils'
@@ -6,6 +7,8 @@ import { SearchProvider } from '@/context/search-provider'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import { SkipToMain } from '@/components/skip-to-main'
+import { useAuthStore } from '@/stores/auth-store'
+import { getCurrentUser } from '@/services/user-service'
 
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
@@ -13,6 +16,35 @@ type AuthenticatedLayoutProps = {
 
 export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
   const defaultOpen = getCookie('sidebar_state') !== 'false'
+  const { accessToken, user, setAccessToken, setUser } = useAuthStore(
+    (state) => state.auth
+  )
+
+  useEffect(() => {
+    if (!accessToken || user) return
+
+    let isCancelled = false
+
+    const fetchUser = async () => {
+      try {
+        const { token, user: fetchedUser } = await getCurrentUser()
+        if (isCancelled) return
+        if (token) {
+          setAccessToken(token)
+        }
+        setUser(fetchedUser)
+      } catch (error) {
+        console.error('Failed to fetch current user', error)
+      }
+    }
+
+    fetchUser()
+
+    return () => {
+      isCancelled = true
+    }
+  }, [accessToken, user, setAccessToken, setUser])
+
   return (
     <SearchProvider>
       <LayoutProvider>

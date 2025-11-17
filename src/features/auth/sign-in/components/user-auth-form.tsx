@@ -51,7 +51,7 @@ export function UserAuthForm({
       password: '',
     },
   })
- 
+
   function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
 
@@ -59,21 +59,19 @@ export function UserAuthForm({
       loading: 'Signing in...',
       success: () => {
         setIsLoading(false)
-        http.post('Auth/login', data)
+        http.post('/auth/login', data)
           .then((response) => {
-            console.log(response.data);
+            console.log(response.data.user);
+            auth.setUser(response.data.user)
+            auth.setAccessToken(response.data.token)
+           
           })
           .catch((error) => {
             console.error("Error:", error);
           });
-
-        // Set user and access token
-        // auth.setUser(mockUser)
-        auth.setAccessToken('mock-access-token')
-
-        // Redirect to the stored location or default to dashboard
-        // const targetPath = redirectTo || '/'
-        // navigate({ to: targetPath, replace: true })
+        
+        const targetPath = redirectTo || '/'
+        navigate({ to: targetPath, replace: true })
 
         return `Welcome back, ${data.email}!`
       },
