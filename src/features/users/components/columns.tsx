@@ -76,7 +76,7 @@ export const columns: ColumnDef<Service>[] = [
     },
   },
   {
-    accessorKey: 'userRole',
+    accessorKey: 'userRoleName',
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='User Role' />
     ),
@@ -84,7 +84,21 @@ export const columns: ColumnDef<Service>[] = [
       return (
         <div className='flex space-x-2'>
           <span className='max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]'>
-            {row.getValue('userRole') || 'Not set'}
+            {row.getValue('userRoleName') || 'Not set'}
+          </span>
+        </div>
+      );
+    },
+  }, {
+    accessorKey: 'isActive',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Active Status' />
+    ),
+    cell: ({ row }) => {
+      return (
+        <div className='flex space-x-2'>
+          <span className='max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]'>
+            {row.getValue('isActive') ? 'Active' : 'Inactive'}
           </span>
         </div>
       );
