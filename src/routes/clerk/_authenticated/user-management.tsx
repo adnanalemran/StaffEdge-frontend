@@ -20,6 +20,7 @@ import { UsersProvider } from '@/features/users/components/users-provider'
 import { DataTable } from '@/components/reused/table/data-table'
 import { columns } from '@/features/users/components/columns'
 import { users } from '@/features/users/data/users'
+ 
 
 export const Route = createFileRoute('/clerk/_authenticated/user-management')({
   component: UserManagement,
