@@ -8,8 +8,7 @@ import { ThemeSwitch } from '@/components/theme-switch';
 import { columns } from './components/columns';
 import http from '@/utils/BaseURL';
 import { useQuery } from '@tanstack/react-query';
-import { Button } from '@/components/ui/button';
-import { MailPlus, UserPlus } from 'lucide-react';
+ 
 import Add from './components/add';
 
 
