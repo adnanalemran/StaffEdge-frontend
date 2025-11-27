@@ -28,7 +28,7 @@ export function DataTableRowActions<TData>({ row }: DataTableRowActionsProps<TDa
  
 
   const mutation = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (_id: string) => {
     //   await http.delete(`/portfolio/service/${id}`);
     },
     onSuccess: () => {

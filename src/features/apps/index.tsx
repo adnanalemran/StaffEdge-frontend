@@ -21,6 +21,13 @@ import { apps } from './data/apps'
 
 const route = getRouteApi('/_authenticated/apps/')
 
+type AppsSearchParams = ReturnType<typeof route.useSearch>
+type SearchOverrides = Partial<{
+  filter?: string
+  type?: AppType
+  sort?: 'asc' | 'desc'
+}>
+
 type AppType = 'all' | 'connected' | 'notConnected'
 
 const appText = new Map<AppType, string>([
@@ -41,6 +48,31 @@ export function Apps() {
   const [appType, setAppType] = useState(type)
   const [searchTerm, setSearchTerm] = useState(filter)
 
+  const buildSearchParams = (
+    prev: AppsSearchParams,
+    overrides: SearchOverrides = {}
+  ): AppsSearchParams => {
+    const nextFilter = overrides.filter ?? prev.filter ?? ''
+    const nextType = overrides.type ?? prev.type ?? 'all'
+    const nextSort = overrides.sort ?? prev.sort ?? 'asc'
+
+    return {
+      filter: nextFilter ? nextFilter : undefined,
+      type: nextType === 'all' ? undefined : nextType,
+      sort: nextSort === 'asc' ? undefined : nextSort,
+    }
+  }
+
+  const updateSearch = (overrides: SearchOverrides) => {
+    const navigateWithSearch = navigate as unknown as (opts: {
+      search: (prev: AppsSearchParams) => AppsSearchParams
+    }) => void
+
+    navigateWithSearch({
+      search: (prev) => buildSearchParams(prev, overrides),
+    })
+  }
+
   const filteredApps = apps
     .sort((a, b) =>
       sort === 'asc'
@@ -57,28 +89,19 @@ export function Apps() {
     .filter((app) => app.name.toLowerCase().includes(searchTerm.toLowerCase()))
 
   const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value)
-    navigate({
-      search: (prev) => ({
-        ...prev,
-        filter: e.target.value || undefined,
-      }),
-    })
+    const value = e.target.value
+    setSearchTerm(value)
+    updateSearch({ filter: value })
   }
 
   const handleTypeChange = (value: AppType) => {
     setAppType(value)
-    navigate({
-      search: (prev) => ({
-        ...prev,
-        type: value === 'all' ? undefined : value,
-      }),
-    })
+    updateSearch({ type: value })
   }
 
   const handleSortChange = (sort: 'asc' | 'desc') => {
     setSort(sort)
-    navigate({ search: (prev) => ({ ...prev, sort }) })
+    updateSearch({ sort })
   }
 
   return (

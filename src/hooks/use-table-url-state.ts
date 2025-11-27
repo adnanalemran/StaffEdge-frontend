@@ -7,13 +7,7 @@ import type {
 
 type SearchRecord = Record<string, unknown>
 
-export type NavigateFn = (opts: {
-  search:
-    | true
-    | SearchRecord
-    | ((prev: SearchRecord) => Partial<SearchRecord> | SearchRecord)
-  replace?: boolean
-}) => void
+export type NavigateFn = (opts: any) => void
 
 type UseTableUrlStateParams = {
   search: SearchRecord
@@ -124,8 +118,8 @@ export function useTableUrlState(
     const nextPage = next.pageIndex + 1
     const nextPageSize = next.pageSize
     navigate({
-      search: (prev) => ({
-        ...(prev as SearchRecord),
+      search: (prev: SearchRecord) => ({
+        ...prev,
         [pageKey]: nextPage <= defaultPage ? undefined : nextPage,
         [pageSizeKey]:
           nextPageSize === defaultPageSize ? undefined : nextPageSize,
@@ -149,8 +143,8 @@ export function useTableUrlState(
           const value = trimGlobal ? next.trim() : next
           setGlobalFilter(value)
           navigate({
-            search: (prev) => ({
-              ...(prev as SearchRecord),
+            search: (prev: SearchRecord) => ({
+              ...prev,
               [pageKey]: undefined,
               [globalFilterKey]: value ? value : undefined,
             }),
@@ -182,8 +176,8 @@ export function useTableUrlState(
     }
 
     navigate({
-      search: (prev) => ({
-        ...(prev as SearchRecord),
+      search: (prev: SearchRecord) => ({
+        ...prev,
         [pageKey]: undefined,
         ...patch,
       }),
@@ -199,8 +193,8 @@ export function useTableUrlState(
     if (pageCount > 0 && pageNum > pageCount) {
       navigate({
         replace: true,
-        search: (prev) => ({
-          ...(prev as SearchRecord),
+        search: (prev: SearchRecord) => ({
+          ...prev,
           [pageKey]: opts.resetTo === 'last' ? pageCount : undefined,
         }),
       })

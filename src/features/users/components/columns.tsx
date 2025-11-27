@@ -41,17 +41,22 @@ export const columns: ColumnDef<Service>[] = [
       <DataTableColumnHeader column={column} title='Image' />
     ),
     cell: ({ row }) => {
-      const imagePath = row.getValue('image');
-    //   const imageUrl = `${ImageUrl}${imagePath}`;
+      const imagePath = row.getValue('image') as string | undefined
       return (
-        <div className='flex space-x-2 items-center'>
-          <img
-            // src={imageUrl}
-            alt="Image"
-            className='w-16 h-16 object-cover rounded'
-          />
+        <div className='flex items-center space-x-2'>
+          {imagePath ? (
+            <img
+              src={imagePath}
+              alt='User'
+              className='h-16 w-16 rounded object-cover'
+            />
+          ) : (
+            <div className='flex h-16 w-16 items-center justify-center rounded bg-muted text-xs text-muted-foreground'>
+              N/A
+            </div>
+          )}
         </div>
-      );
+      )
     },
   },
 
