@@ -9,11 +9,21 @@ import { UsersDialogs } from './components/users-dialogs'
 import { UsersPrimaryButtons } from './components/users-primary-buttons'
 import { UsersProvider } from './components/users-provider'
 import { UsersTable } from './components/users-table'
-import { users } from './data/users'
+import { useQuery } from '@tanstack/react-query'
+import http from '@/utils/BaseURL'
 
 const route = getRouteApi('/_authenticated/users/')
 
 export function Users() {
+
+  const { data: users = [] } = useQuery({
+    queryKey: ["users"],
+    queryFn: async () => {
+      const res = await http.get("/Users");
+      return res?.data;
+    },
+  });
+ 
   const search = route.useSearch()
   const navigate = route.useNavigate()
 
