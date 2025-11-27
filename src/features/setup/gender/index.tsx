@@ -8,17 +8,20 @@ import { ThemeSwitch } from '@/components/theme-switch';
 import { columns } from './components/columns';
 import http from '@/utils/BaseURL';
 import { useQuery } from '@tanstack/react-query';
- 
+import { Button } from '@/components/ui/button';
+import { MailPlus, UserPlus } from 'lucide-react';
+import Add from './components/add';
+
 
 
 const GendersPage = () => {
-      const { data: genders = [] } = useQuery({
-    queryKey: ["genders"],
-    queryFn: async () => {
-      const res = await http.get("/Genders");
-      return res?.data;
-    },
-  });
+    const { data: genders = [] } = useQuery({
+        queryKey: ["genders"],
+        queryFn: async () => {
+            const res = await http.get("/Genders");
+            return res?.data;
+        },
+    });
     return (
         <div>
             <Header fixed>
@@ -37,9 +40,11 @@ const GendersPage = () => {
                             Manage your users and their roles here.
                         </p>
                     </div>
-                    {/* <UsersPrimaryButtons /> */}
+
+
+                    <Add />
                 </div>
-                <DataTable data={genders}  columns={columns} />
+                <DataTable data={genders} columns={columns} />
             </Main>
         </div>
     );

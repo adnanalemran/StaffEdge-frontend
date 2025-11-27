@@ -25,7 +25,8 @@ export const columns: ColumnDef<Service>[] = [
         </div>
       );
     },
-  },  {
+  }, 
+   {
     accessorKey: 'name',
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Name' />
