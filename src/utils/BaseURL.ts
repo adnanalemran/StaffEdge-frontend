@@ -6,9 +6,14 @@ export interface HttpError extends Error {
     status?: number;
   };
 }
-const {  } =
-  import.meta.env;
-const baseURL = "http://localhost:5063/api/";
+ 
+const baseURL = import.meta.env.VITE_API_BASE_URL;
+
+if (!baseURL) {
+  throw new Error('Missing VITE_API_BASE_URL in environment.');
+}
+ 
+
 const http = axios.create({
   baseURL,
 });

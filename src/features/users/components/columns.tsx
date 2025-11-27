@@ -56,30 +56,30 @@ export const columns: ColumnDef<Service>[] = [
   },
 
   {
-    accessorKey: 'description',
+    accessorKey: 'employmentType',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Description' />
+      <DataTableColumnHeader column={column} title='Employment Type' />
     ),
     cell: ({ row }) => {
       return (
         <div className='flex space-x-2'>
           <span className='max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]'>
-            {row.getValue('description')}
+            {row.getValue('employmentType') || 'Not set'}
           </span>
         </div>
       );
     },
   },
   {
-    accessorKey: 'status',
+    accessorKey: 'userRole',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Status' />
+      <DataTableColumnHeader column={column} title='User Role' />
     ),
     cell: ({ row }) => {
       return (
         <div className='flex space-x-2'>
           <span className='max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]'>
-            {row.getValue('status')}
+            {row.getValue('userRole') || 'Not set'}
           </span>
         </div>
       );
