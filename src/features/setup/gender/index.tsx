@@ -5,7 +5,7 @@ import { ProfileDropdown } from '@/components/profile-dropdown';
 import { DataTable } from '@/components/reused/table/data-table';
 import { Search } from '@/components/search';
 import { ThemeSwitch } from '@/components/theme-switch';
-import { columns } from './components/columns';
+import { getColumns } from './components/columns';
 import http from '@/utils/BaseURL';
 import { useQuery } from '@tanstack/react-query';
  
@@ -43,7 +43,7 @@ const GendersPage = () => {
 
                     <Add />
                 </div>
-                <DataTable data={genders} columns={columns} />
+                <DataTable data={genders} columns={getColumns()} />
             </Main>
         </div>
     );
