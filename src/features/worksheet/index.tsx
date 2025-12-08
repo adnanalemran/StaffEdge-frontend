@@ -7,7 +7,7 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { WorksheetCalendar } from './components/worksheet-calendar'
-import { WorkRecord, Employee, WorkDay } from './types'
+import { WorkRecord, WorkDay, Holiday } from './types'
 import http from '@/utils/BaseURL'
 import { Loader2 } from 'lucide-react'
 
@@ -35,6 +35,23 @@ export function WorkSheet() {
     queryFn: async () => {
       const res = await http.get('/WorkDay')
       return res?.data || []
+    },
+  })
+
+  // Fetch holidays
+  const { data: holidays = [], isLoading: isLoadingHolidays } = useQuery({
+    queryKey: ['Holiday'],
+    queryFn: async () => {
+      try {
+        const res = await http.get('/Holiday')
+        return res?.data || []
+      } catch (error: any) {
+        // If endpoint doesn't exist, return empty array
+        if (error.response?.status === 404) {
+          return []
+        }
+        throw error
+      }
     },
   })
 
@@ -100,7 +117,7 @@ export function WorkSheet() {
     updateRecordMutation.mutate(record)
   }
 
-  const isLoading = isLoadingEmployees || isLoadingRecords || isLoadingWorkDays
+  const isLoading = isLoadingEmployees || isLoadingRecords || isLoadingWorkDays || isLoadingHolidays
 
   return (
     <>
@@ -143,6 +160,7 @@ export function WorkSheet() {
             employees={employees}
             workRecords={workRecords}
             workDays={workDays as WorkDay[]}
+            holidays={holidays as Holiday[]}
             onAddRecord={handleAddRecord}
             onUpdateRecord={handleUpdateRecord}
           />

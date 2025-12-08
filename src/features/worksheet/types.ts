@@ -28,3 +28,11 @@ export interface WorkDay {
   isActive: boolean
 }
 
+export interface Holiday {
+  id: number
+  name: string
+  isActive: boolean
+  date: string
+  description: string
+}
+

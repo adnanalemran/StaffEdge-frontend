@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CalendarPlus, Send, Calendar as CalendarIcon } from 'lucide-react'
 import { format } from 'date-fns'
-import { showSubmittedData } from '@/lib/show-submitted-data'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -23,12 +22,17 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { Calendar } from '@/components/ui/calendar'
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { Switch } from '@/components/ui/switch'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import http from '@/utils/BaseURL'
+import { toast } from 'sonner'
 
 const formSchema = z.object({
   name: z.string().min(1, 'Holiday name is required.'),
@@ -38,6 +42,7 @@ const formSchema = z.object({
       message: 'Date is required.',
     }),
   description: z.string().optional(),
+  isActive: z.boolean().default(true),
 })
 
 type HolidayForm = z.infer<typeof formSchema>
@@ -51,22 +56,47 @@ export function HolidayAddDialog({
   open,
   onOpenChange,
 }: HolidayAddDialogProps) {
+  const queryClient = useQueryClient()
+
   const form = useForm<HolidayForm>({
     resolver: zodResolver(formSchema),
-    defaultValues: { name: '', date: undefined, description: '' },
+    defaultValues: { name: '', date: undefined, description: '', isActive: true },
+  })
+
+  const mutation = useMutation({
+    mutationFn: async (data: { name: string; date: string; description: string; isActive: boolean }) => {
+      return await http.post('/Holiday', data)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['Holiday'] })
+      toast.success('Holiday added successfully')
+      form.reset()
+      onOpenChange(false)
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || error.message || 'Failed to add holiday')
+    }
   })
 
   const onSubmit = (values: HolidayForm) => {
-    form.reset()
-    showSubmittedData(values)
-    onOpenChange(false)
+    if (!values.date) return
+    
+    const formattedDate = format(values.date, 'yyyy-MM-dd')
+    mutation.mutate({
+      name: values.name,
+      date: formattedDate,
+      description: values.description || '',
+      isActive: values.isActive,
+    })
   }
 
   return (
     <Dialog
       open={open}
       onOpenChange={(state) => {
-        form.reset()
+        if (!state) {
+          form.reset()
+        }
         onOpenChange(state)
       }}
     >
@@ -145,7 +175,7 @@ export function HolidayAddDialog({
                 <FormItem>
                   <FormLabel>Description (optional)</FormLabel>
                   <FormControl>
-                    <Input
+                    <Textarea
                       placeholder='Add a description (optional)'
                       {...field}
                     />
@@ -154,14 +184,34 @@ export function HolidayAddDialog({
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name='isActive'
+              render={({ field }) => (
+                <FormItem className='flex flex-row items-center justify-between rounded-lg border p-4'>
+                  <div className='space-y-0.5'>
+                    <FormLabel className='text-base'>Active Status</FormLabel>
+                    <div className='text-sm text-muted-foreground'>
+                      Enable or disable this holiday
+                    </div>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
           </form>
         </Form>
         <DialogFooter className='gap-y-2'>
           <DialogClose asChild>
-            <Button variant='outline'>Cancel</Button>
+            <Button variant='outline' disabled={mutation.isPending}>Cancel</Button>
           </DialogClose>
-          <Button type='submit' form='holiday-form'>
-            Add Holiday <Send />
+          <Button type='submit' form='holiday-form' disabled={mutation.isPending}>
+            {mutation.isPending ? 'Adding...' : 'Add Holiday'} <Send />
           </Button>
         </DialogFooter>
       </DialogContent>

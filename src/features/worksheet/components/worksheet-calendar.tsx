@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { WorkRecord, Employee, WorkDay } from '../types'
+import { WorkRecord, Employee, WorkDay, Holiday } from '../types'
 import { WorkRecordDialog } from './work-record-dialog'
 import { cn } from '@/lib/utils'
 
@@ -44,6 +44,7 @@ interface WorksheetCalendarProps {
   employees: Employee[]
   workRecords: WorkRecord[]
   workDays: WorkDay[]
+  holidays: Holiday[]
   onAddRecord: (record: WorkRecord) => void
   onUpdateRecord: (record: WorkRecord) => void
 }
@@ -52,6 +53,7 @@ export function WorksheetCalendar({
   employees,
   workRecords,
   workDays,
+  holidays,
   onAddRecord,
   onUpdateRecord,
 }: WorksheetCalendarProps) {
@@ -193,6 +195,33 @@ export function WorksheetCalendar({
     return weekendDaysMap[dayOfWeek] === true
   }
 
+  // Create a set of holiday dates (only active holidays)
+  const holidayDatesSet = useMemo(() => {
+    const set = new Set<string>()
+    holidays
+      .filter((holiday) => holiday.isActive)
+      .forEach((holiday) => {
+        const dateStr = format(new Date(holiday.date), 'yyyy-MM-dd')
+        set.add(dateStr)
+      })
+    return set
+  }, [holidays])
+
+  // Check if a date is a holiday
+  const isHoliday = (day: Date): boolean => {
+    const dateStr = format(day, 'yyyy-MM-dd')
+    return holidayDatesSet.has(dateStr)
+  }
+
+  // Get holiday name for a date
+  const getHolidayName = (day: Date): string | undefined => {
+    const dateStr = format(day, 'yyyy-MM-dd')
+    const holiday = holidays.find(
+      (h) => h.isActive && format(new Date(h.date), 'yyyy-MM-dd') === dateStr
+    )
+    return holiday?.name
+  }
+
   const handlePreviousMonth = () => {
     setCurrentDate(
       new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1)
@@ -216,6 +245,11 @@ export function WorksheetCalendar({
   }
 
   const handleCellClick = (employeeId: string, date: string) => {
+    // Don't allow clicking on holidays
+    const dateObj = new Date(date)
+    if (isHoliday(dateObj)) {
+      return
+    }
     setSelectedCell({ employeeId, date })
     setIsDialogOpen(true)
   }
@@ -428,22 +462,34 @@ export function WorksheetCalendar({
                   </th>
                   {daysInMonth.map((day, index) => {
                     const isWeekend = isWeekendDay(day)
+                    const isHolidayDate = isHoliday(day)
+                    const holidayName = getHolidayName(day)
                     return (
                       <th
                         key={day.toISOString()}
                         className={cn(
                           'min-w-[120px] border-r border-b p-2 text-center text-xs font-semibold',
                           index === daysInMonth.length - 1 && 'border-r-0',
-                          isWeekend && 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800'
+                          isWeekend && 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800',
+                          isHolidayDate && 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800'
                         )}
+                        title={holidayName}
                       >
                         <div className='flex flex-col'>
                           <span className='text-xs text-muted-foreground'>
                             {format(day, 'EEE')}
                           </span>
-                          <span className={cn(isWeekend && 'font-bold text-amber-700 dark:text-amber-400')}>
+                          <span className={cn(
+                            isWeekend && 'font-bold text-amber-700 dark:text-amber-400',
+                            isHolidayDate && 'font-bold text-red-700 dark:text-red-400'
+                          )}>
                             {format(day, 'd')}
                           </span>
+                          {isHolidayDate && holidayName && (
+                            <span className='text-[10px] text-red-600 dark:text-red-400 truncate' title={holidayName}>
+                              {holidayName}
+                            </span>
+                          )}
                         </div>
                       </th>
                     )
@@ -469,6 +515,8 @@ export function WorksheetCalendar({
                       const dateStr = format(day, 'yyyy-MM-dd')
                       const record = getRecordForCell(employee.id, dateStr)
                       const isWeekend = isWeekendDay(day)
+                      const isHolidayDate = isHoliday(day)
+                      const holidayName = getHolidayName(day)
 
                       return (
                         <td
@@ -476,19 +524,30 @@ export function WorksheetCalendar({
                           className={cn(
                             'border-r border-b p-1 text-center align-top',
                             dayIndex === daysInMonth.length - 1 && 'border-r-0',
-                            isWeekend && 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-200/50 dark:border-amber-800/50'
+                            isWeekend && 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-200/50 dark:border-amber-800/50',
+                            isHolidayDate && 'bg-red-50/50 dark:bg-red-950/20 border-red-200/50 dark:border-red-800/50'
                           )}
                         >
                           <button
                             type='button'
                             onClick={() => handleCellClick(employee.id, dateStr)}
+                            disabled={isHolidayDate}
                             className={cn(
-                              'group relative h-full w-full min-h-[60px] rounded border-2 border-dashed border-transparent p-1 transition-colors hover:border-primary hover:bg-primary/5',
+                              'group relative h-full w-full min-h-[60px] rounded border-2 border-dashed border-transparent p-1 transition-colors',
+                              !isHolidayDate && 'hover:border-primary hover:bg-primary/5',
                               record && 'border-solid border-primary/30 bg-primary/10',
-                              isWeekend && !record && 'border-amber-300/50 dark:border-amber-700/50 bg-amber-100/30 dark:bg-amber-900/20'
+                              isWeekend && !record && !isHolidayDate && 'border-amber-300/50 dark:border-amber-700/50 bg-amber-100/30 dark:bg-amber-900/20',
+                              isHolidayDate && 'border-red-300/50 dark:border-red-700/50 bg-red-100/30 dark:bg-red-900/20 cursor-not-allowed opacity-60'
                             )}
+                            title={isHolidayDate ? `Holiday: ${holidayName}` : undefined}
                           >
-                            {record ? (
+                            {isHolidayDate ? (
+                              <div className='flex flex-col items-center justify-center h-full text-center'>
+                                <span className='text-[10px] font-semibold text-red-700 dark:text-red-400 line-clamp-2'>
+                                  {holidayName || 'Holiday'}
+                                </span>
+                              </div>
+                            ) : record ? (
                               <div className='flex flex-col gap-1 text-left'>
                                 <div className='text-xs font-medium line-clamp-1'>
                                   {record.task}
