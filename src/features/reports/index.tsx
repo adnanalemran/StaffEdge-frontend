@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -17,6 +18,9 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { format } from 'date-fns'
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
+import { toast } from 'sonner'
 
 export function Reports() {
   const { data: users = [] } = useQuery({
@@ -52,13 +56,206 @@ export function Reports() {
   })
 
   // Calculate statistics
-  const totalEmployees = users.length
-  const activeEmployees = users.filter((u: any) => u.isActive).length
-  const pendingLeaves = leaves.filter((l: any) => l.status === 'Pending').length
-  const approvedLeaves = leaves.filter((l: any) => l.status === 'Approved').length
-  const totalWorkHours = workRecords.reduce((sum: number, record: any) => {
-    return sum + (record.hours || 0)
-  }, 0)
+  const stats = useMemo(() => {
+    const totalEmployees = users.length
+    const activeEmployees = users.filter((u: any) => u.isActive).length
+    const pendingLeaves = leaves.filter((l: any) => l.status === 'Pending').length
+    const approvedLeaves = leaves.filter((l: any) => l.status === 'Approved').length
+    const deniedLeaves = leaves.filter((l: any) => l.status === 'Denied').length
+    const totalWorkHours = workRecords.reduce((sum: number, record: any) => {
+      return sum + (record.hours || 0)
+    }, 0)
+    const attendanceRate = totalEmployees > 0
+      ? ((activeEmployees / totalEmployees) * 100).toFixed(1)
+      : '0'
+    const avgHoursPerDay = workRecords.length > 0
+      ? (totalWorkHours / workRecords.length).toFixed(2)
+      : '0'
+    const totalDaysWorked = new Set(workRecords.map((r: any) => r.date)).size
+
+    return {
+      totalEmployees,
+      activeEmployees,
+      pendingLeaves,
+      approvedLeaves,
+      deniedLeaves,
+      totalWorkHours,
+      attendanceRate,
+      avgHoursPerDay,
+      totalDaysWorked,
+    }
+  }, [users, leaves, workRecords])
+
+  const { totalEmployees, activeEmployees, pendingLeaves, approvedLeaves, totalWorkHours } = stats
+
+  const generatePDF = () => {
+    try {
+      const doc = new jsPDF()
+      const pageWidth = doc.internal.pageSize.getWidth()
+      const pageHeight = doc.internal.pageSize.getHeight()
+      let yPosition = 20
+
+      // Header
+      doc.setFontSize(20)
+      doc.setFont('helvetica', 'bold')
+      doc.text('StaffEdge - Reports & Analytics', pageWidth / 2, yPosition, {
+        align: 'center',
+      })
+      yPosition += 10
+
+      doc.setFontSize(12)
+      doc.setFont('helvetica', 'normal')
+      doc.text(
+        `Generated on: ${format(new Date(), 'MMMM dd, yyyy HH:mm')}`,
+        pageWidth / 2,
+        yPosition,
+        { align: 'center' }
+      )
+      yPosition += 15
+
+      // Summary Statistics
+      doc.setFontSize(16)
+      doc.setFont('helvetica', 'bold')
+      doc.text('Summary Statistics', 14, yPosition)
+      yPosition += 10
+
+      doc.setFontSize(11)
+      doc.setFont('helvetica', 'normal')
+      const summaryData = [
+        ['Total Employees', stats.totalEmployees.toString()],
+        ['Active Employees', stats.activeEmployees.toString()],
+        ['Inactive Employees', (stats.totalEmployees - stats.activeEmployees).toString()],
+        ['Pending Leaves', stats.pendingLeaves.toString()],
+        ['Approved Leaves', stats.approvedLeaves.toString()],
+        ['Denied Leaves', stats.deniedLeaves.toString()],
+        ['Total Work Hours', stats.totalWorkHours.toFixed(1)],
+        ['Attendance Rate', `${stats.attendanceRate}%`],
+      ]
+
+      autoTable(doc, {
+        startY: yPosition,
+        head: [['Metric', 'Value']],
+        body: summaryData,
+        theme: 'striped',
+        headStyles: { fillColor: [59, 130, 246] },
+        margin: { left: 14, right: 14 },
+      })
+      yPosition = (doc as any).lastAutoTable?.finalY ? (doc as any).lastAutoTable.finalY + 15 : yPosition + 40
+
+      // Attendance Report
+      if (workRecords.length > 0) {
+        doc.setFontSize(16)
+        doc.setFont('helvetica', 'bold')
+        doc.text('Attendance Report', 14, yPosition)
+        yPosition += 10
+
+        const attendanceData = [
+          ['Total Records', workRecords.length.toString()],
+          ['Average Hours per Day', `${stats.avgHoursPerDay} hours`],
+          ['Total Days Worked', `${stats.totalDaysWorked} days`],
+        ]
+
+        autoTable(doc, {
+          startY: yPosition,
+          head: [['Metric', 'Value']],
+          body: attendanceData,
+          theme: 'striped',
+          headStyles: { fillColor: [59, 130, 246] },
+          margin: { left: 14, right: 14 },
+        })
+        yPosition = (doc as any).lastAutoTable?.finalY ? (doc as any).lastAutoTable.finalY + 15 : yPosition + 40
+      }
+
+      // Leave Report
+      if (leaves.length > 0) {
+        doc.setFontSize(16)
+        doc.setFont('helvetica', 'bold')
+        doc.text('Leave Report', 14, yPosition)
+        yPosition += 10
+
+        const leaveData = [
+          ['Total Leave Requests', leaves.length.toString()],
+          ['Approved', stats.approvedLeaves.toString()],
+          ['Pending', stats.pendingLeaves.toString()],
+          ['Denied', stats.deniedLeaves.toString()],
+        ]
+
+        autoTable(doc, {
+          startY: yPosition,
+          head: [['Status', 'Count']],
+          body: leaveData,
+          theme: 'striped',
+          headStyles: { fillColor: [59, 130, 246] },
+          margin: { left: 14, right: 14 },
+        })
+        yPosition = (doc as any).lastAutoTable?.finalY ? (doc as any).lastAutoTable.finalY + 15 : yPosition + 40
+      }
+
+      // Employee List (first 20 employees)
+      if (users.length > 0) {
+        doc.setFontSize(16)
+        doc.setFont('helvetica', 'bold')
+        doc.text('Employee List', 14, yPosition)
+        yPosition += 10
+
+        const employeeData = users.slice(0, 20).map((user: any) => [
+          user.name || 'N/A',
+          user.email || 'N/A',
+          user.jobTitle || 'N/A',
+          user.isActive ? 'Active' : 'Inactive',
+        ])
+
+        autoTable(doc, {
+          startY: yPosition,
+          head: [['Name', 'Email', 'Job Title', 'Status']],
+          body: employeeData,
+          theme: 'striped',
+          headStyles: { fillColor: [59, 130, 246] },
+          margin: { left: 14, right: 14 },
+          styles: { fontSize: 8 },
+        })
+        yPosition = (doc as any).lastAutoTable?.finalY ? (doc as any).lastAutoTable.finalY + 10 : yPosition + 50
+
+        if (users.length > 20) {
+          doc.setFontSize(10)
+          doc.setFont('helvetica', 'italic')
+          doc.text(
+            `* Showing first 20 of ${users.length} employees`,
+            14,
+            yPosition
+          )
+        }
+      }
+
+      // Footer
+      const totalPages = (doc.internal as any).getNumberOfPages()
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i)
+        doc.setFontSize(10)
+        doc.setFont('helvetica', 'normal')
+        doc.text(
+          `Page ${i} of ${totalPages}`,
+          pageWidth / 2,
+          pageHeight - 10,
+          { align: 'center' }
+        )
+        doc.text(
+          'StaffEdge - Staff Management System',
+          pageWidth - 14,
+          pageHeight - 10,
+          { align: 'right' }
+        )
+      }
+
+      // Save the PDF
+      const fileName = `StaffEdge_Report_${format(new Date(), 'yyyy-MM-dd_HH-mm')}.pdf`
+      doc.save(fileName)
+      toast.success('Report exported successfully as PDF')
+    } catch (error: any) {
+      console.error('Error generating PDF:', error)
+      toast.error('Failed to generate PDF report')
+    }
+  }
 
   return (
     <>
@@ -79,7 +276,7 @@ export function Reports() {
               View comprehensive reports and analytics for your organization.
             </p>
           </div>
-          <Button variant='outline'>
+          <Button variant='outline' onClick={generatePDF}>
             <Download className='h-4 w-4 mr-2' />
             Export Report
           </Button>
