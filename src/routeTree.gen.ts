@@ -39,6 +39,7 @@ import { Route as AuthenticatedSettingsDisplayRouteImport } from './routes/_auth
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
+import { Route as AuthenticatedSetupWeekendIndexRouteImport } from './routes/_authenticated/setup/weekend/index'
 import { Route as AuthenticatedSetupGendersIndexRouteImport } from './routes/_authenticated/setup/genders/index'
 
 const ClerkRouteRoute = ClerkRouteRouteImport.update({
@@ -197,6 +198,12 @@ const AuthenticatedErrorsErrorRoute =
     path: '/errors/$error',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSetupWeekendIndexRoute =
+  AuthenticatedSetupWeekendIndexRouteImport.update({
+    id: '/setup/weekend/',
+    path: '/setup/weekend/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSetupGendersIndexRoute =
   AuthenticatedSetupGendersIndexRouteImport.update({
     id: '/setup/genders/',
@@ -234,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/tasks': typeof AuthenticatedTasksIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
   '/setup/genders': typeof AuthenticatedSetupGendersIndexRoute
+  '/setup/weekend': typeof AuthenticatedSetupWeekendIndexRoute
 }
 export interface FileRoutesByTo {
   '/clerk': typeof ClerkAuthenticatedRouteRouteWithChildren
@@ -263,6 +271,7 @@ export interface FileRoutesByTo {
   '/tasks': typeof AuthenticatedTasksIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
   '/setup/genders': typeof AuthenticatedSetupGendersIndexRoute
+  '/setup/weekend': typeof AuthenticatedSetupWeekendIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -297,6 +306,7 @@ export interface FileRoutesById {
   '/_authenticated/tasks/': typeof AuthenticatedTasksIndexRoute
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
   '/_authenticated/setup/genders/': typeof AuthenticatedSetupGendersIndexRoute
+  '/_authenticated/setup/weekend/': typeof AuthenticatedSetupWeekendIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -330,6 +340,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/users'
     | '/setup/genders'
+    | '/setup/weekend'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/clerk'
@@ -359,6 +370,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/users'
     | '/setup/genders'
+    | '/setup/weekend'
   id:
     | '__root__'
     | '/_authenticated'
@@ -392,6 +404,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tasks/'
     | '/_authenticated/users/'
     | '/_authenticated/setup/genders/'
+    | '/_authenticated/setup/weekend/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -621,6 +634,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErrorsErrorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/setup/weekend/': {
+      id: '/_authenticated/setup/weekend/'
+      path: '/setup/weekend'
+      fullPath: '/setup/weekend'
+      preLoaderRoute: typeof AuthenticatedSetupWeekendIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/setup/genders/': {
       id: '/_authenticated/setup/genders/'
       path: '/setup/genders'
@@ -664,6 +684,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTasksIndexRoute: typeof AuthenticatedTasksIndexRoute
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
   AuthenticatedSetupGendersIndexRoute: typeof AuthenticatedSetupGendersIndexRoute
+  AuthenticatedSetupWeekendIndexRoute: typeof AuthenticatedSetupWeekendIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -676,6 +697,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTasksIndexRoute: AuthenticatedTasksIndexRoute,
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
   AuthenticatedSetupGendersIndexRoute: AuthenticatedSetupGendersIndexRoute,
+  AuthenticatedSetupWeekendIndexRoute: AuthenticatedSetupWeekendIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

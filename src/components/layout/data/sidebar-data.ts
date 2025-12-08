@@ -57,12 +57,15 @@ export const sidebarData: SidebarData = {
           url: '/',
           icon: LayoutDashboard,
         },
-          {
+        {
           title: 'Setup',
 
           icon: Users,
           items: [
             {
+              title: 'Weekend',
+              url: '/setup/weekend',
+            }, {
               title: 'Genders',
               url: '/setup/genders',
             }
@@ -89,7 +92,7 @@ export const sidebarData: SidebarData = {
           url: '/users',
           icon: Users,
         },
-      
+
         {
           title: 'Secured by Clerk',
           icon: ClerkLogo,
