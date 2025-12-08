@@ -34,7 +34,7 @@ const formSchema = z.object({
   name: z.string().min(1, 'Department name is required.'),
   description: z.string().optional(),
   managerId: z.number().optional(),
-  isActive: z.boolean().default(true),
+  isActive: z.boolean(),
 })
 
 type DepartmentForm = z.infer<typeof formSchema>

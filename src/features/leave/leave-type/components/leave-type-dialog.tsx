@@ -32,7 +32,7 @@ import { useEffect } from 'react'
 const formSchema = z.object({
   name: z.string().min(1, 'Leave type name is required.'),
   description: z.string().optional(),
-  isPaid: z.boolean().default(true),
+  isPaid: z.boolean(),
   maxDays: z
     .union([z.number().positive().int(), z.null()])
     .optional()

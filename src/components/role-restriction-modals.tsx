@@ -14,7 +14,7 @@ export function UnknownRoleModal() {
   const navigate = useNavigate()
   const { auth } = useAuthStore()
   const [countdown, setCountdown] = useState(5)
-  const [isOpen, setIsOpen] = useState(true)
+  const [isOpen] = useState(true)
 
   const handleLogout = useCallback(() => {
     auth.reset()
@@ -91,7 +91,7 @@ export function UnknownRoleModal() {
 export function UnauthorizedRoleModal() {
   const navigate = useNavigate()
   const { auth } = useAuthStore()
-  const [isOpen, setIsOpen] = useState(true)
+  const [isOpen] = useState(true)
 
   const handleLogout = useCallback(() => {
     auth.reset()

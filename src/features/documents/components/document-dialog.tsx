@@ -297,7 +297,10 @@ export function DocumentDialog({
                         <div className='space-y-2'>
                           <Input
                             type='file'
-                            ref={fileInputRef}
+                            ref={(e) => {
+                              fileInputRef.current = e
+                              field.ref?.(e)
+                            }}
                             onChange={(e) => {
                               const file = e.target.files?.[0]
                               if (file) {
@@ -305,7 +308,8 @@ export function DocumentDialog({
                               }
                             }}
                             className='hidden'
-                            {...field}
+                            name={field.name}
+                            onBlur={field.onBlur}
                           />
                           <Button
                             type='button'

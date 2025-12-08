@@ -42,7 +42,7 @@ const formSchema = z.object({
       message: 'Date is required.',
     }),
   description: z.string().optional(),
-  isActive: z.boolean().default(true),
+  isActive: z.boolean(),
 })
 
 type HolidayForm = z.infer<typeof formSchema>
