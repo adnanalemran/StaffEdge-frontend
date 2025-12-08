@@ -42,7 +42,7 @@ import { Route as AuthenticatedSettingsDisplayRouteImport } from './routes/_auth
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
-import { Route as AuthenticatedSetupWeekendIndexRouteImport } from './routes/_authenticated/setup/weekend/index'
+import { Route as AuthenticatedSetupWorkdayIndexRouteImport } from './routes/_authenticated/setup/workday/index'
 import { Route as AuthenticatedSetupGendersIndexRouteImport } from './routes/_authenticated/setup/genders/index'
 import { Route as AuthenticatedLeaveLeaveTypeIndexRouteImport } from './routes/_authenticated/leave/leave-type/index'
 import { Route as AuthenticatedLeaveLeaveManageIndexRouteImport } from './routes/_authenticated/leave/leave-manage/index'
@@ -220,10 +220,10 @@ const AuthenticatedErrorsErrorRoute =
     path: '/errors/$error',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedSetupWeekendIndexRoute =
-  AuthenticatedSetupWeekendIndexRouteImport.update({
-    id: '/setup/weekend/',
-    path: '/setup/weekend/',
+const AuthenticatedSetupWorkdayIndexRoute =
+  AuthenticatedSetupWorkdayIndexRouteImport.update({
+    id: '/setup/workday/',
+    path: '/setup/workday/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSetupGendersIndexRoute =
@@ -280,7 +280,7 @@ export interface FileRoutesByFullPath {
   '/leave/leave-manage': typeof AuthenticatedLeaveLeaveManageIndexRoute
   '/leave/leave-type': typeof AuthenticatedLeaveLeaveTypeIndexRoute
   '/setup/genders': typeof AuthenticatedSetupGendersIndexRoute
-  '/setup/weekend': typeof AuthenticatedSetupWeekendIndexRoute
+  '/setup/workday': typeof AuthenticatedSetupWorkdayIndexRoute
 }
 export interface FileRoutesByTo {
   '/clerk': typeof ClerkAuthenticatedRouteRouteWithChildren
@@ -315,7 +315,7 @@ export interface FileRoutesByTo {
   '/leave/leave-manage': typeof AuthenticatedLeaveLeaveManageIndexRoute
   '/leave/leave-type': typeof AuthenticatedLeaveLeaveTypeIndexRoute
   '/setup/genders': typeof AuthenticatedSetupGendersIndexRoute
-  '/setup/weekend': typeof AuthenticatedSetupWeekendIndexRoute
+  '/setup/workday': typeof AuthenticatedSetupWorkdayIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -355,7 +355,7 @@ export interface FileRoutesById {
   '/_authenticated/leave/leave-manage/': typeof AuthenticatedLeaveLeaveManageIndexRoute
   '/_authenticated/leave/leave-type/': typeof AuthenticatedLeaveLeaveTypeIndexRoute
   '/_authenticated/setup/genders/': typeof AuthenticatedSetupGendersIndexRoute
-  '/_authenticated/setup/weekend/': typeof AuthenticatedSetupWeekendIndexRoute
+  '/_authenticated/setup/workday/': typeof AuthenticatedSetupWorkdayIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -394,7 +394,7 @@ export interface FileRouteTypes {
     | '/leave/leave-manage'
     | '/leave/leave-type'
     | '/setup/genders'
-    | '/setup/weekend'
+    | '/setup/workday'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/clerk'
@@ -429,7 +429,7 @@ export interface FileRouteTypes {
     | '/leave/leave-manage'
     | '/leave/leave-type'
     | '/setup/genders'
-    | '/setup/weekend'
+    | '/setup/workday'
   id:
     | '__root__'
     | '/_authenticated'
@@ -468,7 +468,7 @@ export interface FileRouteTypes {
     | '/_authenticated/leave/leave-manage/'
     | '/_authenticated/leave/leave-type/'
     | '/_authenticated/setup/genders/'
-    | '/_authenticated/setup/weekend/'
+    | '/_authenticated/setup/workday/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -719,11 +719,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErrorsErrorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/setup/weekend/': {
-      id: '/_authenticated/setup/weekend/'
-      path: '/setup/weekend'
-      fullPath: '/setup/weekend'
-      preLoaderRoute: typeof AuthenticatedSetupWeekendIndexRouteImport
+    '/_authenticated/setup/workday/': {
+      id: '/_authenticated/setup/workday/'
+      path: '/setup/workday'
+      fullPath: '/setup/workday'
+      preLoaderRoute: typeof AuthenticatedSetupWorkdayIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/setup/genders/': {
@@ -788,7 +788,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLeaveLeaveManageIndexRoute: typeof AuthenticatedLeaveLeaveManageIndexRoute
   AuthenticatedLeaveLeaveTypeIndexRoute: typeof AuthenticatedLeaveLeaveTypeIndexRoute
   AuthenticatedSetupGendersIndexRoute: typeof AuthenticatedSetupGendersIndexRoute
-  AuthenticatedSetupWeekendIndexRoute: typeof AuthenticatedSetupWeekendIndexRoute
+  AuthenticatedSetupWorkdayIndexRoute: typeof AuthenticatedSetupWorkdayIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -807,7 +807,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedLeaveLeaveManageIndexRoute,
   AuthenticatedLeaveLeaveTypeIndexRoute: AuthenticatedLeaveLeaveTypeIndexRoute,
   AuthenticatedSetupGendersIndexRoute: AuthenticatedSetupGendersIndexRoute,
-  AuthenticatedSetupWeekendIndexRoute: AuthenticatedSetupWeekendIndexRoute,
+  AuthenticatedSetupWorkdayIndexRoute: AuthenticatedSetupWorkdayIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

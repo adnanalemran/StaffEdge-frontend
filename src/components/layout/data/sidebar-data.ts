@@ -57,8 +57,8 @@ export const sidebarData: SidebarData = {
           icon: Users,
           items: [
             {
-              title: 'Weekend',
-              url: '/setup/weekend',
+              title: 'WorkDay',
+              url: '/setup/workday',
             }, {
               title: 'Genders',
               url: '/setup/genders',
