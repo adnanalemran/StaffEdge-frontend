@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -5,45 +6,63 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { DataTable } from '@/components/reused/table/data-table'
-import { format } from 'date-fns'
+import { Button } from '@/components/ui/button'
+import { Plus } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import http from '@/utils/BaseURL'
+import { useColumns, LeaveRequest } from './components/columns'
+import { ApplyLeaveDialog } from './components/apply-leave-dialog'
+import { ApproveDialog } from './components/approve-dialog'
+import { DenyDialog } from './components/deny-dialog'
+import { ViewDialog } from './components/view-dialog'
 
 function LeaveManage() {
-  // Sample data - replace with actual API call
-  const leaveData = [
-    {
-      id: '1',
-      employeeName: 'John Doe',
-      leaveType: 'Annual Leave',
-      startDate: new Date('2024-01-15'),
-      endDate: new Date('2024-01-20'),
-      days: 5,
-      status: 'Approved',
-      reason: 'Family vacation',
-      appliedDate: new Date('2024-01-10'),
+  const [isApplyDialogOpen, setIsApplyDialogOpen] = useState(false)
+  const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false)
+  const [isDenyDialogOpen, setIsDenyDialogOpen] = useState(false)
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false)
+  const [selectedLeaveId, setSelectedLeaveId] = useState<number | null>(null)
+  const [selectedLeave, setSelectedLeave] = useState<LeaveRequest | null>(null)
+
+  const { data: leaves = [], isLoading } = useQuery({
+    queryKey: ['Leave'],
+    queryFn: async () => {
+      const res = await http.get('/Leave')
+      // Map the API response to match our LeaveRequest type
+      return res?.data?.map((leave: any) => ({
+        id: leave.id,
+        employeeId: leave.employeeId || leave.userId,
+        employeeName: leave.employeeName || `${leave.employee?.firstName || ''} ${leave.employee?.lastName || ''}`.trim() || 'Unknown',
+        leaveTypeId: leave.leaveTypeId,
+        leaveTypeName: leave.leaveTypeName || leave.leaveType?.name || 'Unknown',
+        startDate: leave.startDate,
+        endDate: leave.endDate,
+        days: leave.days || leave.totalDays || 0,
+        status: leave.status || 'Pending',
+        reason: leave.reason || '',
+        description: leave.description,
+        appliedDate: leave.appliedDate || leave.createdAt,
+        denialReason: leave.denialReason,
+      })) || []
     },
-    {
-      id: '2',
-      employeeName: 'Jane Smith',
-      leaveType: 'Sick Leave',
-      startDate: new Date('2024-01-18'),
-      endDate: new Date('2024-01-19'),
-      days: 2,
-      status: 'Pending',
-      reason: 'Medical appointment',
-      appliedDate: new Date('2024-01-17'),
-    },
-    {
-      id: '3',
-      employeeName: 'Mike Johnson',
-      leaveType: 'Personal Leave',
-      startDate: new Date('2024-01-22'),
-      endDate: new Date('2024-01-24'),
-      days: 3,
-      status: 'Rejected',
-      reason: 'Personal matters',
-      appliedDate: new Date('2024-01-20'),
-    },
-  ]
+  })
+
+  const handleApprove = (id: number) => {
+    setSelectedLeaveId(id)
+    setIsApproveDialogOpen(true)
+  }
+
+  const handleDeny = (id: number) => {
+    setSelectedLeaveId(id)
+    setIsDenyDialogOpen(true)
+  }
+
+  const handleView = (leave: LeaveRequest) => {
+    setSelectedLeave(leave)
+    setIsViewDialogOpen(true)
+  }
+
+  const columns = useColumns(handleApprove, handleDeny, handleView)
 
   return (
     <div>
@@ -58,103 +77,47 @@ function LeaveManage() {
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
         <div className='flex flex-wrap items-end justify-between gap-2'>
           <div>
-            <h2 className='text-2xl font-bold tracking-tight'>Leave Manage</h2>
+            <h2 className='text-2xl font-bold tracking-tight'>Leave Management</h2>
             <p className='text-muted-foreground'>
-              Manage and review leave requests here.
+              Manage and review leave requests. Apply for leave, approve, or deny requests.
             </p>
           </div>
+          <Button className='space-x-1' onClick={() => setIsApplyDialogOpen(true)}>
+            <span>Apply for Leave</span> <Plus size={18} />
+          </Button>
         </div>
 
-        <DataTable
-          columns={[
-            {
-              accessorKey: 'employeeName',
-              header: 'Employee Name',
-            },
-            {
-              accessorKey: 'leaveType',
-              header: 'Leave Type',
-            },
-            {
-              accessorKey: 'startDate',
-              header: 'Start Date',
-              cell: ({ row }) =>
-                format(row.original.startDate, 'MMM d, yyyy'),
-            },
-            {
-              accessorKey: 'endDate',
-              header: 'End Date',
-              cell: ({ row }) => format(row.original.endDate, 'MMM d, yyyy'),
-            },
-            {
-              accessorKey: 'days',
-              header: 'Days',
-            },
-            {
-              accessorKey: 'status',
-              header: 'Status',
-              cell: ({ row }) => {
-                const status = row.original.status
-                const statusColors = {
-                  Approved: 'text-green-600',
-                  Pending: 'text-yellow-600',
-                  Rejected: 'text-red-600',
-                }
-                return (
-                  <span className={statusColors[status as keyof typeof statusColors]}>
-                    {status}
-                  </span>
-                )
-              },
-            },
-            {
-              accessorKey: 'reason',
-              header: 'Reason',
-            },
-            {
-              accessorKey: 'appliedDate',
-              header: 'Applied Date',
-              cell: ({ row }) =>
-                format(row.original.appliedDate, 'MMM d, yyyy'),
-            },
-            {
-              accessorKey: 'actions',
-              header: 'Actions',
-              cell: ({ row }) => (
-                <div className='flex gap-2'>
-                  {row.original.status === 'Pending' && (
-                    <>
-                      <button
-                        onClick={() => {
-                          console.log('Approve leave', row.original.id)
-                        }}
-                        className='text-sm text-green-600 hover:text-green-800'
-                      >
-                        Approve
-                      </button>
-                      <button
-                        onClick={() => {
-                          console.log('Reject leave', row.original.id)
-                        }}
-                        className='text-sm text-red-600 hover:text-red-800'
-                      >
-                        Reject
-                      </button>
-                    </>
-                  )}
-                  <button
-                    onClick={() => {
-                      console.log('View leave', row.original.id)
-                    }}
-                    className='text-sm text-blue-600 hover:text-blue-800'
-                  >
-                    View
-                  </button>
-                </div>
-              ),
-            },
-          ]}
-          data={leaveData}
+        {isLoading ? (
+          <div className='flex flex-1 items-center justify-center rounded-lg border'>
+            <div className='flex flex-col items-center gap-2 text-center'>
+              <p className='text-sm text-muted-foreground'>Loading leave requests...</p>
+            </div>
+          </div>
+        ) : (
+          <DataTable columns={columns} data={leaves} />
+        )}
+
+        <ApplyLeaveDialog
+          open={isApplyDialogOpen}
+          onOpenChange={setIsApplyDialogOpen}
+        />
+
+        <ApproveDialog
+          open={isApproveDialogOpen}
+          onOpenChange={setIsApproveDialogOpen}
+          leaveId={selectedLeaveId}
+        />
+
+        <DenyDialog
+          open={isDenyDialogOpen}
+          onOpenChange={setIsDenyDialogOpen}
+          leaveId={selectedLeaveId}
+        />
+
+        <ViewDialog
+          open={isViewDialogOpen}
+          onOpenChange={setIsViewDialogOpen}
+          leave={selectedLeave}
         />
       </Main>
     </div>
