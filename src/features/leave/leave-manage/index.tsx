@@ -7,7 +7,7 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { DataTable } from '@/components/reused/table/data-table'
 import { format } from 'date-fns'
 
-const LeaveManage = () => {
+function LeaveManage() {
   // Sample data - replace with actual API call
   const leaveData = [
     {
@@ -161,5 +161,6 @@ const LeaveManage = () => {
   )
 }
 
+export { LeaveManage }
 export default LeaveManage
 
