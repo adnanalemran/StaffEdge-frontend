@@ -7,7 +7,7 @@ import {
   Package,
   Palette,
   Settings,
-  Wrench,
+  Lock,
   UserCog,
   Users,
   AudioWaveform,
@@ -119,9 +119,9 @@ export const sidebarData: SidebarData = {
               icon: UserCog,
             },
             {
-              title: 'Account',
-              url: '/settings/account',
-              icon: Wrench,
+              title: 'Security',
+              url: '/settings/security',
+              icon: Lock,
             },
             {
               title: 'Appearance',
