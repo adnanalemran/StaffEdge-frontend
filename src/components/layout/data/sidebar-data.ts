@@ -17,6 +17,11 @@ import {
   Calendar,
   CalendarDays,
   Cog,
+  Building2,
+  FileText,
+  UserSearch,
+  Megaphone,
+  FolderOpen,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
@@ -54,7 +59,7 @@ const baseSidebarData: SidebarData = {
   ],
   navGroups: [
     {
-      title: 'Main',
+      title: 'Overview',
       items: [
         {
           title: 'Dashboard',
@@ -62,17 +67,40 @@ const baseSidebarData: SidebarData = {
           icon: LayoutDashboard,
           roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
+      ],
+    },
+    {
+      title: 'Employee Management',
+      items: [
+        {
+          title: 'Employee Directory',
+          url: '/employee-directory',
+          icon: UserSearch,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+        {
+          title: 'Users',
+          url: '/users',
+          icon: Users,
+          roles: [USER_ROLES.ADMIN],
+        },
+        {
+          title: 'Departments',
+          url: '/departments',
+          icon: Building2,
+          roles: [USER_ROLES.ADMIN],
+        },
+      ],
+    },
+    {
+      title: 'Time & Attendance',
+      items: [
         {
           title: 'Work Sheet',
           url: '/worksheet',
           icon: Clock,
           roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
-      ],
-    },
-    {
-      title: 'Leave & Time Off',
-      items: [
         {
           title: 'Leave Management',
           icon: CalendarDays,
@@ -99,12 +127,35 @@ const baseSidebarData: SidebarData = {
       ],
     },
     {
+      title: 'Resources',
+      items: [
+        {
+          title: 'Documents',
+          url: '/documents',
+          icon: FolderOpen,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+        {
+          title: 'Announcements',
+          url: '/announcements',
+          icon: Megaphone,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+        {
+          title: 'Bookmarks',
+          url: '/apps',
+          icon: Package,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+      ],
+    },
+    {
       title: 'Administration',
       items: [
         {
-          title: 'Users',
-          url: '/users',
-          icon: Users,
+          title: 'Reports',
+          url: '/reports',
+          icon: FileText,
           roles: [USER_ROLES.ADMIN],
         },
         {
@@ -133,12 +184,6 @@ const baseSidebarData: SidebarData = {
           title: 'Tasks',
           url: '/tasks',
           icon: ListTodo,
-          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
-        },
-        {
-          title: 'Bookmarks',
-          url: '/apps',
-          icon: Package,
           roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
       ],
