@@ -11,7 +11,7 @@ export type Service = {
   isActive: boolean
 }
 
-export const getColumns = (): ColumnDef<Service>[] => {
+export const useColumns = (): ColumnDef<Service>[] => {
   const queryClient = useQueryClient()
 
   const mutation = useMutation({

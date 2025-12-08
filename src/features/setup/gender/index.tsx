@@ -5,7 +5,7 @@ import { ProfileDropdown } from '@/components/profile-dropdown';
 import { DataTable } from '@/components/reused/table/data-table';
 import { Search } from '@/components/search';
 import { ThemeSwitch } from '@/components/theme-switch';
-import { getColumns } from './components/columns';
+import { useColumns } from './components/columns';
 import http from '@/utils/BaseURL';
 import { useQuery } from '@tanstack/react-query';
  
@@ -14,6 +14,7 @@ import Add from './components/add';
 
 
 const GendersPage = () => {
+    const columns = useColumns()
     const { data: genders = [] } = useQuery({
         queryKey: ["genders"],
         queryFn: async () => {
@@ -43,7 +44,7 @@ const GendersPage = () => {
 
                     <Add />
                 </div>
-                <DataTable data={genders} columns={getColumns()} />
+                <DataTable data={genders} columns={columns} />
             </Main>
         </div>
     );
