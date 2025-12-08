@@ -1,14 +1,12 @@
-# Shadcn Admin Dashboard
+# StaffEdge - Staff Management System
 
-Admin Dashboard UI crafted with Shadcn and Vite. Built with responsiveness and accessibility in mind.
+Staff Management System built with modern web technologies. Built with responsiveness and accessibility in mind.
 
-![alt text](public/images/shadcn-admin.png)
+![alt text](public/images/staffedge.png)
 
-[![Sponsored by Clerk](https://img.shields.io/badge/Sponsored%20by-Clerk-5b6ee1?logo=clerk)](https://go.clerk.com/GttUAaK)
+StaffEdge is a comprehensive staff management system designed to help organizations manage their workforce efficiently. The application includes features for user management, leave management, holiday tracking, worksheet management, and more.
 
-I've been creating dashboard UIs at work and for my personal projects. I always wanted to make a reusable collection of dashboard UI for future projects; and here it is now. While I've created a few custom components, some of the code is directly adapted from ShadcnUI examples.
-
-> This is not a starter project (template) though. I'll probably make one in the future.
+> StaffEdge provides a complete solution for managing staff-related operations in your organization.
 
 ## Features
 
@@ -79,13 +77,13 @@ If you want to update components using the Shadcn CLI (e.g., `npx shadcn@latest 
 Clone the project
 
 ```bash
-  git clone https://github.com/satnaing/shadcn-admin.git
+  git clone https://github.com/your-org/staffedge-frontend.git
 ```
 
 Go to the project directory
 
 ```bash
-  cd shadcn-admin
+  cd staffedge-frontend
 ```
 
 Install dependencies

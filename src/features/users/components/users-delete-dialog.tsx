@@ -2,12 +2,14 @@
 
 import { useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { type User } from '../data/schema'
+import http from '@/utils/BaseURL'
+import { toast } from 'sonner'
 
 type UserDeleteDialogProps = {
   open: boolean
@@ -20,21 +22,49 @@ export function UsersDeleteDialog({
   onOpenChange,
   currentRow,
 }: UserDeleteDialogProps) {
+  const queryClient = useQueryClient()
   const [value, setValue] = useState('')
 
-  const handleDelete = () => {
-    if (value.trim() !== currentRow.username) return
+  // Get user identifier for confirmation (name or email)
+  const userIdentifier = (currentRow as any).name || (currentRow as any).email || 'this user'
+  const userRole = (currentRow as any).userRoleName || (currentRow as any).role || 'user'
 
-    onOpenChange(false)
-    showSubmittedData(currentRow, 'The following user has been deleted:')
+  const deleteMutation = useMutation({
+    mutationFn: async (userId: string | number) => {
+      return await http.delete(`/Users/${userId}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] })
+      toast.success('User deleted successfully')
+      setValue('')
+      onOpenChange(false)
+    },
+    onError: (error: any) => {
+      toast.error(
+        error.response?.data?.message || error.message || 'Failed to delete user'
+      )
+    },
+  })
+
+  const handleDelete = () => {
+    // Confirm with user's name or email
+    const confirmValue = (currentRow as any).name || (currentRow as any).email || ''
+    if (value.trim() !== confirmValue) {
+      toast.error(`Please type "${confirmValue}" to confirm deletion.`)
+      return
+    }
+
+    deleteMutation.mutate(currentRow.id)
   }
+
+  const isDisabled = value.trim() !== userIdentifier || deleteMutation.isPending
 
   return (
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
       handleConfirm={handleDelete}
-      disabled={value.trim() !== currentRow.username}
+      disabled={isDisabled}
       title={
         <span className='text-destructive'>
           <AlertTriangle
@@ -48,21 +78,26 @@ export function UsersDeleteDialog({
         <div className='space-y-4'>
           <p className='mb-2'>
             Are you sure you want to delete{' '}
-            <span className='font-bold'>{currentRow.username}</span>?
+            <span className='font-bold'>{userIdentifier}</span>?
             <br />
-            This action will permanently remove the user with the role of{' '}
-            <span className='font-bold'>
-              {currentRow.role.toUpperCase()}
-            </span>{' '}
+            This action will permanently remove the user
+            {userRole && userRole !== 'user' && (
+              <>
+                {' '}
+                with the role of{' '}
+                <span className='font-bold'>{userRole.toUpperCase()}</span>
+              </>
+            )}{' '}
             from the system. This cannot be undone.
           </p>
 
           <Label className='my-2'>
-            Username:
+            Type <span className='font-bold'>{userIdentifier}</span> to confirm:
             <Input
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder='Enter username to confirm deletion.'
+              placeholder={`Enter "${userIdentifier}" to confirm deletion.`}
+              disabled={deleteMutation.isPending}
             />
           </Label>
 
@@ -74,7 +109,7 @@ export function UsersDeleteDialog({
           </Alert>
         </div>
       }
-      confirmText='Delete'
+      confirmText={deleteMutation.isPending ? 'Deleting...' : 'Delete'}
       destructive
     />
   )

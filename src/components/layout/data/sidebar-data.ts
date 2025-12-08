@@ -16,20 +16,30 @@ import {
   Clock,
   Calendar,
   CalendarDays,
+  Cog,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
-export const sidebarData: SidebarData = {
+// Role constants
+export const USER_ROLES = {
+  ADMIN: 1,
+  EMPLOYEE: 2,
+  UNKNOWN: 3,
+  UNAUTHORIZED: 4,
+} as const
+
+// Base sidebar data
+const baseSidebarData: SidebarData = {
   user: {
     name: 'hello',
     email: 'satnaingdev@gmail.com',
-    avatar: '/avatars/shadcn.jpg',
+    avatar: '/avatars/staffedge.jpg',
   },
   teams: [
     {
-      name: 'Shadcn Admin',
+      name: 'StaffEdge',
       logo: Command,
-      plan: 'Vite + ShadcnUI',
+      plan: 'Staff Management System',
     },
     {
       name: 'Acme Inc',
@@ -44,99 +54,132 @@ export const sidebarData: SidebarData = {
   ],
   navGroups: [
     {
-      title: 'General',
+      title: 'Main',
       items: [
         {
           title: 'Dashboard',
           url: '/',
           icon: LayoutDashboard,
-        },
-        {
-          title: 'Setup',
-
-          icon: Users,
-          items: [
-            {
-              title: 'WorkDay',
-              url: '/setup/workday',
-            }, {
-              title: 'Genders',
-              url: '/setup/genders',
-            }
-          ]
-        },
-        {
-          title: 'Tasks',
-          url: '/tasks',
-          icon: ListTodo,
-        },
-        {
-          title: 'Apps',
-          url: '/apps',
-          icon: Package,
-        },
-        {
-          title: 'Users',
-          url: '/users',
-          icon: Users,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
         {
           title: 'Work Sheet',
           url: '/worksheet',
           icon: Clock,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
+      ],
+    },
+    {
+      title: 'Leave & Time Off',
+      items: [
         {
-          title: 'Holiday',
-          url: '/holiday',
-          icon: Calendar,
-        },
-        {
-          title: 'Leave',
+          title: 'Leave Management',
           icon: CalendarDays,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
           items: [
             {
-              title: 'Leave Type',
+              title: 'Leave Types',
               url: '/leave/leave-type',
+              roles: [USER_ROLES.ADMIN],
             },
             {
-              title: 'Leave Manage',
+              title: 'Leave Requests',
               url: '/leave/leave-manage',
+              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+            },
+          ],
+        },
+        {
+          title: 'Holidays',
+          url: '/holiday',
+          icon: Calendar,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+      ],
+    },
+    {
+      title: 'Administration',
+      items: [
+        {
+          title: 'Users',
+          url: '/users',
+          icon: Users,
+          roles: [USER_ROLES.ADMIN],
+        },
+        {
+          title: 'Setup',
+          icon: Cog,
+          roles: [USER_ROLES.ADMIN],
+          items: [
+            {
+              title: 'Work Days',
+              url: '/setup/workday',
+              roles: [USER_ROLES.ADMIN],
+            },
+            {
+              title: 'Genders',
+              url: '/setup/genders',
+              roles: [USER_ROLES.ADMIN],
             },
           ],
         },
       ],
     },
     {
-      title: 'Other',
+      title: 'Personal',
+      items: [
+        {
+          title: 'Tasks',
+          url: '/tasks',
+          icon: ListTodo,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+        {
+          title: 'Bookmarks',
+          url: '/apps',
+          icon: Package,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+      ],
+    },
+    {
+      title: 'Settings & Support',
       items: [
         {
           title: 'Settings',
           icon: Settings,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
           items: [
             {
               title: 'Profile',
               url: '/settings',
               icon: UserCog,
+              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
             },
             {
               title: 'Security',
               url: '/settings/security',
               icon: Lock,
+              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
             },
             {
               title: 'Appearance',
               url: '/settings/appearance',
               icon: Palette,
+              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
             },
             {
               title: 'Notifications',
               url: '/settings/notifications',
               icon: Bell,
+              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
             },
             {
               title: 'Display',
               url: '/settings/display',
               icon: Monitor,
+              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
             },
           ],
         },
@@ -144,8 +187,97 @@ export const sidebarData: SidebarData = {
           title: 'Help Center',
           url: '/help-center',
           icon: HelpCircle,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
       ],
     },
   ],
 }
+
+// Function to filter sidebar data based on user role
+export function getSidebarDataByRole(userRole: number | null | undefined): SidebarData {
+  if (!userRole) {
+    // If no role, return minimal sidebar (only Settings)
+    return {
+      ...baseSidebarData,
+      navGroups: [
+        {
+          title: 'Settings & Support',
+          items: [
+            {
+              title: 'Settings',
+              icon: Settings,
+              roles: [],
+              items: [
+                {
+                  title: 'Profile',
+                  url: '/settings',
+                  icon: UserCog,
+                  roles: [],
+                },
+                {
+                  title: 'Security',
+                  url: '/settings/security',
+                  icon: Lock,
+                  roles: [],
+                },
+              ],
+            },
+            {
+              title: 'Help Center',
+              url: '/help-center',
+              icon: HelpCircle,
+              roles: [],
+            },
+          ],
+        },
+      ],
+    }
+  }
+
+  // Filter function for items
+  const filterItems = (items: any[]): any[] => {
+    return items
+      .filter((item) => {
+        // If item has roles array, check if user role is included
+        if (item.roles && Array.isArray(item.roles)) {
+          return item.roles.includes(userRole)
+        }
+        // If no roles specified, include it (for backward compatibility)
+        return true
+      })
+      .map((item) => {
+        // Recursively filter nested items
+        if (item.items && Array.isArray(item.items)) {
+          return {
+            ...item,
+            items: filterItems(item.items),
+          }
+        }
+        return item
+      })
+      .filter((item) => {
+        // Remove parent items if they have no visible children
+        if (item.items && Array.isArray(item.items) && item.items.length === 0) {
+          return false
+        }
+        return true
+      })
+  }
+
+  // Filter nav groups
+  const filteredNavGroups = baseSidebarData.navGroups
+    .map((group) => ({
+      ...group,
+      items: filterItems(group.items),
+    }))
+    .filter((group) => group.items.length > 0) // Remove empty groups
+
+  return {
+    ...baseSidebarData,
+    navGroups: filteredNavGroups,
+  }
+}
+
+// Export default sidebar data (for backward compatibility)
+export const sidebarData = baseSidebarData

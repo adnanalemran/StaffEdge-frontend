@@ -9,6 +9,7 @@ import { AppSidebar } from '@/components/layout/app-sidebar'
 import { SkipToMain } from '@/components/skip-to-main'
 import { useAuthStore } from '@/stores/auth-store'
 import { getCurrentUser } from '@/services/user-service'
+import { RoleRestrictionHandler } from '@/components/role-restriction-modals'
 
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
@@ -58,6 +59,7 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
   return (
     <SearchProvider>
       <LayoutProvider>
+        <RoleRestrictionHandler />
         <SidebarProvider defaultOpen={defaultOpen}>
           <SkipToMain />
           <AppSidebar />

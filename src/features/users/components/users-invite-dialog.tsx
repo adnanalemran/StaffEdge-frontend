@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { MailPlus, Send } from 'lucide-react'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -23,16 +23,14 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { SelectDropdown } from '@/components/select-dropdown'
-import { roles } from '../data/data'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import http from '@/utils/BaseURL'
+import { toast } from 'sonner'
 
 const formSchema = z.object({
-  email: z.email({
-    error: (iss) =>
-      iss.input === '' ? 'Please enter an email to invite.' : undefined,
-  }),
-  role: z.string().min(1, 'Role is required.'),
-  desc: z.string().optional(),
+  email: z.string().email('Please enter a valid email address.'),
+  userRole: z.number().min(1, 'Role is required.'),
+  message: z.string().optional(),
 })
 
 type UserInviteForm = z.infer<typeof formSchema>
@@ -46,15 +44,67 @@ export function UsersInviteDialog({
   open,
   onOpenChange,
 }: UserInviteDialogProps) {
+  const queryClient = useQueryClient()
+
+  // Fetch user roles
+  const { data: userRoles = [], isLoading: isLoadingRoles } = useQuery({
+    queryKey: ['userRoles'],
+    queryFn: async () => {
+      try {
+        const res = await http.get('/UserRoles')
+        return res?.data || []
+      } catch (error) {
+        // If UserRoles endpoint doesn't exist, return default roles
+        return [
+          { id: 1, name: 'Admin' },
+          { id: 2, name: 'Employee' },
+          { id: 3, name: 'Unknown' },
+          { id: 4, name: 'UnAuthorized' },
+        ]
+      }
+    },
+  })
+
   const form = useForm<UserInviteForm>({
     resolver: zodResolver(formSchema),
-    defaultValues: { email: '', role: '', desc: '' },
+    defaultValues: { email: '', userRole: undefined, message: '' },
+  })
+
+  const inviteMutation = useMutation({
+    mutationFn: async (data: {
+      email: string
+      userRole: number
+      message?: string
+    }) => {
+      const payload: any = {
+        email: data.email,
+        userRole: data.userRole,
+      }
+      if (data.message) {
+        payload.message = data.message
+      }
+      // Assuming the API endpoint is /Users/invite or similar
+      return await http.post('/Users/invite', payload)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] })
+      toast.success('Invitation sent successfully')
+      form.reset()
+      onOpenChange(false)
+    },
+    onError: (error: any) => {
+      toast.error(
+        error.response?.data?.message || error.message || 'Failed to send invitation'
+      )
+    },
   })
 
   const onSubmit = (values: UserInviteForm) => {
-    form.reset()
-    showSubmittedData(values)
-    onOpenChange(false)
+    inviteMutation.mutate({
+      email: values.email,
+      userRole: values.userRole,
+      message: values.message,
+    })
   }
 
   return (
@@ -100,34 +150,49 @@ export function UsersInviteDialog({
             />
             <FormField
               control={form.control}
-              name='role'
+              name='userRole'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Role</FormLabel>
-                  <SelectDropdown
-                    defaultValue={field.value}
-                    onValueChange={field.onChange}
-                    placeholder='Select a role'
-                    items={roles.map(({ label, value }) => ({
-                      label,
-                      value,
-                    }))}
-                  />
+                  <FormLabel>Role *</FormLabel>
+                  <Select
+                    value={field.value?.toString()}
+                    onValueChange={(value) =>
+                      field.onChange(value ? parseInt(value, 10) : undefined)
+                    }
+                    disabled={isLoadingRoles}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder='Select a role' />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {userRoles.map((role: any) => (
+                        <SelectItem
+                          key={role.id}
+                          value={role.id.toString()}
+                        >
+                          {role.name || `Role ${role.id}`}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <FormField
               control={form.control}
-              name='desc'
+              name='message'
               render={({ field }) => (
-                <FormItem className=''>
-                  <FormLabel>Description (optional)</FormLabel>
+                <FormItem>
+                  <FormLabel>Message (optional)</FormLabel>
                   <FormControl>
                     <Textarea
                       className='resize-none'
                       placeholder='Add a personal note to your invitation (optional)'
                       {...field}
+                      value={field.value || ''}
                     />
                   </FormControl>
                   <FormMessage />
@@ -138,10 +203,17 @@ export function UsersInviteDialog({
         </Form>
         <DialogFooter className='gap-y-2'>
           <DialogClose asChild>
-            <Button variant='outline'>Cancel</Button>
+            <Button variant='outline' disabled={inviteMutation.isPending}>
+              Cancel
+            </Button>
           </DialogClose>
-          <Button type='submit' form='user-invite-form'>
-            Invite <Send />
+          <Button
+            type='submit'
+            form='user-invite-form'
+            disabled={inviteMutation.isPending || isLoadingRoles}
+          >
+            {inviteMutation.isPending ? 'Sending...' : 'Send Invitation'}{' '}
+            <Send className='ml-2 h-4 w-4' />
           </Button>
         </DialogFooter>
       </DialogContent>
