@@ -45,17 +45,7 @@ const baseSidebarData: SidebarData = {
       name: 'StaffEdge',
       logo: Command,
       plan: 'Staff Management System',
-    },
-    {
-      name: 'Acme Inc',
-      logo: GalleryVerticalEnd,
-      plan: 'Enterprise',
-    },
-    {
-      name: 'Acme Corp.',
-      logo: AudioWaveform,
-      plan: 'Startup',
-    },
+    }
   ],
   navGroups: [
     {
