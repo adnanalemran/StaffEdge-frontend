@@ -40,7 +40,7 @@ const WorkDay = () => {
         </div>
 
         <DataTable
-          columns={getColumns()}
+          columns={columns}
           data={workDay ||[]}
         />
       </Main>
