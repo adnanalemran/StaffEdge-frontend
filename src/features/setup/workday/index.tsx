@@ -11,6 +11,7 @@ import http from '@/utils/BaseURL'
 import { useQuery } from '@tanstack/react-query'
 
 const WorkDay = () => {
+  const columns = useColumns()
   const { data: workDay = [] } = useQuery({
     queryKey: ['WorkDay'],
     queryFn: async () => {
