@@ -1,208 +1,218 @@
 import {
-  Construction,
   LayoutDashboard,
   Monitor,
-  Bug,
   ListTodo,
-  FileX,
   HelpCircle,
-  Lock,
   Bell,
   Package,
   Palette,
-  ServerOff,
   Settings,
-  Wrench,
+  Lock,
   UserCog,
-  UserX,
   Users,
-  MessagesSquare,
-  ShieldCheck,
-  AudioWaveform,
   Command,
-  GalleryVerticalEnd,
+  Clock,
+  Calendar,
+  CalendarDays,
+  Cog,
+  Building2,
+  FileText,
+  UserSearch,
+  Megaphone,
+  FolderOpen,
 } from 'lucide-react'
-import { ClerkLogo } from '@/assets/clerk-logo'
 import { type SidebarData } from '../types'
 
-export const sidebarData: SidebarData = {
+// Role constants
+export const USER_ROLES = {
+  ADMIN: 1,
+  EMPLOYEE: 2,
+  UNKNOWN: 3,
+  UNAUTHORIZED: 4,
+} as const
+
+// Base sidebar data
+const baseSidebarData: SidebarData = {
   user: {
     name: 'hello',
     email: 'satnaingdev@gmail.com',
-    avatar: '/avatars/shadcn.jpg',
+    avatar: '/avatars/staffedge.jpg',
   },
   teams: [
     {
-      name: 'Shadcn Admin',
+      name: 'StaffEdge',
       logo: Command,
-      plan: 'Vite + ShadcnUI',
-    },
-    {
-      name: 'Acme Inc',
-      logo: GalleryVerticalEnd,
-      plan: 'Enterprise',
-    },
-    {
-      name: 'Acme Corp.',
-      logo: AudioWaveform,
-      plan: 'Startup',
-    },
+      plan: 'Staff Management System',
+    }
   ],
   navGroups: [
     {
-      title: 'General',
+      title: 'Overview',
       items: [
         {
           title: 'Dashboard',
           url: '/',
           icon: LayoutDashboard,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
-          {
-          title: 'Setup',
-
-          icon: Users,
-          items: [
-            {
-              title: 'Genders',
-              url: '/setup/genders',
-            }
-          ]
-        },
+      ],
+    },
+    {
+      title: 'Employee Management',
+      items: [
         {
-          title: 'Tasks',
-          url: '/tasks',
-          icon: ListTodo,
-        },
-        {
-          title: 'Apps',
-          url: '/apps',
-          icon: Package,
-        },
-        {
-          title: 'Chats',
-          url: '/chats',
-          badge: '3',
-          icon: MessagesSquare,
+          title: 'Employee Directory',
+          url: '/employee-directory',
+          icon: UserSearch,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
         {
           title: 'Users',
           url: '/users',
           icon: Users,
+          roles: [USER_ROLES.ADMIN],
         },
-      
         {
-          title: 'Secured by Clerk',
-          icon: ClerkLogo,
-          items: [
-            {
-              title: 'Sign In',
-              url: '/clerk/sign-in',
-            },
-            {
-              title: 'Sign Up',
-              url: '/clerk/sign-up',
-            },
-            {
-              title: 'User Management',
-              url: '/clerk/user-management',
-            },
-          ],
+          title: 'Departments',
+          url: '/departments',
+          icon: Building2,
+          roles: [USER_ROLES.ADMIN],
         },
       ],
     },
     {
-      title: 'Pages',
+      title: 'Time & Attendance',
       items: [
         {
-          title: 'Auth',
-          icon: ShieldCheck,
+          title: 'Work Sheet',
+          url: '/worksheet',
+          icon: Clock,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+        {
+          title: 'Leave Management',
+          icon: CalendarDays,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
           items: [
             {
-              title: 'Sign In',
-              url: '/sign-in',
+              title: 'Leave Types',
+              url: '/leave/leave-type',
+              roles: [USER_ROLES.ADMIN],
             },
             {
-              title: 'Sign In (2 Col)',
-              url: '/sign-in-2',
-            },
-            {
-              title: 'Sign Up',
-              url: '/sign-up',
-            },
-            {
-              title: 'Forgot Password',
-              url: '/forgot-password',
-            },
-            {
-              title: 'OTP',
-              url: '/otp',
+              title: 'Leave Requests',
+              url: '/leave/leave-manage',
+              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
             },
           ],
         },
         {
-          title: 'Errors',
-          icon: Bug,
+          title: 'Holidays',
+          url: '/holiday',
+          icon: Calendar,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+      ],
+    },
+    {
+      title: 'Resources',
+      items: [
+        {
+          title: 'Documents',
+          url: '/documents',
+          icon: FolderOpen,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+        {
+          title: 'Announcements',
+          url: '/announcements',
+          icon: Megaphone,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+        {
+          title: 'Bookmarks',
+          url: '/apps',
+          icon: Package,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+      ],
+    },
+    {
+      title: 'Administration',
+      items: [
+        {
+          title: 'Reports',
+          url: '/reports',
+          icon: FileText,
+          roles: [USER_ROLES.ADMIN],
+        },
+        {
+          title: 'Setup',
+          icon: Cog,
+          roles: [USER_ROLES.ADMIN],
           items: [
             {
-              title: 'Unauthorized',
-              url: '/errors/unauthorized',
-              icon: Lock,
+              title: 'Work Days',
+              url: '/setup/workday',
+              roles: [USER_ROLES.ADMIN],
             },
             {
-              title: 'Forbidden',
-              url: '/errors/forbidden',
-              icon: UserX,
-            },
-            {
-              title: 'Not Found',
-              url: '/errors/not-found',
-              icon: FileX,
-            },
-            {
-              title: 'Internal Server Error',
-              url: '/errors/internal-server-error',
-              icon: ServerOff,
-            },
-            {
-              title: 'Maintenance Error',
-              url: '/errors/maintenance-error',
-              icon: Construction,
+              title: 'Genders',
+              url: '/setup/genders',
+              roles: [USER_ROLES.ADMIN],
             },
           ],
         },
       ],
     },
     {
-      title: 'Other',
+      title: 'Personal',
+      items: [
+        {
+          title: 'Tasks',
+          url: '/tasks',
+          icon: ListTodo,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+      ],
+    },
+    {
+      title: 'Settings & Support',
       items: [
         {
           title: 'Settings',
           icon: Settings,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
           items: [
             {
               title: 'Profile',
               url: '/settings',
               icon: UserCog,
+              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
             },
             {
-              title: 'Account',
-              url: '/settings/account',
-              icon: Wrench,
+              title: 'Security',
+              url: '/settings/security',
+              icon: Lock,
+              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
             },
             {
               title: 'Appearance',
               url: '/settings/appearance',
               icon: Palette,
+              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
             },
             {
               title: 'Notifications',
               url: '/settings/notifications',
               icon: Bell,
+              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
             },
             {
               title: 'Display',
               url: '/settings/display',
               icon: Monitor,
+              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
             },
           ],
         },
@@ -210,8 +220,97 @@ export const sidebarData: SidebarData = {
           title: 'Help Center',
           url: '/help-center',
           icon: HelpCircle,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
       ],
     },
   ],
 }
+
+// Function to filter sidebar data based on user role
+export function getSidebarDataByRole(userRole: number | null | undefined): SidebarData {
+  if (!userRole) {
+    // If no role, return minimal sidebar (only Settings)
+    return {
+      ...baseSidebarData,
+      navGroups: [
+        {
+          title: 'Settings & Support',
+          items: [
+            {
+              title: 'Settings',
+              icon: Settings,
+              roles: [],
+              items: [
+                {
+                  title: 'Profile',
+                  url: '/settings',
+                  icon: UserCog,
+                  roles: [],
+                },
+                {
+                  title: 'Security',
+                  url: '/settings/security',
+                  icon: Lock,
+                  roles: [],
+                },
+              ],
+            },
+            {
+              title: 'Help Center',
+              url: '/help-center',
+              icon: HelpCircle,
+              roles: [],
+            },
+          ],
+        },
+      ],
+    }
+  }
+
+  // Filter function for items
+  const filterItems = (items: any[]): any[] => {
+    return items
+      .filter((item) => {
+        // If item has roles array, check if user role is included
+        if (item.roles && Array.isArray(item.roles)) {
+          return item.roles.includes(userRole)
+        }
+        // If no roles specified, include it (for backward compatibility)
+        return true
+      })
+      .map((item) => {
+        // Recursively filter nested items
+        if (item.items && Array.isArray(item.items)) {
+          return {
+            ...item,
+            items: filterItems(item.items),
+          }
+        }
+        return item
+      })
+      .filter((item) => {
+        // Remove parent items if they have no visible children
+        if (item.items && Array.isArray(item.items) && item.items.length === 0) {
+          return false
+        }
+        return true
+      })
+  }
+
+  // Filter nav groups
+  const filteredNavGroups = baseSidebarData.navGroups
+    .map((group) => ({
+      ...group,
+      items: filterItems(group.items),
+    }))
+    .filter((group) => group.items.length > 0) // Remove empty groups
+
+  return {
+    ...baseSidebarData,
+    navGroups: filteredNavGroups,
+  }
+}
+
+// Export default sidebar data (for backward compatibility)
+export const sidebarData = baseSidebarData

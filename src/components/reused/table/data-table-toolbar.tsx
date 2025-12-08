@@ -10,24 +10,35 @@ import { DataTableViewOptions } from './data-table-view-options'
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>
+  searchColumn?: string
 }
 
 export function DataTableToolbar<TData>({
   table,
+  searchColumn,
 }: DataTableToolbarProps<TData>) {
   const isFiltered = table.getState().columnFilters.length > 0
+
+  // Determine which column to use for search
+  // Priority: 1. Explicit searchColumn prop, 2. 'title' column, 3. 'name' column
+  const searchColumnName = searchColumn || 
+    (table.getColumn('title') ? 'title' : 'name')
+
+  const searchColumnObj = table.getColumn(searchColumnName)
 
   return (
     <div className='flex items-center justify-between'>
       <div className='flex flex-1 flex-col-reverse items-start gap-y-2 sm:flex-row sm:items-center sm:space-x-2'>
-        <Input
-          placeholder='Search...'
-          value={(table.getColumn('title')?.getFilterValue() as string) ?? ''}
-          onChange={(event) =>
-            table.getColumn('title')?.setFilterValue(event.target.value)
-          }
-          className='h-8 w-[150px] lg:w-[250px]'
-        />
+        {searchColumnObj && (
+          <Input
+            placeholder='Search...'
+            value={(searchColumnObj.getFilterValue() as string) ?? ''}
+            onChange={(event) =>
+              searchColumnObj.setFilterValue(event.target.value)
+            }
+            className='h-8 w-[150px] lg:w-[250px]'
+          />
+        )}
 
         {isFiltered && (
           <Button
