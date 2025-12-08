@@ -16,11 +16,10 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Analytics } from './components/analytics'
 import { Overview } from './components/overview'
-import { RecentSales } from './components/recent-sales'
-import { useAuthStore } from '@/stores/auth-store'
+import { RecentSales } from './components/recent-sales' 
 
 export function Dashboard() {
-  const { auth } = useAuthStore()
+  
  
   return (
     <>

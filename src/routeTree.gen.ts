@@ -44,6 +44,8 @@ import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_auth
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
 import { Route as AuthenticatedSetupWeekendIndexRouteImport } from './routes/_authenticated/setup/weekend/index'
 import { Route as AuthenticatedSetupGendersIndexRouteImport } from './routes/_authenticated/setup/genders/index'
+import { Route as AuthenticatedLeaveLeaveTypeIndexRouteImport } from './routes/_authenticated/leave/leave-type/index'
+import { Route as AuthenticatedLeaveLeaveManageIndexRouteImport } from './routes/_authenticated/leave/leave-manage/index'
 
 const ClerkRouteRoute = ClerkRouteRouteImport.update({
   id: '/clerk',
@@ -230,6 +232,18 @@ const AuthenticatedSetupGendersIndexRoute =
     path: '/setup/genders/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedLeaveLeaveTypeIndexRoute =
+  AuthenticatedLeaveLeaveTypeIndexRouteImport.update({
+    id: '/leave/leave-type/',
+    path: '/leave/leave-type/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLeaveLeaveManageIndexRoute =
+  AuthenticatedLeaveLeaveManageIndexRouteImport.update({
+    id: '/leave/leave-manage/',
+    path: '/leave/leave-manage/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/clerk': typeof ClerkAuthenticatedRouteRouteWithChildren
@@ -263,6 +277,8 @@ export interface FileRoutesByFullPath {
   '/tasks': typeof AuthenticatedTasksIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
   '/worksheet': typeof AuthenticatedWorksheetIndexRoute
+  '/leave/leave-manage': typeof AuthenticatedLeaveLeaveManageIndexRoute
+  '/leave/leave-type': typeof AuthenticatedLeaveLeaveTypeIndexRoute
   '/setup/genders': typeof AuthenticatedSetupGendersIndexRoute
   '/setup/weekend': typeof AuthenticatedSetupWeekendIndexRoute
 }
@@ -296,6 +312,8 @@ export interface FileRoutesByTo {
   '/tasks': typeof AuthenticatedTasksIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
   '/worksheet': typeof AuthenticatedWorksheetIndexRoute
+  '/leave/leave-manage': typeof AuthenticatedLeaveLeaveManageIndexRoute
+  '/leave/leave-type': typeof AuthenticatedLeaveLeaveTypeIndexRoute
   '/setup/genders': typeof AuthenticatedSetupGendersIndexRoute
   '/setup/weekend': typeof AuthenticatedSetupWeekendIndexRoute
 }
@@ -334,6 +352,8 @@ export interface FileRoutesById {
   '/_authenticated/tasks/': typeof AuthenticatedTasksIndexRoute
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
   '/_authenticated/worksheet/': typeof AuthenticatedWorksheetIndexRoute
+  '/_authenticated/leave/leave-manage/': typeof AuthenticatedLeaveLeaveManageIndexRoute
+  '/_authenticated/leave/leave-type/': typeof AuthenticatedLeaveLeaveTypeIndexRoute
   '/_authenticated/setup/genders/': typeof AuthenticatedSetupGendersIndexRoute
   '/_authenticated/setup/weekend/': typeof AuthenticatedSetupWeekendIndexRoute
 }
@@ -371,6 +391,8 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/users'
     | '/worksheet'
+    | '/leave/leave-manage'
+    | '/leave/leave-type'
     | '/setup/genders'
     | '/setup/weekend'
   fileRoutesByTo: FileRoutesByTo
@@ -404,6 +426,8 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/users'
     | '/worksheet'
+    | '/leave/leave-manage'
+    | '/leave/leave-type'
     | '/setup/genders'
     | '/setup/weekend'
   id:
@@ -441,6 +465,8 @@ export interface FileRouteTypes {
     | '/_authenticated/tasks/'
     | '/_authenticated/users/'
     | '/_authenticated/worksheet/'
+    | '/_authenticated/leave/leave-manage/'
+    | '/_authenticated/leave/leave-type/'
     | '/_authenticated/setup/genders/'
     | '/_authenticated/setup/weekend/'
   fileRoutesById: FileRoutesById
@@ -707,6 +733,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSetupGendersIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/leave/leave-type/': {
+      id: '/_authenticated/leave/leave-type/'
+      path: '/leave/leave-type'
+      fullPath: '/leave/leave-type'
+      preLoaderRoute: typeof AuthenticatedLeaveLeaveTypeIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/leave/leave-manage/': {
+      id: '/_authenticated/leave/leave-manage/'
+      path: '/leave/leave-manage'
+      fullPath: '/leave/leave-manage'
+      preLoaderRoute: typeof AuthenticatedLeaveLeaveManageIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -745,6 +785,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTasksIndexRoute: typeof AuthenticatedTasksIndexRoute
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
   AuthenticatedWorksheetIndexRoute: typeof AuthenticatedWorksheetIndexRoute
+  AuthenticatedLeaveLeaveManageIndexRoute: typeof AuthenticatedLeaveLeaveManageIndexRoute
+  AuthenticatedLeaveLeaveTypeIndexRoute: typeof AuthenticatedLeaveLeaveTypeIndexRoute
   AuthenticatedSetupGendersIndexRoute: typeof AuthenticatedSetupGendersIndexRoute
   AuthenticatedSetupWeekendIndexRoute: typeof AuthenticatedSetupWeekendIndexRoute
 }
@@ -761,6 +803,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTasksIndexRoute: AuthenticatedTasksIndexRoute,
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
   AuthenticatedWorksheetIndexRoute: AuthenticatedWorksheetIndexRoute,
+  AuthenticatedLeaveLeaveManageIndexRoute:
+    AuthenticatedLeaveLeaveManageIndexRoute,
+  AuthenticatedLeaveLeaveTypeIndexRoute: AuthenticatedLeaveLeaveTypeIndexRoute,
   AuthenticatedSetupGendersIndexRoute: AuthenticatedSetupGendersIndexRoute,
   AuthenticatedSetupWeekendIndexRoute: AuthenticatedSetupWeekendIndexRoute,
 }

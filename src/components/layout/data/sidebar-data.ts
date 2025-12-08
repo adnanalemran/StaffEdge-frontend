@@ -99,8 +99,17 @@ export const sidebarData: SidebarData = {
         },
         {
           title: 'Leave',
-          url: '/leave',
           icon: CalendarDays,
+          items: [
+            {
+              title: 'Leave Type',
+              url: '/leave/leave-type',
+            },
+            {
+              title: 'Leave Manage',
+              url: '/leave/leave-manage',
+            },
+          ],
         },
       ],
     },
