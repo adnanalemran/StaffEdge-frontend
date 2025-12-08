@@ -1,14 +1,12 @@
 import { useMemo } from 'react'
-import { format, startOfMonth, endOfMonth, isWithinInterval } from 'date-fns'
+import { startOfMonth, endOfMonth, isWithinInterval } from 'date-fns'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
 import { UserCheck, Calendar, Clock, AlertCircle } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { useAuthStore } from '@/stores/auth-store'
 
 interface LeaveRequest {
@@ -34,8 +32,17 @@ export function EmployeeStatus({ leaves, workRecords }: EmployeeStatusProps) {
     const monthStart = startOfMonth(now)
     const monthEnd = endOfMonth(now)
 
-    // Filter user's leaves
-    const userLeaves = leaves.filter((leave) => leave.employeeId === userId)
+    // Convert userId to number for consistent comparison with leave.employeeId
+    const userIdNum = typeof userId === 'string' ? parseInt(userId, 10) : userId
+    const userIdStr = userId?.toString()
+
+    // Filter user's leaves - compare as numbers
+    const userLeaves = leaves.filter((leave) => {
+      const leaveEmployeeId = typeof leave.employeeId === 'string' 
+        ? parseInt(leave.employeeId, 10) 
+        : leave.employeeId
+      return leaveEmployeeId === userIdNum
+    })
 
     // Pending leaves
     const pendingLeaves = userLeaves.filter(
@@ -65,9 +72,12 @@ export function EmployeeStatus({ leaves, workRecords }: EmployeeStatusProps) {
       0
     )
 
-    // Work records this month
+    // Work records this month - compare as strings (workRecords use string IDs)
     const monthRecords = workRecords.filter((record: any) => {
-      if (record.employeeId !== userId?.toString()) return false
+      const recordEmployeeId = typeof record.employeeId === 'number'
+        ? record.employeeId.toString()
+        : record.employeeId
+      if (recordEmployeeId !== userIdStr) return false
       const recordDate = new Date(record.date)
       return isWithinInterval(recordDate, { start: monthStart, end: monthEnd })
     })

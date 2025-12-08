@@ -93,10 +93,10 @@ export function UnauthorizedRoleModal() {
   const { auth } = useAuthStore()
   const [isOpen, setIsOpen] = useState(true)
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     auth.reset()
     navigate({ to: '/sign-in', replace: true })
-  }
+  }, [auth, navigate])
 
   useEffect(() => {
     // Auto logout immediately after a brief delay to show the message
@@ -105,7 +105,7 @@ export function UnauthorizedRoleModal() {
     }, 2000)
 
     return () => clearTimeout(timer)
-  }, [])
+  }, [handleLogout])
 
   return (
     <Dialog open={isOpen} onOpenChange={() => {}}>

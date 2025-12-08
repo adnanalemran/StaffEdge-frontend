@@ -95,7 +95,7 @@ export function Apps() {
   // Get unique categories
   const categories = useMemo(() => {
     const cats = new Set<string>()
-    bookmarks.forEach((bookmark) => {
+    bookmarks.forEach((bookmark: Bookmark) => {
       if (bookmark.category) {
         cats.add(bookmark.category)
       }

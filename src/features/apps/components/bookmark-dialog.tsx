@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { BookmarkPlus, Send, ExternalLink } from 'lucide-react'
+import { BookmarkPlus, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,

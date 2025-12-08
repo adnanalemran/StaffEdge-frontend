@@ -35,7 +35,7 @@ const formSchema = z.object({
   description: z.string().optional(),
   employeeId: z.number().optional(),
   category: z.string().optional(),
-  file: z.union([z.instanceof(File), z.undefined()]).optional(),
+  file: z.custom<File | undefined>((val) => val === undefined || val instanceof File).optional(),
 })
 
 type DocumentForm = z.infer<typeof formSchema>

@@ -102,8 +102,8 @@ export function ApplyLeaveDialog({
 
   useEffect(() => {
     if (startDate && endDate) {
-      const days = differenceInDays(endDate, startDate) + 1
-      // You can add validation here if needed
+      // Calculate days for validation if needed
+      differenceInDays(endDate, startDate) + 1
     }
   }, [startDate, endDate])
 
@@ -132,8 +132,6 @@ export function ApplyLeaveDialog({
 
   const onSubmit = (values: LeaveForm) => {
     if (!values.startDate || !values.endDate) return
-
-    const days = differenceInDays(values.endDate, values.startDate) + 1
 
     mutation.mutate({
       leaveTypeId: parseInt(values.leaveTypeId, 10),

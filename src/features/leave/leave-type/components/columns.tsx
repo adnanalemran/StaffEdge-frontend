@@ -2,9 +2,6 @@ import { ColumnDef } from '@tanstack/react-table'
 import { DataTableColumnHeader } from '@/components/reused/table/data-table-column-header'
 import { Button } from '@/components/ui/button'
 import { Pencil, Trash2 } from 'lucide-react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import http from '@/utils/BaseURL'
-import { toast } from 'sonner'
 
 export type LeaveType = {
   id: number
