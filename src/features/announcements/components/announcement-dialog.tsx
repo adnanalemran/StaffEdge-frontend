@@ -34,8 +34,8 @@ const formSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
   content: z.string().min(1, 'Content is required.'),
   priority: z.enum(['low', 'medium', 'high']),
-  targetAudience: z.enum(['all', 'admin', 'employee']).default('all'),
-  isActive: z.boolean().default(true),
+  targetAudience: z.enum(['all', 'admin', 'employee']),
+  isActive: z.boolean(),
 })
 
 type AnnouncementForm = z.infer<typeof formSchema>
