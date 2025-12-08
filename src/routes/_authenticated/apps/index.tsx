@@ -3,12 +3,9 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Apps } from '@/features/apps'
 
 const appsSearchSchema = z.object({
-  type: z
-    .enum(['all', 'connected', 'notConnected'])
-    .optional()
-    .catch(undefined),
+  category: z.string().optional().catch('all'),
   filter: z.string().optional().catch(''),
-  sort: z.enum(['asc', 'desc']).optional().catch(undefined),
+  sort: z.enum(['asc', 'desc', 'recent', 'oldest']).optional().catch('asc'),
 })
 
 export const Route = createFileRoute('/_authenticated/apps/')({
