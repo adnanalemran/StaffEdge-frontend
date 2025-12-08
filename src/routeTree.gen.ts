@@ -25,9 +25,12 @@ import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-p
 import { Route as ClerkAuthenticatedRouteRouteImport } from './routes/clerk/_authenticated/route'
 import { Route as ClerkauthRouteRouteImport } from './routes/clerk/(auth)/route'
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
+import { Route as AuthenticatedWorksheetIndexRouteImport } from './routes/_authenticated/worksheet/index'
 import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
 import { Route as AuthenticatedTasksIndexRouteImport } from './routes/_authenticated/tasks/index'
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
+import { Route as AuthenticatedLeaveIndexRouteImport } from './routes/_authenticated/leave/index'
+import { Route as AuthenticatedHolidayIndexRouteImport } from './routes/_authenticated/holiday/index'
 import { Route as AuthenticatedHelpCenterIndexRouteImport } from './routes/_authenticated/help-center/index'
 import { Route as AuthenticatedChatsIndexRouteImport } from './routes/_authenticated/chats/index'
 import { Route as AuthenticatedAppsIndexRouteImport } from './routes/_authenticated/apps/index'
@@ -120,6 +123,12 @@ const AuthenticatedSettingsRouteRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedWorksheetIndexRoute =
+  AuthenticatedWorksheetIndexRouteImport.update({
+    id: '/worksheet/',
+    path: '/worksheet/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedUsersIndexRoute = AuthenticatedUsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
@@ -135,6 +144,17 @@ const AuthenticatedSettingsIndexRoute =
     id: '/',
     path: '/',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any)
+const AuthenticatedLeaveIndexRoute = AuthenticatedLeaveIndexRouteImport.update({
+  id: '/leave/',
+  path: '/leave/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHolidayIndexRoute =
+  AuthenticatedHolidayIndexRouteImport.update({
+    id: '/holiday/',
+    path: '/holiday/',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedHelpCenterIndexRoute =
   AuthenticatedHelpCenterIndexRouteImport.update({
@@ -237,9 +257,12 @@ export interface FileRoutesByFullPath {
   '/apps': typeof AuthenticatedAppsIndexRoute
   '/chats': typeof AuthenticatedChatsIndexRoute
   '/help-center': typeof AuthenticatedHelpCenterIndexRoute
+  '/holiday': typeof AuthenticatedHolidayIndexRoute
+  '/leave': typeof AuthenticatedLeaveIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
   '/tasks': typeof AuthenticatedTasksIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
+  '/worksheet': typeof AuthenticatedWorksheetIndexRoute
   '/setup/genders': typeof AuthenticatedSetupGendersIndexRoute
   '/setup/weekend': typeof AuthenticatedSetupWeekendIndexRoute
 }
@@ -267,9 +290,12 @@ export interface FileRoutesByTo {
   '/apps': typeof AuthenticatedAppsIndexRoute
   '/chats': typeof AuthenticatedChatsIndexRoute
   '/help-center': typeof AuthenticatedHelpCenterIndexRoute
+  '/holiday': typeof AuthenticatedHolidayIndexRoute
+  '/leave': typeof AuthenticatedLeaveIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
   '/tasks': typeof AuthenticatedTasksIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
+  '/worksheet': typeof AuthenticatedWorksheetIndexRoute
   '/setup/genders': typeof AuthenticatedSetupGendersIndexRoute
   '/setup/weekend': typeof AuthenticatedSetupWeekendIndexRoute
 }
@@ -302,9 +328,12 @@ export interface FileRoutesById {
   '/_authenticated/apps/': typeof AuthenticatedAppsIndexRoute
   '/_authenticated/chats/': typeof AuthenticatedChatsIndexRoute
   '/_authenticated/help-center/': typeof AuthenticatedHelpCenterIndexRoute
+  '/_authenticated/holiday/': typeof AuthenticatedHolidayIndexRoute
+  '/_authenticated/leave/': typeof AuthenticatedLeaveIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
   '/_authenticated/tasks/': typeof AuthenticatedTasksIndexRoute
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
+  '/_authenticated/worksheet/': typeof AuthenticatedWorksheetIndexRoute
   '/_authenticated/setup/genders/': typeof AuthenticatedSetupGendersIndexRoute
   '/_authenticated/setup/weekend/': typeof AuthenticatedSetupWeekendIndexRoute
 }
@@ -336,9 +365,12 @@ export interface FileRouteTypes {
     | '/apps'
     | '/chats'
     | '/help-center'
+    | '/holiday'
+    | '/leave'
     | '/settings/'
     | '/tasks'
     | '/users'
+    | '/worksheet'
     | '/setup/genders'
     | '/setup/weekend'
   fileRoutesByTo: FileRoutesByTo
@@ -366,9 +398,12 @@ export interface FileRouteTypes {
     | '/apps'
     | '/chats'
     | '/help-center'
+    | '/holiday'
+    | '/leave'
     | '/settings'
     | '/tasks'
     | '/users'
+    | '/worksheet'
     | '/setup/genders'
     | '/setup/weekend'
   id:
@@ -400,9 +435,12 @@ export interface FileRouteTypes {
     | '/_authenticated/apps/'
     | '/_authenticated/chats/'
     | '/_authenticated/help-center/'
+    | '/_authenticated/holiday/'
+    | '/_authenticated/leave/'
     | '/_authenticated/settings/'
     | '/_authenticated/tasks/'
     | '/_authenticated/users/'
+    | '/_authenticated/worksheet/'
     | '/_authenticated/setup/genders/'
     | '/_authenticated/setup/weekend/'
   fileRoutesById: FileRoutesById
@@ -536,6 +574,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/worksheet/': {
+      id: '/_authenticated/worksheet/'
+      path: '/worksheet'
+      fullPath: '/worksheet'
+      preLoaderRoute: typeof AuthenticatedWorksheetIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/users/': {
       id: '/_authenticated/users/'
       path: '/users'
@@ -556,6 +601,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings/'
       preLoaderRoute: typeof AuthenticatedSettingsIndexRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
+    }
+    '/_authenticated/leave/': {
+      id: '/_authenticated/leave/'
+      path: '/leave'
+      fullPath: '/leave'
+      preLoaderRoute: typeof AuthenticatedLeaveIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/holiday/': {
+      id: '/_authenticated/holiday/'
+      path: '/holiday'
+      fullPath: '/holiday'
+      preLoaderRoute: typeof AuthenticatedHolidayIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/help-center/': {
       id: '/_authenticated/help-center/'
@@ -681,8 +740,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAppsIndexRoute: typeof AuthenticatedAppsIndexRoute
   AuthenticatedChatsIndexRoute: typeof AuthenticatedChatsIndexRoute
   AuthenticatedHelpCenterIndexRoute: typeof AuthenticatedHelpCenterIndexRoute
+  AuthenticatedHolidayIndexRoute: typeof AuthenticatedHolidayIndexRoute
+  AuthenticatedLeaveIndexRoute: typeof AuthenticatedLeaveIndexRoute
   AuthenticatedTasksIndexRoute: typeof AuthenticatedTasksIndexRoute
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
+  AuthenticatedWorksheetIndexRoute: typeof AuthenticatedWorksheetIndexRoute
   AuthenticatedSetupGendersIndexRoute: typeof AuthenticatedSetupGendersIndexRoute
   AuthenticatedSetupWeekendIndexRoute: typeof AuthenticatedSetupWeekendIndexRoute
 }
@@ -694,8 +756,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAppsIndexRoute: AuthenticatedAppsIndexRoute,
   AuthenticatedChatsIndexRoute: AuthenticatedChatsIndexRoute,
   AuthenticatedHelpCenterIndexRoute: AuthenticatedHelpCenterIndexRoute,
+  AuthenticatedHolidayIndexRoute: AuthenticatedHolidayIndexRoute,
+  AuthenticatedLeaveIndexRoute: AuthenticatedLeaveIndexRoute,
   AuthenticatedTasksIndexRoute: AuthenticatedTasksIndexRoute,
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
+  AuthenticatedWorksheetIndexRoute: AuthenticatedWorksheetIndexRoute,
   AuthenticatedSetupGendersIndexRoute: AuthenticatedSetupGendersIndexRoute,
   AuthenticatedSetupWeekendIndexRoute: AuthenticatedSetupWeekendIndexRoute,
 }

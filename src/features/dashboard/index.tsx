@@ -21,8 +21,7 @@ import { useAuthStore } from '@/stores/auth-store'
 
 export function Dashboard() {
   const { auth } = useAuthStore()
-  console.log(auth.accessToken);
-  
+ 
   return (
     <>
       {/* ===== Top Heading ===== */}
