@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { MailPlus, Send } from 'lucide-react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -24,6 +24,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useUserRoles } from '../hooks/use-user-roles'
 import http from '@/utils/BaseURL'
 import { toast } from 'sonner'
 
@@ -46,24 +47,10 @@ export function UsersInviteDialog({
 }: UserInviteDialogProps) {
   const queryClient = useQueryClient()
 
+
   // Fetch user roles
-  const { data: userRoles = [], isLoading: isLoadingRoles } = useQuery({
-    queryKey: ['userRoles'],
-    queryFn: async () => {
-      try {
-        const res = await http.get('/UserRoles')
-        return res?.data || []
-      } catch (error) {
-        // If UserRoles endpoint doesn't exist, return default roles
-        return [
-          { id: 1, name: 'Admin' },
-          { id: 2, name: 'Employee' },
-          { id: 3, name: 'Unknown' },
-          { id: 4, name: 'UnAuthorized' },
-        ]
-      }
-    },
-  })
+  const { data: userRoles } = useUserRoles()
+  const isLoadingRoles = false
 
   const form = useForm<UserInviteForm>({
     resolver: zodResolver(formSchema),

@@ -25,6 +25,7 @@ import {
 import { Input } from '@/components/ui/input'
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useUserRoles } from '../hooks/use-user-roles'
 import { type User } from '../data/schema'
 import http from '@/utils/BaseURL'
 import { toast } from 'sonner'
@@ -41,7 +42,7 @@ const formSchema = z
 type UserForm = z.infer<typeof formSchema>
 
 type UserActionDialogProps = {
-  currentRow?: User
+  currentRow: User
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -52,7 +53,7 @@ export function UsersActionDialog({
   onOpenChange,
 }: UserActionDialogProps) {
   const queryClient = useQueryClient()
-  const isEdit = !!currentRow
+  const isEdit = true
   const userId = currentRow?.id
 
   // Fetch user data when editing
@@ -67,23 +68,8 @@ export function UsersActionDialog({
   })
 
   // Fetch user roles
-  const { data: userRoles = [] } = useQuery({
-    queryKey: ['userRoles'],
-    queryFn: async () => {
-      try {
-        const res = await http.get('/UserRoles')
-        return res?.data || []
-      } catch (error) {
-        // If UserRoles endpoint doesn't exist, return default roles
-        return [
-          { id: 1, name: 'Admin' },
-          { id: 2, name: 'Employee' },
-          { id: 3, name: 'Unknown' },
-          { id: 4, name: 'UnAuthorized' },
-        ]
-      }
-    },
-  })
+  // Fetch user roles
+  const { data: userRoles } = useUserRoles()
 
   const form = useForm<UserForm>({
     resolver: zodResolver(formSchema),
@@ -117,35 +103,7 @@ export function UsersActionDialog({
     }
   }, [userData, isEdit, open, form])
 
-  const createMutation = useMutation({
-    mutationFn: async (data: {
-      name: string
-      email: string
-      phoneNumber?: string
-      userRole?: number
-    }) => {
-      const payload: any = {
-        name: data.name,
-        email: data.email,
-        phoneNumber: data.phoneNumber || null,
-      }
-      if (data.userRole) {
-        payload.userRole = data.userRole
-      }
-      return await http.post('/Users', payload)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users'] })
-      toast.success('User created successfully')
-      form.reset()
-      onOpenChange(false)
-    },
-    onError: (error: any) => {
-      toast.error(
-        error.response?.data?.message || error.message || 'Failed to create user'
-      )
-    },
-  })
+
 
   const updateMutation = useMutation({
     mutationFn: async (data: {
@@ -189,15 +147,10 @@ export function UsersActionDialog({
 
     }
 
-    if (isEdit) {
-      updateMutation.mutate(payload)
-    } else {
-      createMutation.mutate(payload)
-    }
+    updateMutation.mutate(payload)
   }
 
-  const isLoading =
-    createMutation.isPending || updateMutation.isPending || isLoadingUser
+  const isLoading = updateMutation.isPending || isLoadingUser
 
   return (
     <Dialog
@@ -211,12 +164,9 @@ export function UsersActionDialog({
     >
       <DialogContent className='sm:max-w-lg'>
         <DialogHeader className='text-start'>
-          <DialogTitle>{isEdit ? 'Edit User' : 'Add New User'}</DialogTitle>
+          <DialogTitle>Edit User</DialogTitle>
           <DialogDescription>
-            {isEdit
-              ? 'Update the user here. '
-              : 'Create new user here. '}
-            Click save when you&apos;re done.
+            Update the user here. Click save when you&apos;re done.
           </DialogDescription>
         </DialogHeader>
         <div className='h-[26.25rem] w-[calc(100%+0.75rem)] overflow-y-auto py-1 pe-3'>
@@ -321,13 +271,7 @@ export function UsersActionDialog({
         </div>
         <DialogFooter>
           <Button type='submit' form='user-form' disabled={isLoading}>
-            {isLoading
-              ? isEdit
-                ? 'Updating...'
-                : 'Creating...'
-              : isEdit
-                ? 'Update User'
-                : 'Create User'}
+            {isLoading ? 'Updating...' : 'Update User'}
           </Button>
         </DialogFooter>
       </DialogContent>

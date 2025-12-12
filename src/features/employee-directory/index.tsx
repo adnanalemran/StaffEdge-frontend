@@ -11,11 +11,11 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
-import { 
-  Search as SearchIcon, 
-  Mail, 
-  Phone, 
-  Building2, 
+import {
+  Search as SearchIcon,
+  Mail,
+  Phone,
+  Building2,
   Briefcase,
   MapPin,
   User
@@ -23,6 +23,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useNavigate } from '@tanstack/react-router'
+import { useUserRoles } from '@/features/users/hooks/use-user-roles'
 
 export function EmployeeDirectory() {
   const navigate = useNavigate()
@@ -50,17 +51,7 @@ export function EmployeeDirectory() {
     },
   })
 
-  const { data: userRoles = [] } = useQuery({
-    queryKey: ['userRoles'],
-    queryFn: async () => {
-      try {
-        const res = await http.get('/UserRoles')
-        return res?.data || []
-      } catch {
-        return []
-      }
-    },
-  })
+  const { data: userRoles } = useUserRoles()
 
   // Filter employees
   const filteredEmployees = employees.filter((employee: any) => {
