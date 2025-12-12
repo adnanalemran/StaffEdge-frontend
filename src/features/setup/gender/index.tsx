@@ -15,7 +15,7 @@ import Add from './components/add';
 
 const GendersPage = () => {
     const columns = useColumns()
-    const { data: genders = [] } = useQuery({
+    const { data: genders = [] ,isLoading} = useQuery({
         queryKey: ["genders"],
         queryFn: async () => {
             const res = await http.get("/Genders");
@@ -44,6 +44,7 @@ const GendersPage = () => {
 
                     <Add />
                 </div>
+            
                 <DataTable data={genders} columns={columns} />
             </Main>
         </div>

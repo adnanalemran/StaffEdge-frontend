@@ -9,7 +9,7 @@ import { DepartmentsPrimaryButtons } from './components/departments-primary-butt
 import { DepartmentsProvider } from './components/departments-provider'
 import { DataTable } from '@/components/reused/table/data-table'
 import { columns } from './components/columns'
-import { useDepartments } from './hooks/useDepartments'
+import { useDepartments } from '../../hooks/useDepartments'
 
 export function Departments() {
   const { data: departments = [], isLoading } = useDepartments()

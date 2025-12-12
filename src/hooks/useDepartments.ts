@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import * as departmentService from "../Service/DepermentService"
+import * as departmentService from "../services/DepermentService"
 
 export function useDepartments() {
   return useQuery({
