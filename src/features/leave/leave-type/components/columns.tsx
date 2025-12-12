@@ -5,9 +5,10 @@ import { Pencil, Trash2 } from 'lucide-react'
 
 export type LeaveType = {
   id: number
+  userId: number
   name: string
   description: string
-  isPaid: boolean
+  days: number
   maxDays: number | null
 }
 
@@ -56,25 +57,14 @@ export const useColumns = (
       ),
     },
     {
-      accessorKey: 'isPaid',
+      accessorKey: 'days',
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title='Paid Leave' />
-      ),
-      cell: ({ row }) => (
-        <span className='font-medium'>
-          {row.getValue('isPaid') ? 'Yes' : 'No'}
-        </span>
-      ),
-    },
-    {
-      accessorKey: 'maxDays',
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title='Max Days' />
+        <DataTableColumnHeader column={column} title='Days' />
       ),
       cell: ({ row }) => (
         <div className='flex space-x-2'>
           <span className='truncate font-medium'>
-            {row.getValue('maxDays') ?? 'Unlimited'}
+            {row.getValue('days')}
           </span>
         </div>
       ),

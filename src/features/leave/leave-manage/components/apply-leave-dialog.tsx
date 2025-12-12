@@ -42,6 +42,7 @@ import { toast } from 'sonner'
 import { useEffect } from 'react'
 
 const formSchema = z.object({
+  userId: z.string().min(1, 'User is required.'),
   leaveTypeId: z.string().min(1, 'Leave type is required.'),
   startDate: z
     .union([z.date(), z.undefined()])
@@ -86,10 +87,17 @@ export function ApplyLeaveDialog({
     },
   })
 
+  const { data: users = [] } = useQuery({
+    queryKey: ['Users'],
+    queryFn: async () => {
+      const res = await http.get('/Users')
+      return res?.data || []
+    },
+  })
+
   const form = useForm<LeaveForm>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      leaveTypeId: '',
+    defaultValues: {      userId: '',      leaveTypeId: '',
       startDate: undefined,
       endDate: undefined,
       reason: '',
@@ -109,9 +117,11 @@ export function ApplyLeaveDialog({
 
   const mutation = useMutation({
     mutationFn: async (data: {
+      userId: number
       leaveTypeId: number
       startDate: string
       endDate: string
+      days: number
       reason: string
       description?: string
     }) => {
@@ -133,10 +143,14 @@ export function ApplyLeaveDialog({
   const onSubmit = (values: LeaveForm) => {
     if (!values.startDate || !values.endDate) return
 
+    const days = differenceInDays(values.endDate, values.startDate) + 1
+
     mutation.mutate({
+      userId: parseInt(values.userId, 10),
       leaveTypeId: parseInt(values.leaveTypeId, 10),
       startDate: format(values.startDate, 'yyyy-MM-dd'),
       endDate: format(values.endDate, 'yyyy-MM-dd'),
+      days,
       reason: values.reason,
       description: values.description,
     })
@@ -167,6 +181,36 @@ export function ApplyLeaveDialog({
             onSubmit={form.handleSubmit(onSubmit)}
             className='space-y-4'
           >
+            <FormField
+              control={form.control}
+              name='userId'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Employee *</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder='Select employee' />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {users.map((user: any) => (
+                        <SelectItem
+                          key={user.id}
+                          value={user.id.toString()}
+                        >
+                          {user.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name='leaveTypeId'

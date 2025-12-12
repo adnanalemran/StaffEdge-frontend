@@ -22,21 +22,24 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Switch } from '@/components/ui/switch'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import http from '@/utils/BaseURL'
 import { toast } from 'sonner'
 import { LeaveType } from './columns'
 import { useEffect } from 'react'
 
 const formSchema = z.object({
+  userId: z.string().min(1, 'User is required.'),
   name: z.string().min(1, 'Leave type name is required.'),
   description: z.string().optional(),
-  isPaid: z.boolean(),
-  maxDays: z
-    .union([z.number().positive().int(), z.null()])
-    .optional()
-    .nullable(),
+  days: z.string().min(1, 'Days is required.'),
 })
 
 type LeaveTypeForm = z.infer<typeof formSchema>
@@ -55,37 +58,50 @@ export function LeaveTypeDialog({
   const queryClient = useQueryClient()
   const isEdit = !!leaveType
 
+  const { data: users = [] } = useQuery({
+    queryKey: ['Users'],
+    queryFn: async () => {
+      const res = await http.get('/Users')
+      return res?.data || []
+    },
+  })
+
   const form = useForm<LeaveTypeForm>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      userId: '',
       name: '',
       description: '',
-      isPaid: true,
-      maxDays: null,
+      days: '',
     },
   })
 
   useEffect(() => {
     if (leaveType) {
       form.reset({
+        userId: leaveType.userId?.toString() || '',
         name: leaveType.name,
         description: leaveType.description || '',
-        isPaid: leaveType.isPaid,
-        maxDays: leaveType.maxDays,
+        days: leaveType.days?.toString() || '',
       })
     } else {
       form.reset({
+        userId: '',
         name: '',
         description: '',
-        isPaid: true,
-        maxDays: null,
+        days: '',
       })
     }
   }, [leaveType, form])
 
   const createMutation = useMutation({
     mutationFn: async (data: LeaveTypeForm) => {
-      return await http.post('/LeaveType', data)
+      const payload = {
+        ...data,
+        userId: parseInt(data.userId, 10),
+        days: parseInt(data.days, 10),
+      }
+      return await http.post('/LeaveType', payload)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['LeaveType'] })
@@ -103,7 +119,12 @@ export function LeaveTypeDialog({
   const updateMutation = useMutation({
     mutationFn: async (data: LeaveTypeForm) => {
       if (!leaveType?.id) throw new Error('Leave type ID is required')
-      return await http.put(`/LeaveType/${leaveType.id}`, data)
+      const payload = {
+        ...data,
+        userId: parseInt(data.userId, 10),
+        days: parseInt(data.days, 10),
+      }
+      return await http.put(`/LeaveType/${leaveType.id}`, payload)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['LeaveType'] })
@@ -157,6 +178,36 @@ export function LeaveTypeDialog({
           >
             <FormField
               control={form.control}
+              name='userId'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Employee *</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder='Select employee' />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {users.map((user: any) => (
+                        <SelectItem
+                          key={user.id}
+                          value={user.id.toString()}
+                        >
+                          {user.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
               name='name'
               render={({ field }) => (
                 <FormItem>
@@ -186,41 +237,15 @@ export function LeaveTypeDialog({
             />
             <FormField
               control={form.control}
-              name='isPaid'
-              render={({ field }) => (
-                <FormItem className='flex flex-row items-center justify-between rounded-lg border p-4'>
-                  <div className='space-y-0.5'>
-                    <FormLabel className='text-base'>Paid Leave</FormLabel>
-                    <div className='text-sm text-muted-foreground'>
-                      Whether this leave type is paid or unpaid
-                    </div>
-                  </div>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name='maxDays'
+              name='days'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Max Days (optional)</FormLabel>
+                  <FormLabel>Days *</FormLabel>
                   <FormControl>
                     <Input
                       type='number'
-                      min='1'
-                      placeholder='Leave empty for unlimited'
+                      placeholder='Enter number of days'
                       {...field}
-                      value={field.value ?? ''}
-                      onChange={(e) => {
-                        const value = e.target.value
-                        field.onChange(value === '' ? null : parseInt(value, 10))
-                      }}
                     />
                   </FormControl>
                   <FormMessage />
