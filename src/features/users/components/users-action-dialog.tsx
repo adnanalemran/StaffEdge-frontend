@@ -67,7 +67,7 @@ export function UsersActionDialog({
     enabled: isEdit && !!userId && open,
   })
 
-  // Fetch user roles
+ 
   // Fetch user roles
   const { data: userRoles } = useUserRoles()
 
@@ -122,7 +122,7 @@ export function UsersActionDialog({
         payload.userRole = data.userRole
       }
 
-      return await http.post(`/Users/${userId}`, payload)
+      return await http.put(`/Users/${userId}`, payload)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] })

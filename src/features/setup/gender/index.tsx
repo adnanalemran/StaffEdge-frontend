@@ -37,7 +37,7 @@ const GendersPage = () => {
                     <div>
                         <h2 className='text-2xl font-bold tracking-tight'>Gender List</h2>
                         <p className='text-muted-foreground'>
-                            Manage your users and their roles here.
+                            Gender Management
                         </p>
                     </div>
 

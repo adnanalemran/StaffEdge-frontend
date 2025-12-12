@@ -41,25 +41,12 @@ export const columns: ColumnDef<Department>[] = [
       <DataTableColumnHeader column={column} title='Manager' />
     ),
     cell: ({ row }) => {
+      const managerName = row.original?.manager?.name
       return (
         <div className='flex space-x-2'>
           <span className='max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]'>
-            {row.getValue('managerName') || 'Not assigned'}
+            {managerName || 'Not assigned'}
           </span>
-        </div>
-      )
-    },
-  },
-  {
-    accessorKey: 'employeeCount',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Employees' />
-    ),
-    cell: ({ row }) => {
-      const count = row.getValue('employeeCount') as number | undefined
-      return (
-        <div className='flex space-x-2'>
-          <span className='font-medium'>{count || 0}</span>
         </div>
       )
     },

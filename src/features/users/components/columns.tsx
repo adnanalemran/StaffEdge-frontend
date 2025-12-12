@@ -61,21 +61,6 @@ export const columns: ColumnDef<Service>[] = [
   },
 
   {
-    accessorKey: 'employmentType',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Employment Type' />
-    ),
-    cell: ({ row }) => {
-      return (
-        <div className='flex space-x-2'>
-          <span className='max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]'>
-            {row.getValue('employmentType') || 'Not set'}
-          </span>
-        </div>
-      );
-    },
-  },
-  {
     accessorKey: 'userRoleName',
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='User Role' />
@@ -89,7 +74,25 @@ export const columns: ColumnDef<Service>[] = [
         </div>
       );
     },
-  }, {
+  }, 
+  
+  {
+    accessorKey: 'departmentName',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Department Name' />
+    ),
+    cell: ({ row }) => {
+      return (
+        <div className='flex space-x-2'>
+          <span className='max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]'>
+            {row.getValue('departmentName') || 'Not set'}
+          </span>
+        </div>
+      );
+    },
+  },
+  
+  {
     accessorKey: 'isActive',
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Active Status' />

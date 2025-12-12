@@ -7,19 +7,12 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { DepartmentsDialogs } from './components/departments-dialogs'
 import { DepartmentsPrimaryButtons } from './components/departments-primary-buttons'
 import { DepartmentsProvider } from './components/departments-provider'
-import { useQuery } from '@tanstack/react-query'
-import http from '@/utils/BaseURL'
 import { DataTable } from '@/components/reused/table/data-table'
 import { columns } from './components/columns'
+import { useDepartments } from './hooks/useDepartments'
 
 export function Departments() {
-  const { data: departments = [], isLoading } = useQuery({
-    queryKey: ['departments'],
-    queryFn: async () => {
-      const res = await http.get('/Department')
-      return res?.data || []
-    },
-  })
+  const { data: departments = [], isLoading } = useDepartments()
 
   return (
     <DepartmentsProvider>
