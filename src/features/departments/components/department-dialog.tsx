@@ -110,7 +110,7 @@ export function DepartmentDialog({
 
   const updateMutation = useMutation({
     mutationFn: async (data: DepartmentForm) => {
-      if (!departmentId) throw new Error('Department ID is required')
+      // if (!departmentId) throw new Error('Department ID is required')
       return await http.put(`/Department/${departmentId}`, data)
     },
     onSuccess: () => {

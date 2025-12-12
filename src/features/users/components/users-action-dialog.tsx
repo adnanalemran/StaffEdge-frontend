@@ -23,7 +23,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { PasswordInput } from '@/components/password-input'
+
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { type User } from '../data/schema'
 import http from '@/utils/BaseURL'
@@ -35,43 +35,8 @@ const formSchema = z
     email: z.string().email('Please enter a valid email address.'),
     phoneNumber: z.string().optional(),
     userRole: z.number().optional(),
-    password: z.string().transform((pwd) => pwd.trim()).optional(),
-    confirmPassword: z.string().transform((pwd) => pwd.trim()).optional(),
     isEdit: z.boolean(),
   })
-  .refine(
-    (data) => {
-      if (data.isEdit && !data.password) return true
-      if (!data.isEdit) return data.password && data.password.length > 0
-      return true
-    },
-    {
-      message: 'Password is required for new users.',
-      path: ['password'],
-    }
-  )
-  .refine(
-    ({ isEdit, password }) => {
-      if (isEdit && !password) return true
-      if (!password) return true
-      return password.length >= 8
-    },
-    {
-      message: 'Password must be at least 8 characters long.',
-      path: ['password'],
-    }
-  )
-  .refine(
-    ({ isEdit, password, confirmPassword }) => {
-      if (isEdit && !password) return true
-      if (!password) return true
-      return password === confirmPassword
-    },
-    {
-      message: "Passwords don't match.",
-      path: ['confirmPassword'],
-    }
-  )
 
 type UserForm = z.infer<typeof formSchema>
 
@@ -127,8 +92,6 @@ export function UsersActionDialog({
       email: '',
       phoneNumber: '',
       userRole: undefined,
-      password: '',
-      confirmPassword: '',
       isEdit,
     },
   })
@@ -141,8 +104,6 @@ export function UsersActionDialog({
         email: userData.email || '',
         phoneNumber: userData.phoneNumber || '',
         userRole: userData.userRole || undefined,
-        password: '',
-        confirmPassword: '',
         isEdit,
       })
     } else if (!isEdit) {
@@ -151,8 +112,6 @@ export function UsersActionDialog({
         email: '',
         phoneNumber: '',
         userRole: undefined,
-        password: '',
-        confirmPassword: '',
         isEdit,
       })
     }
@@ -164,7 +123,6 @@ export function UsersActionDialog({
       email: string
       phoneNumber?: string
       userRole?: number
-      password?: string
     }) => {
       const payload: any = {
         name: data.name,
@@ -173,9 +131,6 @@ export function UsersActionDialog({
       }
       if (data.userRole) {
         payload.userRole = data.userRole
-      }
-      if (data.password) {
-        payload.password = data.password
       }
       return await http.post('/Users', payload)
     },
@@ -198,7 +153,6 @@ export function UsersActionDialog({
       email: string
       phoneNumber?: string
       userRole?: number
-      password?: string
     }) => {
       if (!userId) throw new Error('User ID is required')
       const payload: any = {
@@ -209,9 +163,7 @@ export function UsersActionDialog({
       if (data.userRole !== undefined) {
         payload.userRole = data.userRole
       }
-      if (data.password) {
-        payload.password = data.password
-      }
+
       return await http.post(`/Users/${userId}`, payload)
     },
     onSuccess: () => {
@@ -234,7 +186,7 @@ export function UsersActionDialog({
       email: values.email,
       phoneNumber: values.phoneNumber,
       userRole: values.userRole,
-      password: values.password,
+
     }
 
     if (isEdit) {
@@ -244,7 +196,6 @@ export function UsersActionDialog({
     }
   }
 
-  const isPasswordTouched = !!form.formState.dirtyFields.password
   const isLoading =
     createMutation.isPending || updateMutation.isPending || isLoadingUser
 
@@ -363,53 +314,8 @@ export function UsersActionDialog({
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name='password'
-                render={({ field }) => (
-                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-end'>
-                      Password {isEdit ? '(optional)' : '*'}
-                    </FormLabel>
-                    <FormControl>
-                      <PasswordInput
-                        placeholder={
-                          isEdit
-                            ? 'Leave empty to keep current'
-                            : 'e.g., S3cur3P@ssw0rd'
-                        }
-                        className='col-span-4'
-                        {...field}
-                        value={field.value || ''}
-                      />
-                    </FormControl>
-                    <FormMessage className='col-span-4 col-start-3' />
-                  </FormItem>
-                )}
-              />
-              {!isEdit && (
-                <FormField
-                  control={form.control}
-                  name='confirmPassword'
-                  render={({ field }) => (
-                    <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                      <FormLabel className='col-span-2 text-end'>
-                        Confirm Password *
-                      </FormLabel>
-                      <FormControl>
-                        <PasswordInput
-                          disabled={!isPasswordTouched}
-                          placeholder='e.g., S3cur3P@ssw0rd'
-                          className='col-span-4'
-                          {...field}
-                          value={field.value || ''}
-                        />
-                      </FormControl>
-                      <FormMessage className='col-span-4 col-start-3' />
-                    </FormItem>
-                  )}
-                />
-              )}
+
+
             </form>
           </Form>
         </div>
