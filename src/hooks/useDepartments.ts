@@ -2,30 +2,36 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import * as departmentService from "../services/DepermentService"
 
 export function useDepartments() {
-  return useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ['departments'],
     queryFn: departmentService.getDepartments,
   })
+  
+  return { data, isLoading, error }
 }
 
 export function useActiveDepartments() {
-  return useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ['active-departments'],
     queryFn: departmentService.getActiveDepartments,
   })
+  
+  return { data, isLoading, error }
 }
 
 export function useDepartment(id: string) {
-  return useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ['departments', id],
     queryFn: () => departmentService.getDepartmentById(id),
     enabled: !!id,
   })
-}
+  
+  return { data, isLoading, error }
+} 
+
 
 export function useCreateDepartment() {
   const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: departmentService.createDepartment,
     onSuccess: () => {

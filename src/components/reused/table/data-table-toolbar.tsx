@@ -20,11 +20,24 @@ export function DataTableToolbar<TData>({
   const isFiltered = table.getState().columnFilters.length > 0
 
   // Determine which column to use for search
-  // Priority: 1. Explicit searchColumn prop, 2. 'title' column, 3. 'name' column
-  const searchColumnName = searchColumn || 
-    (table.getColumn('title') ? 'title' : 'name')
+  let searchColumnName = searchColumn
+  
+  if (!searchColumnName) {
+    // Try to find a suitable column in order: name, title, or first visible column
+    if (table.getColumn('name')) {
+      searchColumnName = 'name'
+    } else if (table.getColumn('title')) {
+      searchColumnName = 'title'
+    } else {
+      // Get first visible column that's not select/actions
+      const firstColumn = table.getAllColumns().find(
+        col => col.getCanFilter() && col.id !== 'select' && col.id !== 'actions'
+      )
+      searchColumnName = firstColumn?.id
+    }
+  }
 
-  const searchColumnObj = table.getColumn(searchColumnName)
+  const searchColumnObj = searchColumnName ? table.getColumn(searchColumnName) : null
 
   return (
     <div className='flex items-center justify-between'>

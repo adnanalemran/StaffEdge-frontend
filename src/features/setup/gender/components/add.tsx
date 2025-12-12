@@ -15,39 +15,36 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { useQueryClient, useMutation } from '@tanstack/react-query';
-import http from '@/utils/BaseURL';
-import { useState } from 'react';
-import { toast } from 'sonner';
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { useCreateGender } from '../hooks/useGenders'
 
 const Add = () => {
-  const [open, setOpen] = useState(false);
-  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false)
 
-  const mutation = useMutation({
-    mutationFn: async (data: { name: string }) => {
-      return await http.post('/genders', data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["genders"] });
-      toast.success("Gender added successfully");
-      setOpen(false);
-    },
-    onError: (error) => {
-      toast.error(error.message)
-    }
-  });
+  const mutation = useCreateGender()
 
- 
+  const handleSuccess = () => {
+    toast.success("Gender added successfully")
+    setOpen(false)
+  }
 
-const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleError = (error: any) => {
+    toast.error(error.message)
+  }
 
-    const formData = new FormData(e.currentTarget);
-    const name = formData.get('gender') as string;
 
-    mutation.mutate({ name }); // no status field
-};
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+
+    const formData = new FormData(e.currentTarget)
+    const name = formData.get('gender') as string
+
+    mutation.mutate({ name }, {
+      onSuccess: handleSuccess,
+      onError: handleError,
+    })
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

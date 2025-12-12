@@ -8,20 +8,12 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { UsersDialogs } from './components/users-dialogs'
 import { UsersPrimaryButtons } from './components/users-primary-buttons'
 import { UsersProvider } from './components/users-provider'
-import { useQuery } from '@tanstack/react-query'
-import http from '@/utils/BaseURL'
 import { DataTable } from '@/components/reused/table/data-table'
-import { columns } from './components/columns';
+import { columns } from './components/columns'
+import { useUsers } from './hooks/useUsers'
 
 export function Users() {
-
-  const { data: users = [] } = useQuery({
-    queryKey: ["users"],
-    queryFn: async () => {
-      const res = await http.get("/Users");
-      return res?.data;
-    },
-  });
+  const { data: users = [], isLoading } = useUsers()
  
 
   return (
@@ -45,7 +37,7 @@ export function Users() {
           </div>
           <UsersPrimaryButtons />
         </div>
-        <DataTable data={users} columns={columns} />
+        <DataTable data={users} columns={columns} isLoading={isLoading} />
       </Main>
 
       <UsersDialogs />

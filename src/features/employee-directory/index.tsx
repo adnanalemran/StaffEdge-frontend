@@ -5,8 +5,6 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { useQuery } from '@tanstack/react-query'
-import http from '@/utils/BaseURL'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -23,7 +21,9 @@ import {
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useNavigate } from '@tanstack/react-router'
-import { useUserRoles } from '@/features/users/hooks/use-user-roles'
+import { useUserRoles } from '@/hooks/use-user-roles'
+import { useActiveDepartments } from '@/hooks/useDepartments'
+import { useActiveUsers } from '@/features/users/hooks/useUsers'
 
 export function EmployeeDirectory() {
   const navigate = useNavigate()
@@ -31,26 +31,8 @@ export function EmployeeDirectory() {
   const [departmentFilter, setDepartmentFilter] = useState<string>('all')
   const [roleFilter, setRoleFilter] = useState<string>('all')
 
-  const { data: employees = [], isLoading } = useQuery({
-    queryKey: ['users'],
-    queryFn: async () => {
-      const res = await http.get('/Users')
-      return res?.data || []
-    },
-  })
-
-  const { data: departments = [] } = useQuery({
-    queryKey: ['departments'],
-    queryFn: async () => {
-      try {
-        const res = await http.get('/Department')
-        return res?.data || []
-      } catch {
-        return []
-      }
-    },
-  })
-
+  const { data: employees = [], isLoading } = useActiveUsers()
+  const { data: departments = [] } = useActiveDepartments()
   const { data: userRoles } = useUserRoles()
 
   // Filter employees

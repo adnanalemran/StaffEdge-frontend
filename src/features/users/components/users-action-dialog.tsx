@@ -25,17 +25,25 @@ import {
 import { Input } from '@/components/ui/input'
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useUserRoles } from '../hooks/use-user-roles'
+import { useUserRoles } from '../../../hooks/use-user-roles'
 import { type User } from '../data/schema'
 import http from '@/utils/BaseURL'
 import { toast } from 'sonner'
+import { useActiveDepartments } from '@/hooks/useDepartments'
+import { useActiveGenders } from '@/features/setup/gender/hooks/useGenders'
 
 const formSchema = z
   .object({
     name: z.string().min(1, 'Name is required.'),
     email: z.string().email('Please enter a valid email address.'),
     phoneNumber: z.string().optional(),
+    genderId: z.number().optional(),
+    departmentId: z.number().optional(),
     userRole: z.number().optional(),
+    hireDate: z.string().optional(),
+    probationEndDate: z.string().optional(),
+    salary: z.string().optional(),
+    employmentType: z.string().optional(),
     isEdit: z.boolean(),
   })
 
@@ -67,9 +75,14 @@ export function UsersActionDialog({
     enabled: isEdit && !!userId && open,
   })
 
- 
+
   // Fetch user roles
-  const { data: userRoles } = useUserRoles()
+  const { data: userRoles } = useUserRoles();
+
+  const { data: departments = [], } = useActiveDepartments()
+  const { data: genders = [], } = useActiveGenders()
+
+
 
   const form = useForm<UserForm>({
     resolver: zodResolver(formSchema),
@@ -77,7 +90,13 @@ export function UsersActionDialog({
       name: '',
       email: '',
       phoneNumber: '',
+      genderId: undefined,
+      departmentId: undefined,
       userRole: undefined,
+      hireDate: '',
+      probationEndDate: '',
+      salary: '',
+      employmentType: '',
       isEdit,
     },
   })
@@ -89,7 +108,13 @@ export function UsersActionDialog({
         name: userData.name || '',
         email: userData.email || '',
         phoneNumber: userData.phoneNumber || '',
+        genderId: userData.genderId || undefined,
+        departmentId: userData.departmentId || undefined,
         userRole: userData.userRole || undefined,
+        hireDate: userData.hireDate || '',
+        probationEndDate: userData.probationEndDate || '',
+        salary: userData.salary || '',
+        employmentType: userData.employmentType || '',
         isEdit,
       })
     } else if (!isEdit) {
@@ -97,7 +122,13 @@ export function UsersActionDialog({
         name: '',
         email: '',
         phoneNumber: '',
+        genderId: undefined,
+        departmentId: undefined,
         userRole: undefined,
+        hireDate: '',
+        probationEndDate: '',
+        salary: '',
+        employmentType: '',
         isEdit,
       })
     }
@@ -110,7 +141,13 @@ export function UsersActionDialog({
       name: string
       email: string
       phoneNumber?: string
+      genderId?: number
+      departmentId?: number
       userRole?: number
+      hireDate?: string
+      probationEndDate?: string
+      salary?: string
+      employmentType?: string
     }) => {
       if (!userId) throw new Error('User ID is required')
       const payload: any = {
@@ -118,8 +155,26 @@ export function UsersActionDialog({
         email: data.email,
         phoneNumber: data.phoneNumber || null,
       }
+      if (data.genderId !== undefined) {
+        payload.genderId = data.genderId
+      }
+      if (data.departmentId !== undefined) {
+        payload.departmentId = data.departmentId
+      }
       if (data.userRole !== undefined) {
         payload.userRole = data.userRole
+      }
+      if (data.hireDate) {
+        payload.hireDate = data.hireDate
+      }
+      if (data.probationEndDate) {
+        payload.probationEndDate = data.probationEndDate
+      }
+      if (data.salary) {
+        payload.salary = data.salary
+      }
+      if (data.employmentType) {
+        payload.employmentType = data.employmentType
       }
 
       return await http.put(`/Users/${userId}`, payload)
@@ -143,8 +198,13 @@ export function UsersActionDialog({
       name: values.name,
       email: values.email,
       phoneNumber: values.phoneNumber,
+      genderId: values.genderId,
+      departmentId: values.departmentId,
       userRole: values.userRole,
-
+      hireDate: values.hireDate,
+      probationEndDate: values.probationEndDate,
+      salary: values.salary,
+      employmentType: values.employmentType,
     }
 
     updateMutation.mutate(payload)
@@ -234,6 +294,69 @@ export function UsersActionDialog({
               />
               <FormField
                 control={form.control}
+                name='genderId'
+                render={({ field }) => (
+                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
+                    <FormLabel className='col-span-2 text-end'>Gender</FormLabel>
+                    <Select
+                      value={field.value?.toString() || ''}
+                      onValueChange={(value) =>
+                        field.onChange(value ? parseInt(value, 10) : undefined)
+                      }
+                    >
+                      <FormControl>
+                        <SelectTrigger className='col-span-4'>
+                          <SelectValue placeholder='Select gender' />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {genders.map((gender: any) => (
+                          <SelectItem
+                            key={gender.id}
+                            value={gender.id.toString()}
+                          >
+                            {gender.name || `Gender ${gender.id}`}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage className='col-span-4 col-start-3' />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name='departmentId'
+                render={({ field }) => (
+                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
+                    <FormLabel className='col-span-2 text-end'>Department</FormLabel>
+                    <Select
+                      value={field.value?.toString() || ''}
+                      onValueChange={(value) =>
+                        field.onChange(value ? parseInt(value, 10) : undefined)
+                      }
+                    >
+                      <FormControl>
+                        <SelectTrigger className='col-span-4'>
+                          <SelectValue placeholder='Select department' />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {departments.map((dept: any) => (
+                          <SelectItem
+                            key={dept.id}
+                            value={dept.id.toString()}
+                          >
+                            {dept.name || `Department ${dept.id}`}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage className='col-span-4 col-start-3' />
+                  </FormItem>
+                )}
+              />  <FormField
+                control={form.control}
                 name='userRole'
                 render={({ field }) => (
                   <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
@@ -260,6 +383,80 @@ export function UsersActionDialog({
                         ))}
                       </SelectContent>
                     </Select>
+                    <FormMessage className='col-span-4 col-start-3' />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name='hireDate'
+                render={({ field }) => (
+                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
+                    <FormLabel className='col-span-2 text-end'>Hire Date</FormLabel>
+                    <FormControl>
+                      <Input
+                        type='date'
+                        className='col-span-4'
+                        {...field}
+                        value={field.value || ''}
+                      />
+                    </FormControl>
+                    <FormMessage className='col-span-4 col-start-3' />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name='probationEndDate'
+                render={({ field }) => (
+                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
+                    <FormLabel className='col-span-2 text-end'>Probation End Date</FormLabel>
+                    <FormControl>
+                      <Input
+                        type='date'
+                        className='col-span-4'
+                        {...field}
+                        value={field.value || ''}
+                      />
+                    </FormControl>
+                    <FormMessage className='col-span-4 col-start-3' />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name='salary'
+                render={({ field }) => (
+                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
+                    <FormLabel className='col-span-2 text-end'>Salary</FormLabel>
+                    <FormControl>
+                      <Input
+                        type='text'
+                        placeholder='e.g., 50000'
+                        className='col-span-4'
+                        {...field}
+                        value={field.value || ''}
+                      />
+                    </FormControl>
+                    <FormMessage className='col-span-4 col-start-3' />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name='employmentType'
+                render={({ field }) => (
+                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
+                    <FormLabel className='col-span-2 text-end'>Employment Type</FormLabel>
+                    <FormControl>
+                      <Input
+                        type='text'
+                        placeholder='e.g., Full-time, Part-time'
+                        className='col-span-4'
+                        {...field}
+                        value={field.value || ''}
+                      />
+                    </FormControl>
                     <FormMessage className='col-span-4 col-start-3' />
                   </FormItem>
                 )}
