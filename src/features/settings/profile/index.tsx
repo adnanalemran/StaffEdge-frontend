@@ -7,6 +7,7 @@ export function SettingsProfile() {
       title='Profile'
       desc='This is how others will see you on the site.'
     >
+ 
       <ProfileForm />
     </ContentSection>
   )

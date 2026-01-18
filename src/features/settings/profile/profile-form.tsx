@@ -21,22 +21,14 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { Switch } from '@/components/ui/switch'
-import { Calendar } from '@/components/ui/calendar'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
-import { Calendar as CalendarIcon } from 'lucide-react'
+ 
 import { format } from 'date-fns'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import http from '@/utils/BaseURL'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { Separator } from '@/components/ui/separator'
-import { cn } from '@/lib/utils'
-
+ 
 const profileFormSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   email: z.string().email('Please enter a valid email address.'),
@@ -64,6 +56,7 @@ const profileFormSchema = z.object({
   workShift: z.string().nullable().optional(),
 })
 
+ 
 type ProfileFormValues = z.infer<typeof profileFormSchema>
 
 export function ProfileForm() {
@@ -103,21 +96,12 @@ export function ProfileForm() {
       address: null,
       nationality: null,
       nidOrPassport: null,
-      userRole: undefined,
       maritalStatus: null,
-      employmentType: null,
       supervisorId: null,
       emergencyContactName: null,
       emergencyContactPhone: null,
       emergencyRelation: null,
-      isActive: true,
-      jobTitle: null,
-      department: null,
-      officeLocation: null,
-      hireDate: null,
-      probationEndDate: null,
-      salary: null,
-      workShift: null,
+ 
     },
   })
 
@@ -134,37 +118,26 @@ export function ProfileForm() {
         address: userData.address,
         nationality: userData.nationality,
         nidOrPassport: userData.nidOrPassport,
-        userRole: userData.userRole,
         maritalStatus: userData.maritalStatus,
-        employmentType: userData.employmentType,
         supervisorId: userData.supervisorId,
         emergencyContactName: userData.emergencyContactName,
         emergencyContactPhone: userData.emergencyContactPhone,
-        emergencyRelation: userData.emergencyRelation,
-        isActive: userData.isActive ?? true,
-        jobTitle: userData.jobTitle,
-        department: userData.department,
-        officeLocation: userData.officeLocation,
-        hireDate: userData.hireDate ? new Date(userData.hireDate) : null,
-        probationEndDate: userData.probationEndDate
-          ? new Date(userData.probationEndDate)
-          : null,
-        salary: userData.salary,
-        workShift: userData.workShift,
+        emergencyRelation: userData.emergencyRelation
       })
     }
   }, [userData, form])
 
   const updateMutation = useMutation({
+
+ 
     mutationFn: async (data: ProfileFormValues) => {
+ 
       if (!userId) throw new Error('User ID is required')
-      
-      // Convert dates to ISO strings
       const payload = {
         ...data,
         hireDate: data.hireDate ? format(data.hireDate, 'yyyy-MM-dd') : null,
         probationEndDate: data.probationEndDate
-          ? format(data.probationEndDate, 'yyyy-MM-dd')
+          ? format(data.probationEndDate, 'yyyy-MM-dd') 
           : null,
       }
       
@@ -185,17 +158,15 @@ export function ProfileForm() {
   })
 
   const onSubmit = (values: ProfileFormValues) => {
+
+    console.log("hello");
     updateMutation.mutate(values)
   }
 
   if (isLoading) {
     return <div className='text-center py-8'>Loading profile...</div>
   }
-
-  if (!userId) {
-    return <div className='text-center py-8'>User not found</div>
-  }
-
+ 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-6'>
@@ -301,9 +272,7 @@ export function ProfileForm() {
             )}
           />
         </div>
-
         <Separator />
-
         {/* Contact Information */}
         <div className='space-y-4'>
           <h3 className='text-lg font-semibold'>Contact Information</h3>
@@ -383,227 +352,7 @@ export function ProfileForm() {
             />
           </div>
         </div>
-
         <Separator />
-
-        {/* Employment Information */}
-        <div className='space-y-4'>
-          <h3 className='text-lg font-semibold'>Employment Information</h3>
-          <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-            <FormField
-              control={form.control}
-              name='jobTitle'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Job Title</FormLabel>
-                  <FormControl>
-                    <Input placeholder='Job title' {...field} value={field.value || ''} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name='department'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Department</FormLabel>
-                  <FormControl>
-                    <Input placeholder='Department' {...field} value={field.value || ''} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name='officeLocation'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Office Location</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder='Office location'
-                      {...field}
-                      value={field.value || ''}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name='employmentType'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Employment Type</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder='Employment type'
-                      {...field}
-                      value={field.value || ''}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name='hireDate'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Hire Date</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant='outline'
-                          className={cn(
-                            'w-full pl-3 text-left font-normal',
-                            !field.value && 'text-muted-foreground'
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, 'PPP')
-                          ) : (
-                            <span>Pick a date</span>
-                          )}
-                          <CalendarIcon className='ml-auto h-4 w-4 opacity-50' />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className='w-auto p-0' align='start'>
-                      <Calendar
-                        mode='single'
-                        selected={field.value || undefined}
-                        onSelect={field.onChange}
-                        disabled={(date) => date > new Date()}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name='probationEndDate'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Probation End Date</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant='outline'
-                          className={cn(
-                            'w-full pl-3 text-left font-normal',
-                            !field.value && 'text-muted-foreground'
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, 'PPP')
-                          ) : (
-                            <span>Pick a date</span>
-                          )}
-                          <CalendarIcon className='ml-auto h-4 w-4 opacity-50' />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className='w-auto p-0' align='start'>
-                      <Calendar
-                        mode='single'
-                        selected={field.value || undefined}
-                        onSelect={field.onChange}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name='salary'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Salary</FormLabel>
-                  <FormControl>
-                    <Input placeholder='Salary' {...field} value={field.value || ''} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name='workShift'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Work Shift</FormLabel>
-                  <FormControl>
-                    <Input placeholder='Work shift' {...field} value={field.value || ''} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name='supervisorId'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Supervisor ID</FormLabel>
-                  <FormControl>
-                    <Input
-                      type='number'
-                      placeholder='Supervisor ID'
-                      {...field}
-                      value={field.value ?? ''}
-                      onChange={(e) =>
-                        field.onChange(
-                          e.target.value ? parseInt(e.target.value, 10) : null
-                        )
-                      }
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name='userRole'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>User Role</FormLabel>
-                  <FormControl>
-                    <Input
-                      type='number'
-                      placeholder='User role ID'
-                      {...field}
-                      value={field.value ?? ''}
-                      onChange={(e) =>
-                        field.onChange(
-                          e.target.value ? parseInt(e.target.value, 10) : undefined
-                        )
-                      }
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-        </div>
-
-        <Separator />
-
         {/* Emergency Contact */}
         <div className='space-y-4'>
           <h3 className='text-lg font-semibold'>Emergency Contact</h3>
@@ -661,34 +410,11 @@ export function ProfileForm() {
             />
           </div>
         </div>
+        
 
         <Separator />
 
-        {/* Status */}
-        <div className='space-y-4'>
-          <h3 className='text-lg font-semibold'>Status</h3>
-          <FormField
-            control={form.control}
-            name='isActive'
-            render={({ field }) => (
-              <FormItem className='flex flex-row items-center justify-between rounded-lg border p-4'>
-                <div className='space-y-0.5'>
-                  <FormLabel className='text-base'>Active Status</FormLabel>
-                  <FormDescription>
-                    Enable or disable this user account
-                  </FormDescription>
-                </div>
-                <FormControl>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </FormControl>
-              </FormItem>
-            )}
-          />
-        </div>
-
+ 
         <Button type='submit' disabled={updateMutation.isPending}>
           {updateMutation.isPending ? 'Updating...' : 'Update Profile'}
         </Button>

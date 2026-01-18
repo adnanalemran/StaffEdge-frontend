@@ -30,11 +30,7 @@ const sidebarNavItems = [
     href: '/settings/notifications',
     icon: <Bell size={18} />,
   },
-  {
-    title: 'Display',
-    href: '/settings/display',
-    icon: <Monitor size={18} />,
-  },
+
 ]
 
 export function Settings() {
@@ -64,7 +60,7 @@ export function Settings() {
           <aside className='top-0 lg:sticky lg:w-1/5'>
             <SidebarNav items={sidebarNavItems} />
           </aside>
-          <div className='flex w-full overflow-y-hidden p-1'>
+          <div className='flex w-full  p-1'>
             <Outlet />
           </div>
         </div>

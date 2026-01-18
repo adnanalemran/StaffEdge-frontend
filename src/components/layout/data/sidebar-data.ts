@@ -207,13 +207,7 @@ const baseSidebarData: SidebarData = {
               url: '/settings/notifications',
               icon: Bell,
               roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
-            },
-            {
-              title: 'Display',
-              url: '/settings/display',
-              icon: Monitor,
-              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
-            },
+            }
           ],
         },
         {
