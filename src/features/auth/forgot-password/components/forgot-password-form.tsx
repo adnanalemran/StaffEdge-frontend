@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { sleep, cn } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -16,11 +16,10 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import http from '@/utils/BaseURL'
 
 const formSchema = z.object({
-  email: z.email({
-    error: (iss) => (iss.input === '' ? 'Please enter your email' : undefined),
-  }),
+  email: z.string().email('Please enter a valid email address'),
 })
 
 export function ForgotPasswordForm({
@@ -35,21 +34,26 @@ export function ForgotPasswordForm({
     defaultValues: { email: '' },
   })
 
-  function onSubmit(data: z.infer<typeof formSchema>) {
+  async function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
-    // eslint-disable-next-line no-console
-    console.log(data)
-
-    toast.promise(sleep(2000), {
-      loading: 'Sending email...',
-      success: () => {
-        setIsLoading(false)
-        form.reset()
-        navigate({ to: '/otp' })
-        return `Email sent to ${data.email}`
-      },
-      error: 'Error',
-    })
+    try {
+      await http.post('/Auth/forget-password', { email: data.email })
+      toast.success('If the email exists, a password reset token has been sent to your email.')
+      form.reset()
+      // Navigate to reset password page with email in query params
+      navigate({ 
+        to: '/reset-password',
+        search: { email: data.email }
+      })
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || 
+        error.message || 
+        'Failed to send password reset email'
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
