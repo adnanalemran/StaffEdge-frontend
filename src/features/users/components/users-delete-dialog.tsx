@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, Building2 } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Input } from '@/components/ui/input'
@@ -17,6 +17,11 @@ type UserDeleteDialogProps = {
   currentRow: User
 }
 
+type DepartmentInfo = {
+  id: number
+  name: string
+}
+
 export function UsersDeleteDialog({
   open,
   onOpenChange,
@@ -24,6 +29,7 @@ export function UsersDeleteDialog({
 }: UserDeleteDialogProps) {
   const queryClient = useQueryClient()
   const [value, setValue] = useState('')
+  const [departmentsError, setDepartmentsError] = useState<DepartmentInfo[] | null>(null)
 
   // Get user identifier for confirmation (name or email)
   const userIdentifier = (currentRow as any).name || (currentRow as any).email || 'this user'
@@ -37,12 +43,20 @@ export function UsersDeleteDialog({
       queryClient.invalidateQueries({ queryKey: ['users'] })
       toast.success('User deleted successfully')
       setValue('')
+      setDepartmentsError(null)
       onOpenChange(false)
     },
     onError: (error: any) => {
-      toast.error(
-        error.response?.data?.message || error.message || 'Failed to delete user'
-      )
+      // Check if error contains department information
+      const errorData = error.response?.data
+      if (errorData?.departments && Array.isArray(errorData.departments)) {
+        setDepartmentsError(errorData.departments)
+        // Don't show toast, let the UI handle it
+      } else {
+        toast.error(
+          errorData?.message || error.message || 'Failed to delete user'
+        )
+      }
     },
   })
 
@@ -54,15 +68,72 @@ export function UsersDeleteDialog({
       return
     }
 
+    // Reset department error when attempting deletion
+    setDepartmentsError(null)
     deleteMutation.mutate(currentRow.id)
+  }
+
+  const handleDialogClose = (open: boolean) => {
+    if (!open) {
+      // Reset state when dialog closes
+      setValue('')
+      setDepartmentsError(null)
+    }
+    onOpenChange(open)
   }
 
   const isDisabled = value.trim() !== userIdentifier || deleteMutation.isPending
 
+  // Show department manager error if present
+  if (departmentsError && departmentsError.length > 0) {
+    return (
+      <ConfirmDialog
+        open={open}
+        onOpenChange={handleDialogClose}
+        handleConfirm={() => handleDialogClose(false)}
+        disabled={false}
+        title={
+          <span className='text-destructive'>
+            <Building2
+              className='stroke-destructive me-1 inline-block'
+              size={18}
+            />{' '}
+            Cannot Delete User
+          </span>
+        }
+        desc={
+          <div className='space-y-4'>
+            <Alert variant='destructive'>
+              <AlertTriangle className='h-4 w-4' />
+              <AlertTitle>User is a Department Manager</AlertTitle>
+              <AlertDescription className='mt-2'>
+                <p className='mb-3'>
+                  Cannot delete <span className='font-bold'>{userIdentifier}</span> because they are currently managing the following department(s):
+                </p>
+                <ul className='list-disc list-inside space-y-1 mb-3'>
+                  {departmentsError.map((dept) => (
+                    <li key={dept.id} className='font-medium'>
+                      {dept.name}
+                    </li>
+                  ))}
+                </ul>
+                <p className='text-sm'>
+                  Please reassign the manager for these department(s) before deleting this user. You can do this by editing the department(s) and selecting a new manager.
+                </p>
+              </AlertDescription>
+            </Alert>
+          </div>
+        }
+        confirmText='Close'
+        destructive={false}
+      />
+    )
+  }
+
   return (
     <ConfirmDialog
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleDialogClose}
       handleConfirm={handleDelete}
       disabled={isDisabled}
       title={

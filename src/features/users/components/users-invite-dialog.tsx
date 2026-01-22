@@ -65,7 +65,7 @@ export function UsersInviteDialog({
     }) => {
       const payload: any = {
         email: data.email,
-        userRole: data.userRole,
+        RoleId: data.userRole,
       }
       if (data.message) {
         payload.message = data.message
