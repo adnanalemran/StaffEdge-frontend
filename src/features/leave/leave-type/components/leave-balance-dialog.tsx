@@ -39,7 +39,7 @@ const formSchema = z.object({
   userId: z.string().min(1, 'User is required.'),
   name: z.string().min(1, 'Leave balance name is required.'),
   description: z.string().optional(),
-  days: z.string().min(1, 'Days is required.'),
+  totalDays: z.string().min(1, 'Total days is required.'),
 })
 
 type LeaveBalanceForm = z.infer<typeof formSchema>
@@ -72,7 +72,7 @@ export function LeaveBalanceDialog({
       userId: '',
       name: '',
       description: '',
-      days: '',
+      totalDays: '',
     },
   })
 
@@ -82,14 +82,14 @@ export function LeaveBalanceDialog({
         userId: leaveBalance.userId?.toString() || '',
         name: leaveBalance.name,
         description: leaveBalance.description || '',
-        days: leaveBalance.days?.toString() || '',
+        totalDays: leaveBalance.totalDays?.toString() || '',
       })
     } else {
       form.reset({
         userId: '',
         name: '',
         description: '',
-        days: '',
+        totalDays: '',
       })
     }
   }, [leaveBalance, form])
@@ -99,7 +99,7 @@ export function LeaveBalanceDialog({
       const payload = {
         ...data,
         userId: parseInt(data.userId, 10),
-        days: parseInt(data.days, 10),
+        totalDays: parseInt(data.totalDays, 10),
       }
       return await http.post('/LeaveBalance', payload)
     },
@@ -122,7 +122,7 @@ export function LeaveBalanceDialog({
       const payload = {
         ...data,
         userId: parseInt(data.userId, 10),
-        days: parseInt(data.days, 10),
+        totalDays: parseInt(data.totalDays, 10),
       }
       return await http.put(`/LeaveBalance/${leaveBalance.id}`, payload)
     },
@@ -237,14 +237,14 @@ export function LeaveBalanceDialog({
             />
             <FormField
               control={form.control}
-              name='days'
+              name='totalDays'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Days *</FormLabel>
+                  <FormLabel>Total Days *</FormLabel>
                   <FormControl>
                     <Input
                       type='number'
-                      placeholder='Enter number of days'
+                      placeholder='Enter total number of days'
                       {...field}
                     />
                   </FormControl>

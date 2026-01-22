@@ -9,7 +9,9 @@ export type LeaveBalance = {
   userName?: string
   name: string
   description: string
-  days: number
+  totalDays: number
+  usedDays: number
+  availableDay: number
 }
 
 export const useColumns = (
@@ -70,14 +72,40 @@ export const useColumns = (
       ),
     },
     {
-      accessorKey: 'days',
+      accessorKey: 'totalDays',
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title='Days' />
+        <DataTableColumnHeader column={column} title='Total Days' />
       ),
       cell: ({ row }) => (
         <div className='flex space-x-2'>
           <span className='truncate font-medium'>
-            {row.getValue('days')}
+            {row.getValue('totalDays')}
+          </span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'usedDays',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Used Days' />
+      ),
+      cell: ({ row }) => (
+        <div className='flex space-x-2'>
+          <span className='truncate font-medium'>
+            {row.getValue('usedDays')}
+          </span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'availableDay',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='Available Days' />
+      ),
+      cell: ({ row }) => (
+        <div className='flex space-x-2'>
+          <span className='truncate font-medium'>
+            {row.getValue('availableDay')}
           </span>
         </div>
       ),

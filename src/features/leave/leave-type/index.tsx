@@ -32,7 +32,9 @@ const LeaveBalancePage = () => {
         userName: leaveBalance.userName || leaveBalance.UserName || '-',
         name: leaveBalance.name,
         description: leaveBalance.description,
-        days: leaveBalance.days,
+        totalDays: leaveBalance.totalDays || leaveBalance.TotalDays || 0,
+        usedDays: leaveBalance.usedDays || leaveBalance.UsedDays || 0,
+        availableDay: leaveBalance.availableDay || leaveBalance.AvailableDay || 0,
       })) || []
     },
   })
