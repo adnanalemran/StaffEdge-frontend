@@ -40,10 +40,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import http from '@/utils/BaseURL'
 import { toast } from 'sonner'
 import { useEffect } from 'react'
+import { useAuthStore } from '@/stores/auth-store'
 
 const formSchema = z.object({
-  userId: z.string().min(1, 'User is required.'),
-  leaveTypeId: z.string().min(1, 'Leave type is required.'),
+  leaveBalanceId: z.string().min(1, 'Leave balance is required.'),
   startDate: z
     .union([z.date(), z.undefined()])
     .refine((date) => date !== undefined, {
@@ -78,26 +78,39 @@ export function ApplyLeaveDialog({
   onOpenChange,
 }: ApplyLeaveDialogProps) {
   const queryClient = useQueryClient()
+  const { auth } = useAuthStore()
+  const userId = auth.user?.id
 
-  const { data: leaveTypes = [] } = useQuery({
-    queryKey: ['LeaveType'],
+  // Get all available leave balances (categories)
+  const { data: leaveBalanceCategories = [] } = useQuery({
+    queryKey: ['LeaveBalanceCategories'],
     queryFn: async () => {
-      const res = await http.get('/LeaveType')
+      const res = await http.get('/LeaveBalance')
       return res?.data || []
     },
   })
 
-  const { data: users = [] } = useQuery({
-    queryKey: ['Users'],
+  // Get current user's leave balances
+  const { data: leaveBalanceResponse } = useQuery({
+    queryKey: ['UserLeaveBalance', userId],
     queryFn: async () => {
-      const res = await http.get('/Users')
-      return res?.data || []
+      if (!userId) {
+        throw new Error('User ID is required')
+      }
+      const res = await http.get(`/Leave/balance?userId=${userId}`)
+      // Response format: { userId, balances: [...] }
+      return res?.data || {}
     },
+    enabled: !!userId, // Only run query if userId exists
   })
+  
+  const userLeaveBalances = leaveBalanceResponse?.balances || leaveBalanceResponse?.Balances || []
 
   const form = useForm<LeaveForm>({
     resolver: zodResolver(formSchema),
-    defaultValues: {      userId: '',      leaveTypeId: '',
+    defaultValues: {
+      userId: '',
+      leaveBalanceId: '',
       startDate: undefined,
       endDate: undefined,
       reason: '',
@@ -107,6 +120,12 @@ export function ApplyLeaveDialog({
 
   const startDate = form.watch('startDate')
   const endDate = form.watch('endDate')
+  const selectedLeaveBalanceId = form.watch('leaveBalanceId')
+
+  // Get available balance for selected leave balance
+  const selectedBalance = userLeaveBalances.find(
+    (bal: any) => bal.leaveBalanceId === parseInt(selectedLeaveBalanceId || '0', 10)
+  )
 
   useEffect(() => {
     if (startDate && endDate) {
@@ -117,18 +136,17 @@ export function ApplyLeaveDialog({
 
   const mutation = useMutation({
     mutationFn: async (data: {
-      userId: number
-      leaveTypeId: number
+      leaveBalanceId: number
       startDate: string
       endDate: string
-      days: number
       reason: string
       description?: string
     }) => {
-      return await http.post('/Leave', data)
+      return await http.post('/Leave/apply', data)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['Leave'] })
+      queryClient.invalidateQueries({ queryKey: ['LeaveBalance'] })
       toast.success('Leave request submitted successfully')
       form.reset()
       onOpenChange(false)
@@ -145,12 +163,18 @@ export function ApplyLeaveDialog({
 
     const days = differenceInDays(values.endDate, values.startDate) + 1
 
+    // Check balance before submitting
+    if (selectedBalance && selectedBalance.availableDays < days) {
+      toast.error(
+        `Insufficient leave balance. Available: ${selectedBalance.availableDays} days, Requested: ${days} days`
+      )
+      return
+    }
+
     mutation.mutate({
-      userId: parseInt(values.userId, 10),
-      leaveTypeId: parseInt(values.leaveTypeId, 10),
+      leaveBalanceId: parseInt(values.leaveBalanceId, 10),
       startDate: format(values.startDate, 'yyyy-MM-dd'),
       endDate: format(values.endDate, 'yyyy-MM-dd'),
-      days,
       reason: values.reason,
       description: values.description,
     })
@@ -183,61 +207,43 @@ export function ApplyLeaveDialog({
           >
             <FormField
               control={form.control}
-              name='userId'
+              name='leaveBalanceId'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Employee *</FormLabel>
+                  <FormLabel>Leave Balance *</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     value={field.value}
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder='Select employee' />
+                        <SelectValue placeholder='Select leave balance' />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {users.map((user: any) => (
-                        <SelectItem
-                          key={user.id}
-                          value={user.id.toString()}
-                        >
-                          {user.name}
-                        </SelectItem>
-                      ))}
+                      {leaveBalanceCategories.map((leaveBalance: any) => {
+                        const userBalance = userLeaveBalances.find(
+                          (bal: any) => bal.leaveBalanceId === leaveBalance.id
+                        )
+                        const availableDays = userBalance?.availableDays ?? 0
+                        return (
+                          <SelectItem
+                            key={leaveBalance.id}
+                            value={leaveBalance.id.toString()}
+                            disabled={availableDays <= 0}
+                          >
+                            {leaveBalance.name} {availableDays > 0 && `(${availableDays} days available)`}
+                          </SelectItem>
+                        )
+                      })}
                     </SelectContent>
                   </Select>
                   <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name='leaveTypeId'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Leave Type *</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    value={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder='Select leave type' />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {leaveTypes.map((leaveType: any) => (
-                        <SelectItem
-                          key={leaveType.id}
-                          value={leaveType.id.toString()}
-                        >
-                          {leaveType.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
+                  {selectedBalance && (
+                    <p className='text-sm text-muted-foreground'>
+                      Available balance: <strong>{selectedBalance.availableDays}</strong> days
+                    </p>
+                  )}
                 </FormItem>
               )}
             />
@@ -317,8 +323,23 @@ export function ApplyLeaveDialog({
               )}
             />
             {startDate && endDate && (
-              <div className='text-sm text-muted-foreground'>
-                Total days: {differenceInDays(endDate, startDate) + 1}
+              <div className='text-sm space-y-1'>
+                <div className='text-muted-foreground'>
+                  Total days: <strong>{differenceInDays(endDate, startDate) + 1}</strong>
+                </div>
+                {selectedBalance && (
+                  <div
+                    className={
+                      selectedBalance.availableDays >= differenceInDays(endDate, startDate) + 1
+                        ? 'text-green-600'
+                        : 'text-red-600'
+                    }
+                  >
+                    {selectedBalance.availableDays >= differenceInDays(endDate, startDate) + 1
+                      ? '✓ Sufficient balance available'
+                      : '✗ Insufficient balance'}
+                  </div>
+                )}
               </div>
             )}
             <FormField

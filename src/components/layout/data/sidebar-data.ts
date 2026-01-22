@@ -95,7 +95,7 @@ const baseSidebarData: SidebarData = {
           roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
           items: [
             {
-              title: 'Leave Types',
+              title: 'Leave Balance',
               url: '/leave/leave-type',
               roles: [USER_ROLES.ADMIN],
             },

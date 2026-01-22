@@ -3,19 +3,19 @@ import { DataTableColumnHeader } from '@/components/reused/table/data-table-colu
 import { Button } from '@/components/ui/button'
 import { Pencil, Trash2 } from 'lucide-react'
 
-export type LeaveType = {
+export type LeaveBalance = {
   id: number
   userId: number
+  userName?: string
   name: string
   description: string
   days: number
-  maxDays: number | null
 }
 
 export const useColumns = (
-  onEdit: (leaveType: LeaveType) => void,
+  onEdit: (leaveBalance: LeaveBalance) => void,
   onDelete: (id: number) => void
-): ColumnDef<LeaveType>[] => {
+): ColumnDef<LeaveBalance>[] => {
   return [
     {
       accessorKey: 'id',
@@ -39,6 +39,19 @@ export const useColumns = (
         <div className='flex space-x-2'>
           <span className='truncate font-medium'>
             {row.getValue('name')}
+          </span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'userName',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title='User Name' />
+      ),
+      cell: ({ row }) => (
+        <div className='flex space-x-2'>
+          <span className='truncate font-medium'>
+            {row.getValue('userName') || '-'}
           </span>
         </div>
       ),

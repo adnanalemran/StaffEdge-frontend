@@ -15,37 +15,37 @@ import { AlertTriangle } from 'lucide-react'
 type DeleteDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  leaveTypeId: number | null
-  leaveTypeName?: string
+  leaveBalanceId: number | null
+  leaveBalanceName?: string
 }
 
 export function DeleteDialog({
   open,
   onOpenChange,
-  leaveTypeId,
-  leaveTypeName,
+  leaveBalanceId,
+  leaveBalanceName,
 }: DeleteDialogProps) {
   const queryClient = useQueryClient()
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      return await http.delete(`/LeaveType/${id}`)
+      return await http.delete(`/LeaveBalance/${id}`)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['LeaveType'] })
-      toast.success('Leave type deleted successfully')
+      queryClient.invalidateQueries({ queryKey: ['LeaveBalance'] })
+      toast.success('Leave balance deleted successfully')
       onOpenChange(false)
     },
     onError: (error: any) => {
       toast.error(
-        error.response?.data?.message || error.message || 'Failed to delete leave type'
+        error.response?.data?.message || error.message || 'Failed to delete leave balance'
       )
     },
   })
 
   const handleDelete = () => {
-    if (leaveTypeId) {
-      deleteMutation.mutate(leaveTypeId)
+    if (leaveBalanceId) {
+      deleteMutation.mutate(leaveBalanceId)
     }
   }
 
@@ -55,11 +55,11 @@ export function DeleteDialog({
         <DialogHeader>
           <DialogTitle className='flex items-center gap-2 text-destructive'>
             <AlertTriangle className='h-5 w-5' />
-            Delete Leave Type
+            Delete Leave Balance
           </DialogTitle>
           <DialogDescription>
             Are you sure you want to delete{' '}
-            <strong>{leaveTypeName || 'this leave type'}</strong>? This action
+            <strong>{leaveBalanceName || 'this leave balance'}</strong>? This action
             cannot be undone.
           </DialogDescription>
         </DialogHeader>

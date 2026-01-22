@@ -27,7 +27,7 @@ import { XCircle } from 'lucide-react'
 import { useEffect } from 'react'
 
 const formSchema = z.object({
-  denialReason: z.string().min(1, 'Denial reason is required.'),
+  rejectionReason: z.string().min(1, 'Rejection reason is required.'),
 })
 
 type DenyForm = z.infer<typeof formSchema>
@@ -48,7 +48,7 @@ export function DenyDialog({
   const form = useForm<DenyForm>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      denialReason: '',
+      rejectionReason: '',
     },
   })
 
@@ -59,9 +59,9 @@ export function DenyDialog({
   }, [open, form])
 
   const denyMutation = useMutation({
-    mutationFn: async (data: { id: number; denialReason: string }) => {
-      return await http.put(`/Leave/${data.id}/deny`, {
-        denialReason: data.denialReason,
+    mutationFn: async (data: { id: number; rejectionReason: string }) => {
+      return await http.post(`/Leave/${data.id}/reject`, {
+        rejectionReason: data.rejectionReason,
       })
     },
     onSuccess: () => {
@@ -81,7 +81,7 @@ export function DenyDialog({
     if (leaveId) {
       denyMutation.mutate({
         id: leaveId,
-        denialReason: values.denialReason,
+        rejectionReason: values.rejectionReason,
       })
     }
   }
@@ -107,13 +107,13 @@ export function DenyDialog({
           >
             <FormField
               control={form.control}
-              name='denialReason'
+              name='rejectionReason'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reason for Denial *</FormLabel>
+                  <FormLabel>Reason for Rejection *</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder='Enter the reason for denying this leave request...'
+                      placeholder='Enter the reason for rejecting this leave request...'
                       {...field}
                       rows={4}
                     />

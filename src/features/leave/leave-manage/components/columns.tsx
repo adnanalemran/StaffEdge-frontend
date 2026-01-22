@@ -10,8 +10,8 @@ export type LeaveRequest = {
   id: number
   employeeId: number
   employeeName: string
-  leaveTypeId: number
-  leaveTypeName: string
+  leaveBalanceId: number
+  leaveBalanceName: string
   startDate: string
   endDate: string
   days: number
@@ -42,14 +42,14 @@ export const useColumns = (
       ),
     },
     {
-      accessorKey: 'leaveTypeName',
+      accessorKey: 'leaveBalanceName',
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title='Leave Type' />
+        <DataTableColumnHeader column={column} title='Leave Balance' />
       ),
       cell: ({ row }) => (
         <div className='flex space-x-2'>
           <span className='truncate font-medium'>
-            {row.getValue('leaveTypeName')}
+            {row.getValue('leaveBalanceName')}
           </span>
         </div>
       ),

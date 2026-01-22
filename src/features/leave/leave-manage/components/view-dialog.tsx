@@ -48,8 +48,8 @@ export function ViewDialog({
               <p className='text-sm font-semibold'>{leave.employeeName}</p>
             </div>
             <div>
-              <p className='text-sm font-medium text-muted-foreground'>Leave Type</p>
-              <p className='text-sm font-semibold'>{leave.leaveTypeName}</p>
+              <p className='text-sm font-medium text-muted-foreground'>Leave Balance</p>
+              <p className='text-sm font-semibold'>{leave.leaveBalanceName}</p>
             </div>
             <div>
               <p className='text-sm font-medium text-muted-foreground'>Start Date</p>

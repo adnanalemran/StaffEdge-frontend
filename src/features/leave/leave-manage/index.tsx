@@ -15,6 +15,7 @@ import { ApplyLeaveDialog } from './components/apply-leave-dialog'
 import { ApproveDialog } from './components/approve-dialog'
 import { DenyDialog } from './components/deny-dialog'
 import { ViewDialog } from './components/view-dialog'
+import { LeaveBalanceCard } from './components/leave-balance-card'
 
 function LeaveManage() {
   const [isApplyDialogOpen, setIsApplyDialogOpen] = useState(false)
@@ -31,18 +32,18 @@ function LeaveManage() {
       // Map the API response to match our LeaveRequest type
       return res?.data?.map((leave: any) => ({
         id: leave.id,
-        employeeId: leave.employeeId || leave.userId,
-        employeeName: leave.employeeName || `${leave.employee?.firstName || ''} ${leave.employee?.lastName || ''}`.trim() || 'Unknown',
-        leaveTypeId: leave.leaveTypeId,
-        leaveTypeName: leave.leaveTypeName || leave.leaveType?.name || 'Unknown',
+        employeeId: leave.employeeId,
+        employeeName: leave.employeeName || leave.employee?.name || 'Unknown',
+        leaveBalanceId: leave.leaveBalanceId,
+        leaveBalanceName: leave.leaveBalanceName || 'Unknown',
         startDate: leave.startDate,
         endDate: leave.endDate,
-        days: leave.days || leave.totalDays || 0,
-        status: leave.status || 'Pending',
+        days: leave.numberOfDays || 0,
+        status: leave.statusName || leave.status || 'Pending',
         reason: leave.reason || '',
         description: leave.description,
-        appliedDate: leave.appliedDate || leave.createdAt,
-        denialReason: leave.denialReason,
+        appliedDate: leave.createdAt,
+        denialReason: leave.rejectionReason,
       })) || []
     },
   })
@@ -86,6 +87,8 @@ function LeaveManage() {
             <span>Apply for Leave</span> <Plus size={18} />
           </Button>
         </div>
+
+        <LeaveBalanceCard />
 
         {isLoading ? (
           <div className='flex flex-1 items-center justify-center rounded-lg border'>

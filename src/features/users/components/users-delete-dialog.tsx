@@ -68,7 +68,7 @@ export function UsersDeleteDialog({
       return
     }
 
-    // Reset department error when attempting deletion
+    // Reset errors when attempting deletion
     setDepartmentsError(null)
     deleteMutation.mutate(currentRow.id)
   }

@@ -27,7 +27,7 @@ export function ApproveDialog({
 
   const approveMutation = useMutation({
     mutationFn: async (id: number) => {
-      return await http.put(`/Leave/${id}/approve`)
+      return await http.post(`/Leave/${id}/approve`, {})
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['Leave'] })
