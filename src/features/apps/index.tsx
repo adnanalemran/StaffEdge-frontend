@@ -300,9 +300,9 @@ export function Apps() {
             </div>
           </div>
         ) : (
-          <ul className='faded-bottom no-scrollbar grid gap-4 overflow-auto pt-4 pb-16 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
+          <ul className='faded-bottom no-scrollbar grid gap-6 overflow-auto pt-4 pb-16 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'>
             {filteredBookmarks.map((bookmark) => (
-              <li key={bookmark.id}>
+              <li key={bookmark.id} className='h-full'>
                 <BookmarkCard
                   bookmark={bookmark}
                   onEdit={handleEdit}
