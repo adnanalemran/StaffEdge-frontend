@@ -2,7 +2,6 @@ import {
   LayoutDashboard,
   ListTodo,
   HelpCircle,
-  Bell,
   Package,
   Palette,
   Settings,
@@ -19,6 +18,8 @@ import {
   UserSearch,
   Megaphone,
   Sparkles,
+  FileSpreadsheet,
+  Code,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
@@ -152,6 +153,18 @@ const baseSidebarData: SidebarData = {
           roles: [USER_ROLES.ADMIN],
         },
         {
+          title: 'Data Import/Export',
+          url: '/worksheet-import-export',
+          icon: FileSpreadsheet,
+          roles: [USER_ROLES.ADMIN],
+        },
+        {
+          title: 'API Integration',
+          url: '/api-integration',
+          icon: Code,
+          roles: [USER_ROLES.ADMIN],
+        },
+        {
           title: 'Setup',
           icon: Cog,
           roles: [USER_ROLES.ADMIN],
@@ -205,12 +218,6 @@ const baseSidebarData: SidebarData = {
               title: 'Appearance',
               url: '/settings/appearance',
               icon: Palette,
-              roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
-            },
-            {
-              title: 'Notifications',
-              url: '/settings/notifications',
-              icon: Bell,
               roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
             }
           ],

@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import {
   BadgeCheck,
-  Bell,
   ChevronsUpDown,
   LogOut,
 } from 'lucide-react'
@@ -81,13 +80,6 @@ export function NavUser({ user }: NavUserProps) {
                   <Link to='/settings'>
                     <BadgeCheck />
                     Account
-                  </Link>
-                </DropdownMenuItem>
-                
-                <DropdownMenuItem asChild>
-                  <Link to='/settings/notifications'>
-                    <Bell />
-                    Notifications
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuGroup>

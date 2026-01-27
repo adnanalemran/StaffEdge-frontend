@@ -27,6 +27,7 @@ import { Route as ClerkAuthenticatedRouteRouteImport } from './routes/clerk/_aut
 import { Route as ClerkauthRouteRouteImport } from './routes/clerk/(auth)/route'
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
 import { Route as AuthenticatedWorksheetIndexRouteImport } from './routes/_authenticated/worksheet/index'
+import { Route as AuthenticatedWorksheetImportExportIndexRouteImport } from './routes/_authenticated/worksheet-import-export/index'
 import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
 import { Route as AuthenticatedTasksIndexRouteImport } from './routes/_authenticated/tasks/index'
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
@@ -39,6 +40,7 @@ import { Route as AuthenticatedDepartmentsIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedChatsIndexRouteImport } from './routes/_authenticated/chats/index'
 import { Route as AuthenticatedAttendanceIndexRouteImport } from './routes/_authenticated/attendance/index'
 import { Route as AuthenticatedAppsIndexRouteImport } from './routes/_authenticated/apps/index'
+import { Route as AuthenticatedApiIntegrationIndexRouteImport } from './routes/_authenticated/api-integration/index'
 import { Route as AuthenticatedAnnouncementsIndexRouteImport } from './routes/_authenticated/announcements/index'
 import { Route as AuthenticatedAiAssistantIndexRouteImport } from './routes/_authenticated/ai-assistant/index'
 import { Route as ClerkAuthenticatedUserManagementRouteImport } from './routes/clerk/_authenticated/user-management'
@@ -46,7 +48,6 @@ import { Route as ClerkauthSignUpRouteImport } from './routes/clerk/(auth)/sign-
 import { Route as ClerkauthSignInRouteImport } from './routes/clerk/(auth)/sign-in'
 import { Route as AuthenticatedUsersIdRouteImport } from './routes/_authenticated/users/$id'
 import { Route as AuthenticatedSettingsSecurityRouteImport } from './routes/_authenticated/settings/security'
-import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings/notifications'
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
 import { Route as AuthenticatedSetupWorkdayIndexRouteImport } from './routes/_authenticated/setup/workday/index'
@@ -143,6 +144,12 @@ const AuthenticatedWorksheetIndexRoute =
     path: '/worksheet/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedWorksheetImportExportIndexRoute =
+  AuthenticatedWorksheetImportExportIndexRouteImport.update({
+    id: '/worksheet-import-export/',
+    path: '/worksheet-import-export/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedUsersIndexRoute = AuthenticatedUsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
@@ -210,6 +217,12 @@ const AuthenticatedAppsIndexRoute = AuthenticatedAppsIndexRouteImport.update({
   path: '/apps/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedApiIntegrationIndexRoute =
+  AuthenticatedApiIntegrationIndexRouteImport.update({
+    id: '/api-integration/',
+    path: '/api-integration/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAnnouncementsIndexRoute =
   AuthenticatedAnnouncementsIndexRouteImport.update({
     id: '/announcements/',
@@ -247,12 +260,6 @@ const AuthenticatedSettingsSecurityRoute =
   AuthenticatedSettingsSecurityRouteImport.update({
     id: '/security',
     path: '/security',
-    getParentRoute: () => AuthenticatedSettingsRouteRoute,
-  } as any)
-const AuthenticatedSettingsNotificationsRoute =
-  AuthenticatedSettingsNotificationsRouteImport.update({
-    id: '/notifications',
-    path: '/notifications',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
   } as any)
 const AuthenticatedSettingsAppearanceRoute =
@@ -309,7 +316,6 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
-  '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/users/$id': typeof AuthenticatedUsersIdRoute
   '/clerk/sign-in': typeof ClerkauthSignInRoute
@@ -317,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/clerk/user-management': typeof ClerkAuthenticatedUserManagementRoute
   '/ai-assistant': typeof AuthenticatedAiAssistantIndexRoute
   '/announcements': typeof AuthenticatedAnnouncementsIndexRoute
+  '/api-integration': typeof AuthenticatedApiIntegrationIndexRoute
   '/apps': typeof AuthenticatedAppsIndexRoute
   '/attendance': typeof AuthenticatedAttendanceIndexRoute
   '/chats': typeof AuthenticatedChatsIndexRoute
@@ -329,6 +336,7 @@ export interface FileRoutesByFullPath {
   '/settings/': typeof AuthenticatedSettingsIndexRoute
   '/tasks': typeof AuthenticatedTasksIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
+  '/worksheet-import-export': typeof AuthenticatedWorksheetImportExportIndexRoute
   '/worksheet': typeof AuthenticatedWorksheetIndexRoute
   '/leave/leave-manage': typeof AuthenticatedLeaveLeaveManageIndexRoute
   '/leave/leave-type': typeof AuthenticatedLeaveLeaveTypeIndexRoute
@@ -351,7 +359,6 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
-  '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/users/$id': typeof AuthenticatedUsersIdRoute
   '/clerk/sign-in': typeof ClerkauthSignInRoute
@@ -359,6 +366,7 @@ export interface FileRoutesByTo {
   '/clerk/user-management': typeof ClerkAuthenticatedUserManagementRoute
   '/ai-assistant': typeof AuthenticatedAiAssistantIndexRoute
   '/announcements': typeof AuthenticatedAnnouncementsIndexRoute
+  '/api-integration': typeof AuthenticatedApiIntegrationIndexRoute
   '/apps': typeof AuthenticatedAppsIndexRoute
   '/attendance': typeof AuthenticatedAttendanceIndexRoute
   '/chats': typeof AuthenticatedChatsIndexRoute
@@ -371,6 +379,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsIndexRoute
   '/tasks': typeof AuthenticatedTasksIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
+  '/worksheet-import-export': typeof AuthenticatedWorksheetImportExportIndexRoute
   '/worksheet': typeof AuthenticatedWorksheetIndexRoute
   '/leave/leave-manage': typeof AuthenticatedLeaveLeaveManageIndexRoute
   '/leave/leave-type': typeof AuthenticatedLeaveLeaveTypeIndexRoute
@@ -398,7 +407,6 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
-  '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/settings/security': typeof AuthenticatedSettingsSecurityRoute
   '/_authenticated/users/$id': typeof AuthenticatedUsersIdRoute
   '/clerk/(auth)/sign-in': typeof ClerkauthSignInRoute
@@ -406,6 +414,7 @@ export interface FileRoutesById {
   '/clerk/_authenticated/user-management': typeof ClerkAuthenticatedUserManagementRoute
   '/_authenticated/ai-assistant/': typeof AuthenticatedAiAssistantIndexRoute
   '/_authenticated/announcements/': typeof AuthenticatedAnnouncementsIndexRoute
+  '/_authenticated/api-integration/': typeof AuthenticatedApiIntegrationIndexRoute
   '/_authenticated/apps/': typeof AuthenticatedAppsIndexRoute
   '/_authenticated/attendance/': typeof AuthenticatedAttendanceIndexRoute
   '/_authenticated/chats/': typeof AuthenticatedChatsIndexRoute
@@ -418,6 +427,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
   '/_authenticated/tasks/': typeof AuthenticatedTasksIndexRoute
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
+  '/_authenticated/worksheet-import-export/': typeof AuthenticatedWorksheetImportExportIndexRoute
   '/_authenticated/worksheet/': typeof AuthenticatedWorksheetIndexRoute
   '/_authenticated/leave/leave-manage/': typeof AuthenticatedLeaveLeaveManageIndexRoute
   '/_authenticated/leave/leave-type/': typeof AuthenticatedLeaveLeaveTypeIndexRoute
@@ -443,7 +453,6 @@ export interface FileRouteTypes {
     | '/'
     | '/errors/$error'
     | '/settings/appearance'
-    | '/settings/notifications'
     | '/settings/security'
     | '/users/$id'
     | '/clerk/sign-in'
@@ -451,6 +460,7 @@ export interface FileRouteTypes {
     | '/clerk/user-management'
     | '/ai-assistant'
     | '/announcements'
+    | '/api-integration'
     | '/apps'
     | '/attendance'
     | '/chats'
@@ -463,6 +473,7 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/tasks'
     | '/users'
+    | '/worksheet-import-export'
     | '/worksheet'
     | '/leave/leave-manage'
     | '/leave/leave-type'
@@ -485,7 +496,6 @@ export interface FileRouteTypes {
     | '/'
     | '/errors/$error'
     | '/settings/appearance'
-    | '/settings/notifications'
     | '/settings/security'
     | '/users/$id'
     | '/clerk/sign-in'
@@ -493,6 +503,7 @@ export interface FileRouteTypes {
     | '/clerk/user-management'
     | '/ai-assistant'
     | '/announcements'
+    | '/api-integration'
     | '/apps'
     | '/attendance'
     | '/chats'
@@ -505,6 +516,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tasks'
     | '/users'
+    | '/worksheet-import-export'
     | '/worksheet'
     | '/leave/leave-manage'
     | '/leave/leave-type'
@@ -531,7 +543,6 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/errors/$error'
     | '/_authenticated/settings/appearance'
-    | '/_authenticated/settings/notifications'
     | '/_authenticated/settings/security'
     | '/_authenticated/users/$id'
     | '/clerk/(auth)/sign-in'
@@ -539,6 +550,7 @@ export interface FileRouteTypes {
     | '/clerk/_authenticated/user-management'
     | '/_authenticated/ai-assistant/'
     | '/_authenticated/announcements/'
+    | '/_authenticated/api-integration/'
     | '/_authenticated/apps/'
     | '/_authenticated/attendance/'
     | '/_authenticated/chats/'
@@ -551,6 +563,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/'
     | '/_authenticated/tasks/'
     | '/_authenticated/users/'
+    | '/_authenticated/worksheet-import-export/'
     | '/_authenticated/worksheet/'
     | '/_authenticated/leave/leave-manage/'
     | '/_authenticated/leave/leave-type/'
@@ -702,6 +715,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorksheetIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/worksheet-import-export/': {
+      id: '/_authenticated/worksheet-import-export/'
+      path: '/worksheet-import-export'
+      fullPath: '/worksheet-import-export'
+      preLoaderRoute: typeof AuthenticatedWorksheetImportExportIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/users/': {
       id: '/_authenticated/users/'
       path: '/users'
@@ -786,6 +806,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/api-integration/': {
+      id: '/_authenticated/api-integration/'
+      path: '/api-integration'
+      fullPath: '/api-integration'
+      preLoaderRoute: typeof AuthenticatedApiIntegrationIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/announcements/': {
       id: '/_authenticated/announcements/'
       path: '/announcements'
@@ -835,13 +862,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsSecurityRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
     }
-    '/_authenticated/settings/notifications': {
-      id: '/_authenticated/settings/notifications'
-      path: '/notifications'
-      fullPath: '/settings/notifications'
-      preLoaderRoute: typeof AuthenticatedSettingsNotificationsRouteImport
-      parentRoute: typeof AuthenticatedSettingsRouteRoute
-    }
     '/_authenticated/settings/appearance': {
       id: '/_authenticated/settings/appearance'
       path: '/appearance'
@@ -889,7 +909,6 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedSettingsRouteRouteChildren {
   AuthenticatedSettingsAppearanceRoute: typeof AuthenticatedSettingsAppearanceRoute
-  AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedSettingsSecurityRoute: typeof AuthenticatedSettingsSecurityRoute
   AuthenticatedSettingsIndexRoute: typeof AuthenticatedSettingsIndexRoute
 }
@@ -897,8 +916,6 @@ interface AuthenticatedSettingsRouteRouteChildren {
 const AuthenticatedSettingsRouteRouteChildren: AuthenticatedSettingsRouteRouteChildren =
   {
     AuthenticatedSettingsAppearanceRoute: AuthenticatedSettingsAppearanceRoute,
-    AuthenticatedSettingsNotificationsRoute:
-      AuthenticatedSettingsNotificationsRoute,
     AuthenticatedSettingsSecurityRoute: AuthenticatedSettingsSecurityRoute,
     AuthenticatedSettingsIndexRoute: AuthenticatedSettingsIndexRoute,
   }
@@ -915,6 +932,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUsersIdRoute: typeof AuthenticatedUsersIdRoute
   AuthenticatedAiAssistantIndexRoute: typeof AuthenticatedAiAssistantIndexRoute
   AuthenticatedAnnouncementsIndexRoute: typeof AuthenticatedAnnouncementsIndexRoute
+  AuthenticatedApiIntegrationIndexRoute: typeof AuthenticatedApiIntegrationIndexRoute
   AuthenticatedAppsIndexRoute: typeof AuthenticatedAppsIndexRoute
   AuthenticatedAttendanceIndexRoute: typeof AuthenticatedAttendanceIndexRoute
   AuthenticatedChatsIndexRoute: typeof AuthenticatedChatsIndexRoute
@@ -926,6 +944,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReportsIndexRoute: typeof AuthenticatedReportsIndexRoute
   AuthenticatedTasksIndexRoute: typeof AuthenticatedTasksIndexRoute
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
+  AuthenticatedWorksheetImportExportIndexRoute: typeof AuthenticatedWorksheetImportExportIndexRoute
   AuthenticatedWorksheetIndexRoute: typeof AuthenticatedWorksheetIndexRoute
   AuthenticatedLeaveLeaveManageIndexRoute: typeof AuthenticatedLeaveLeaveManageIndexRoute
   AuthenticatedLeaveLeaveTypeIndexRoute: typeof AuthenticatedLeaveLeaveTypeIndexRoute
@@ -940,6 +959,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedUsersIdRoute: AuthenticatedUsersIdRoute,
   AuthenticatedAiAssistantIndexRoute: AuthenticatedAiAssistantIndexRoute,
   AuthenticatedAnnouncementsIndexRoute: AuthenticatedAnnouncementsIndexRoute,
+  AuthenticatedApiIntegrationIndexRoute: AuthenticatedApiIntegrationIndexRoute,
   AuthenticatedAppsIndexRoute: AuthenticatedAppsIndexRoute,
   AuthenticatedAttendanceIndexRoute: AuthenticatedAttendanceIndexRoute,
   AuthenticatedChatsIndexRoute: AuthenticatedChatsIndexRoute,
@@ -952,6 +972,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReportsIndexRoute: AuthenticatedReportsIndexRoute,
   AuthenticatedTasksIndexRoute: AuthenticatedTasksIndexRoute,
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
+  AuthenticatedWorksheetImportExportIndexRoute:
+    AuthenticatedWorksheetImportExportIndexRoute,
   AuthenticatedWorksheetIndexRoute: AuthenticatedWorksheetIndexRoute,
   AuthenticatedLeaveLeaveManageIndexRoute:
     AuthenticatedLeaveLeaveManageIndexRoute,
