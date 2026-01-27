@@ -10,6 +10,7 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import http from '@/utils/BaseURL'
 import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth-store'
 import { AlertTriangle } from 'lucide-react'
 
 type DeleteDialogProps = {
@@ -26,13 +27,16 @@ export function DeleteDialog({
   bookmarkTitle,
 }: DeleteDialogProps) {
   const queryClient = useQueryClient()
+  const { user } = useAuthStore((state) => state.auth)
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
       return await http.delete(`/Bookmark/${id}`)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['Bookmark'] })
+      if (user?.id) {
+        queryClient.invalidateQueries({ queryKey: ['Bookmark', user.id] })
+      }
       toast.success('Bookmark deleted successfully')
       onOpenChange(false)
     },

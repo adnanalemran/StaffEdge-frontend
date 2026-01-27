@@ -25,6 +25,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import http from '@/utils/BaseURL'
 import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth-store'
 import { Bookmark } from '../types'
 import { useEffect } from 'react'
 
@@ -50,6 +51,7 @@ export function BookmarkDialog({
   bookmark,
 }: BookmarkDialogProps) {
   const queryClient = useQueryClient()
+  const { user } = useAuthStore((state) => state.auth)
   const isEdit = !!bookmark
 
   const form = useForm<BookmarkForm>({
@@ -85,10 +87,17 @@ export function BookmarkDialog({
 
   const createMutation = useMutation({
     mutationFn: async (data: BookmarkForm) => {
-      return await http.post('/Bookmark', data)
+      if (!user?.id) throw new Error('User not found')
+      const payload = {
+        ...data,
+        userId: user.id,
+      }
+      return await http.post('/Bookmark', payload)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['Bookmark'] })
+      if (user?.id) {
+        queryClient.invalidateQueries({ queryKey: ['Bookmark', user.id] })
+      }
       toast.success('Bookmark added successfully')
       form.reset()
       onOpenChange(false)
@@ -103,10 +112,18 @@ export function BookmarkDialog({
   const updateMutation = useMutation({
     mutationFn: async (data: BookmarkForm) => {
       if (!bookmark?.id) throw new Error('Bookmark ID is required')
-      return await http.put(`/Bookmark/${bookmark.id}`, data)
+      if (!user?.id) throw new Error('User not found')
+      const payload = {
+        ...bookmark,
+        ...data,
+        userId: user.id,
+      }
+      return await http.put(`/Bookmark/${bookmark.id}`, payload)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['Bookmark'] })
+      if (user?.id) {
+        queryClient.invalidateQueries({ queryKey: ['Bookmark', user.id] })
+      }
       toast.success('Bookmark updated successfully')
       form.reset()
       onOpenChange(false)

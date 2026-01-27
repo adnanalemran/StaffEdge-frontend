@@ -20,6 +20,7 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { useQuery } from '@tanstack/react-query'
 import http from '@/utils/BaseURL'
 import { Loader2 } from 'lucide-react'
+import { useAuthStore } from '@/stores/auth-store'
 import { Bookmark, BookmarkSortOption } from './types'
 import { BookmarkCard } from './components/bookmark-card'
 import { BookmarkDialog } from './components/bookmark-dialog'
@@ -51,12 +52,17 @@ export function Apps() {
   const [deleteBookmarkId, setDeleteBookmarkId] = useState<number | null>(null)
   const [deleteBookmarkTitle, setDeleteBookmarkTitle] = useState<string>('')
 
+  // Get current user ID
+  const { user } = useAuthStore((state) => state.auth)
+  const userId = user?.id
+
   // Fetch bookmarks
   const { data: bookmarks = [], isLoading } = useQuery({
-    queryKey: ['Bookmark'],
+    queryKey: ['Bookmark', userId],
     queryFn: async () => {
+      if (!userId) return []
       try {
-        const res = await http.get('/Bookmark')
+        const res = await http.get(`/Bookmark/user/${userId}`)
         return res?.data || []
       } catch (error: any) {
         if (error.response?.status === 404) {
@@ -65,6 +71,7 @@ export function Apps() {
         throw error
       }
     },
+    enabled: !!userId,
   })
 
   const buildSearchParams = (
