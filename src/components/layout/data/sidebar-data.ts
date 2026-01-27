@@ -84,6 +84,12 @@ const baseSidebarData: SidebarData = {
       title: 'Time & Attendance',
       items: [
         {
+          title: 'Attendance',
+          url: '/attendance',
+          icon: Clock,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+        {
           title: 'Work Sheet',
           url: '/worksheet',
           icon: Clock,

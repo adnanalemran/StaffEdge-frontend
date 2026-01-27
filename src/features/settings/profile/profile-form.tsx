@@ -158,8 +158,6 @@ export function ProfileForm() {
   })
 
   const onSubmit = (values: ProfileFormValues) => {
-
-    console.log("hello");
     updateMutation.mutate(values)
   }
 

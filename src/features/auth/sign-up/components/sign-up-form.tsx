@@ -50,8 +50,11 @@ export function SignUpForm({
 
   function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
+    // TODO: Implement sign-up API call
     // eslint-disable-next-line no-console
-    console.log(data)
+    if (import.meta.env.DEV) {
+      console.log('Sign-up data:', data)
+    }
 
     setTimeout(() => {
       setIsLoading(false)
