@@ -40,7 +40,9 @@ export function DataTableRowActions<TData>({ row }: DataTableRowActionsProps<TDa
       setDeleteModalOpen(false);
     },
     onError: (error) => {
-      console.error('Delete failed', error);
+      if (import.meta.env.DEV) {
+        console.error('Delete failed', error);
+      }
     //   toast({
     //     title: 'Error',
     //     description: 'Failed to delete service.',

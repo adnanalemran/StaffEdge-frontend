@@ -252,7 +252,9 @@ export function Reports() {
       doc.save(fileName)
       toast.success('Report exported successfully as PDF')
     } catch (error: any) {
-      console.error('Error generating PDF:', error)
+      if (import.meta.env.DEV) {
+        console.error('Error generating PDF:', error)
+      }
       toast.error('Failed to generate PDF report')
     }
   }

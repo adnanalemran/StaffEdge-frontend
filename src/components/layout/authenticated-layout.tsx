@@ -41,7 +41,9 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
         }
         setUser(fetchedUser)
       } catch (error) {
-        console.error('Failed to fetch current user', error)
+        if (import.meta.env.DEV) {
+          console.error('Failed to fetch current user', error)
+        }
       }
     }
 

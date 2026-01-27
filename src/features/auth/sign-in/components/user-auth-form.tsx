@@ -71,7 +71,9 @@ export function UserAuthForm({
       const targetPath = redirectTo || '/'
       navigate({ to: targetPath, replace: true })
     } catch (error) {
-      console.error('Error:', error)
+      if (import.meta.env.DEV) {
+        console.error('Error:', error)
+      }
     } finally {
       setIsLoading(false)
     }

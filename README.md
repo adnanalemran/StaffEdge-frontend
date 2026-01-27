@@ -1,117 +1,245 @@
-# StaffEdge - Staff Management System
+# StaffEdge Frontend
 
-Staff Management System built with modern web technologies. Built with responsiveness and accessibility in mind.
+A modern, responsive staff management system frontend built with React, TypeScript, and TanStack Router.
 
-![alt text](public/images/staffedge.png)
+## 🚀 Features
 
-StaffEdge is a comprehensive staff management system designed to help organizations manage their workforce efficiently. The application includes features for user management, leave management, holiday tracking, worksheet management, and more.
+### Core Functionality
+- **User Management** - Complete user CRUD operations with role-based access control
+- **Leave Management** - Apply, approve, reject, and track leave requests
+- **Attendance Tracking** - Clock in/out with location tracking
+- **WorkSheet Management** - Track daily work tasks and hours
+- **Task Management** - Create, assign, and track tasks
+- **Performance Reviews** - Employee performance evaluation system
+- **Announcements** - Company-wide announcements and notifications
+- **Reports & Analytics** - Comprehensive reporting with data visualization
+- **AI Assistant** - Data analysis and insights from database
+- **API Integration** - Third-party data integration with CSV import/export
 
-> StaffEdge provides a complete solution for managing staff-related operations in your organization.
+### UI/UX Features
+- 🌓 **Light/Dark Mode** - Automatic theme switching
+- 📱 **Fully Responsive** - Mobile-first design
+- ♿ **Accessible** - WCAG compliant components
+- 🔍 **Global Search** - Command palette for quick navigation
+- 🎨 **Modern UI** - Built with Shadcn UI and TailwindCSS
+- 🌐 **RTL Support** - Right-to-left language support
 
-## Features
+## 🛠️ Tech Stack
 
-- Light/dark mode
-- Responsive
-- Accessible
-- With built-in Sidebar component
-- Global search command
-- 10+ pages
-- Extra custom components
-- RTL support
+### Core
+- **React 19.2** - UI library
+- **TypeScript 5.9** - Type safety
+- **Vite 7.1** - Build tool and dev server
+- **TanStack Router 1.132** - Type-safe routing
+- **TanStack Query 5.90** - Server state management
+- **Zustand 5.0** - Client state management
 
-<details>
-<summary>Customized Components (click to expand)</summary>
+### UI Components
+- **Shadcn UI** - Accessible component library
+- **Radix UI** - Unstyled, accessible primitives
+- **TailwindCSS 4.1** - Utility-first CSS
+- **Lucide Icons** - Icon library
+- **Recharts 3.2** - Data visualization
 
-This project uses Shadcn UI components, but some have been slightly modified for better RTL (Right-to-Left) support and other improvements. These customized components differ from the original Shadcn UI versions.
+### Forms & Validation
+- **React Hook Form 7.64** - Form management
+- **Zod 4.1** - Schema validation
+- **@hookform/resolvers** - Form validation integration
 
-If you want to update components using the Shadcn CLI (e.g., `npx shadcn@latest add <component>`), it's generally safe for non-customized components. For the listed customized ones, you may need to manually merge changes to preserve the project's modifications and avoid overwriting RTL support or other updates.
+### Additional Libraries
+- **Axios** - HTTP client
+- **date-fns 4.1** - Date utilities
+- **jsPDF 3.0** - PDF generation
+- **Sonner** - Toast notifications
+- **React Table** - Data tables
 
-> If you don't require RTL support, you can safely update the 'RTL Updated Components' via the Shadcn CLI, as these changes are primarily for RTL compatibility. The 'Modified Components' may have other customizations to consider.
+## 📦 Installation
 
-### Modified Components
+### Prerequisites
+- Node.js 18+ and npm/pnpm/yarn
+- Backend API running (see backend README)
 
-- scroll-area
-- sonner
-- separator
+### Setup
 
-### RTL Updated Components
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd StaffEdge-frontend
+   ```
 
-- alert-dialog
-- calendar
-- command
-- dialog
-- dropdown-menu
-- select
-- table
-- sheet
-- sidebar
-- switch
+2. **Install dependencies**
+   ```bash
+   npm install
+   # or
+   pnpm install
+   # or
+   yarn install
+   ```
 
-**Notes:**
+3. **Configure environment variables**
+   
+   Create a `.env` file in the root directory:
+   ```env
+   VITE_API_BASE_URL=http://localhost:5063
+   ```
 
-- **Modified Components**: These have general updates, potentially including RTL adjustments.
-- **RTL Updated Components**: These have specific changes for RTL language support (e.g., layout, positioning).
-- For implementation details, check the source files in `src/components/ui/`.
-- All other Shadcn UI components in the project are standard and can be safely updated via the CLI.
+   For production, create `.env.production`:
+   ```env
+   VITE_API_BASE_URL=https://your-api-domain.com
+   ```
 
-</details>
+4. **Start development server**
+   ```bash
+   npm run dev
+   # or
+   pnpm dev
+   ```
 
-## Tech Stack
+   The application will be available at `http://localhost:5173`
 
-**UI:** [ShadcnUI](https://ui.shadcn.com) (TailwindCSS + RadixUI)
+## 🏗️ Project Structure
 
-**Build Tool:** [Vite](https://vitejs.dev/)
-
-**Routing:** [TanStack Router](https://tanstack.com/router/latest)
-
-**Type Checking:** [TypeScript](https://www.typescriptlang.org/)
-
-**Linting/Formatting:** [ESLint](https://eslint.org/) & [Prettier](https://prettier.io/)
-
-**Icons:** [Lucide Icons](https://lucide.dev/icons/), [Tabler Icons](https://tabler.io/icons) (Brand icons only)
-
-**Auth (partial):** [Clerk](https://go.clerk.com/GttUAaK)
-
-## Run Locally
-
-Clone the project
-
-```bash
-  git clone https://github.com/your-org/staffedge-frontend.git
+```
+src/
+├── components/          # Reusable UI components
+│   ├── ui/            # Shadcn UI components
+│   ├── layout/        # Layout components (Header, Sidebar, etc.)
+│   └── reused/        # Shared components
+├── features/           # Feature modules
+│   ├── auth/          # Authentication
+│   ├── dashboard/     # Dashboard
+│   ├── users/         # User management
+│   ├── leave/         # Leave management
+│   ├── attendance/    # Attendance tracking
+│   ├── worksheet/     # WorkSheet management
+│   ├── tasks/         # Task management
+│   ├── ai-assistant/  # AI analysis
+│   └── ...
+├── routes/            # TanStack Router routes
+├── stores/            # Zustand state stores
+├── lib/               # Utility functions
+├── hooks/             # Custom React hooks
+└── utils/             # Helper utilities
 ```
 
-Go to the project directory
+## 📜 Available Scripts
 
-```bash
-  cd staffedge-frontend
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run preview` - Preview production build
+- `npm run lint` - Run ESLint
+- `npm run format` - Format code with Prettier
+- `npm run format:check` - Check code formatting
+- `npm run knip` - Find unused code
+
+## 🔐 Authentication
+
+The application uses JWT-based authentication. Users must:
+1. Sign in with email and password
+2. Receive JWT token from backend
+3. Token is stored in Zustand store and localStorage
+4. Token is included in all API requests via Axios interceptors
+
+## 🎨 Theming
+
+The application supports light and dark themes:
+- Theme preference is stored in localStorage
+- Automatic system theme detection
+- Theme toggle available in header
+
+## 📱 Responsive Design
+
+- **Mobile**: < 768px
+- **Tablet**: 768px - 1024px
+- **Desktop**: > 1024px
+
+## 🔧 Configuration
+
+### API Configuration
+
+Update `src/utils/BaseURL.ts` or use environment variables:
+
+```typescript
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5063'
 ```
 
-Install dependencies
+### Routing
 
-```bash
-  pnpm install
-```
+Routes are defined in `src/routes/` using TanStack Router file-based routing.
 
-Start the server
+### State Management
 
-```bash
-  pnpm run dev
-```
+- **Server State**: TanStack Query for API data
+- **Client State**: Zustand for UI state (auth, theme, etc.)
 
-## Sponsoring this project ❤️
+## 🚢 Building for Production
 
-If you find this project helpful or use this in your own work, consider [sponsoring me](https://github.com/sponsors/satnaing) to support development and maintenance. You can [buy me a coffee](https://buymeacoffee.com/satnaing) as well. Don't worry, every penny helps. Thank you! 🙏
+1. **Build the application**
+   ```bash
+   npm run build
+   ```
 
-For questions or sponsorship inquiries, feel free to reach out at [satnaingdev@gmail.com](mailto:satnaingdev@gmail.com).
+2. **Output**
+   - Production build will be in `dist/` directory
+   - Static files ready for deployment
 
-### Current Sponsor
+3. **Deploy**
+   - Deploy `dist/` folder to static hosting:
+     - Azure Static Web Apps
+     - Netlify
+     - Vercel
+     - AWS S3 + CloudFront
+     - Any static file server
 
-- [Clerk](https://go.clerk.com/GttUAaK) - authentication and user management for the modern web
+## 🧪 Testing
 
-## Author
+Currently, the project doesn't include automated tests. Consider adding:
+- Unit tests with Vitest
+- Component tests with React Testing Library
+- E2E tests with Playwright or Cypress
 
-Crafted with 🤍 by [@satnaing](https://github.com/satnaing)
+## 🐛 Troubleshooting
 
-## License
+### Build Errors
+- Ensure all dependencies are installed: `npm install`
+- Clear node_modules and reinstall if issues persist
+- Check TypeScript errors: `npm run build`
 
-Licensed under the [MIT License](https://choosealicense.com/licenses/mit/)
+### API Connection Issues
+- Verify backend is running
+- Check `VITE_API_BASE_URL` in `.env`
+- Check CORS configuration in backend
+
+### Routing Issues
+- Clear browser cache
+- Check route definitions in `src/routes/`
+- Verify TanStack Router is properly configured
+
+## 📝 Code Style
+
+- **ESLint** - Code linting
+- **Prettier** - Code formatting
+- **TypeScript** - Strict type checking
+- Follow React best practices
+- Use functional components with hooks
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run linting and formatting
+5. Submit a pull request
+
+## 📄 License
+
+Licensed under the MIT License
+
+## 👥 Authors
+
+StaffEdge Development Team
+
+## 🔗 Related
+
+- [Backend README](../StaffEdge-server/README.md)
+- [Deployment Checklist](../DEPLOYMENT_CHECKLIST.md)

@@ -1,4 +1,4 @@
-import { Code, Copy, Check, Key, Globe, FileJson, Send, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Copy, Check, Key, Globe, FileJson, Send, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -176,7 +176,7 @@ Console.WriteLine(result);`
   }
 }`
 
-  const CodeBlock = ({ code, language, id }: { code: string; language: string; id: string }) => (
+  const CodeBlock = ({ code, id }: { code: string; language?: string; id: string }) => (
     <div className='relative'>
       <div className='absolute top-2 right-2'>
         <Button
