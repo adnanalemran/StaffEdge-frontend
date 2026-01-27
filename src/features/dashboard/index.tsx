@@ -12,6 +12,13 @@ import { MonthlyHolidays } from './components/monthly-holidays'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { WorkingHoursChart } from './components/working-hours-chart'
 import { EmployeeStatus } from './components/employee-status'
+import { LeaveStatusChart } from './components/leave-status-chart'
+import { EmployeeDistributionChart } from './components/employee-distribution-chart'
+import { MonthlyLeaveTrends } from './components/monthly-leave-trends'
+import { WorksheetSummary } from './components/worksheet-summary'
+import { WorksheetLocationChart } from './components/worksheet-location-chart'
+import { WorksheetEmployeeHours } from './components/worksheet-employee-hours'
+import { Users, Calendar, Clock, TrendingUp, AlertCircle, CheckCircle2, XCircle } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { format } from 'date-fns'
 import { useEffect, useState } from 'react'
@@ -195,52 +202,112 @@ export function Dashboard() {
           <div className='space-y-6'>
             {/* Admin Summary Cards */}
             {isAdmin && dashboardData && (
-              <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
-                <Card>
-                  <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-                    <CardTitle className='text-sm font-medium'>Total Employees</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className='text-2xl font-bold'>{dashboardData.totalEmployees}</div>
-                    <p className='text-xs text-muted-foreground'>
-                      {dashboardData.activeEmployees} active
-                    </p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-                    <CardTitle className='text-sm font-medium'>Total Leaves</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className='text-2xl font-bold'>{dashboardData.totalLeaves}</div>
-                    <p className='text-xs text-muted-foreground'>
-                      {dashboardData.pendingLeaves} pending approval
-                    </p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-                    <CardTitle className='text-sm font-medium'>Approved Leaves</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className='text-2xl font-bold'>{dashboardData.approvedLeaves}</div>
-                    <p className='text-xs text-muted-foreground'>
-                      {dashboardData.upcomingLeaves} upcoming
-                    </p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-                    <CardTitle className='text-sm font-medium'>Rejected Leaves</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className='text-2xl font-bold'>{dashboardData.rejectedLeaves}</div>
-                    <p className='text-xs text-muted-foreground'>
-                      Total rejected requests
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
+              <>
+                <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
+                  <Card>
+                    <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+                      <CardTitle className='text-sm font-medium'>Total Employees</CardTitle>
+                      <Users className='h-4 w-4 text-muted-foreground' />
+                    </CardHeader>
+                    <CardContent>
+                      <div className='text-2xl font-bold'>{dashboardData.totalEmployees}</div>
+                      <p className='text-xs text-muted-foreground'>
+                        {dashboardData.activeEmployees} active, {dashboardData.inactiveEmployees} inactive
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+                      <CardTitle className='text-sm font-medium'>Total Leaves</CardTitle>
+                      <Calendar className='h-4 w-4 text-muted-foreground' />
+                    </CardHeader>
+                    <CardContent>
+                      <div className='text-2xl font-bold'>{dashboardData.totalLeaves}</div>
+                      <p className='text-xs text-muted-foreground'>
+                        {dashboardData.pendingLeaves} pending approval
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+                      <CardTitle className='text-sm font-medium'>Approved Leaves</CardTitle>
+                      <CheckCircle2 className='h-4 w-4 text-green-600' />
+                    </CardHeader>
+                    <CardContent>
+                      <div className='text-2xl font-bold'>{dashboardData.approvedLeaves}</div>
+                      <p className='text-xs text-muted-foreground'>
+                        {dashboardData.upcomingLeaves} upcoming
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+                      <CardTitle className='text-sm font-medium'>Rejected Leaves</CardTitle>
+                      <XCircle className='h-4 w-4 text-red-600' />
+                    </CardHeader>
+                    <CardContent>
+                      <div className='text-2xl font-bold'>{dashboardData.rejectedLeaves}</div>
+                      <p className='text-xs text-muted-foreground'>
+                        Total rejected requests
+                      </p>
+                    </CardContent>
+                  </Card>
+                </div>
+                
+                {/* Additional Admin Stats */}
+                <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
+                  <Card>
+                    <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+                      <CardTitle className='text-sm font-medium'>Active Employees</CardTitle>
+                      <TrendingUp className='h-4 w-4 text-green-600' />
+                    </CardHeader>
+                    <CardContent>
+                      <div className='text-2xl font-bold'>{dashboardData.activeEmployees}</div>
+                      <p className='text-xs text-muted-foreground'>
+                        {dashboardData.totalEmployees > 0 
+                          ? `${Math.round((dashboardData.activeEmployees / dashboardData.totalEmployees) * 100)}% of total`
+                          : '0% of total'}
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+                      <CardTitle className='text-sm font-medium'>Pending Leaves</CardTitle>
+                      <AlertCircle className='h-4 w-4 text-yellow-600' />
+                    </CardHeader>
+                    <CardContent>
+                      <div className='text-2xl font-bold'>{dashboardData.pendingLeaves}</div>
+                      <p className='text-xs text-muted-foreground'>
+                        Requires immediate attention
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+                      <CardTitle className='text-sm font-medium'>Upcoming Leaves</CardTitle>
+                      <Clock className='h-4 w-4 text-blue-600' />
+                    </CardHeader>
+                    <CardContent>
+                      <div className='text-2xl font-bold'>{dashboardData.upcomingLeaves}</div>
+                      <p className='text-xs text-muted-foreground'>
+                        Approved future leaves
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
+                      <CardTitle className='text-sm font-medium'>Inactive Employees</CardTitle>
+                      <Users className='h-4 w-4 text-muted-foreground' />
+                    </CardHeader>
+                    <CardContent>
+                      <div className='text-2xl font-bold'>{dashboardData.inactiveEmployees}</div>
+                      <p className='text-xs text-muted-foreground'>
+                        Currently inactive
+                      </p>
+                    </CardContent>
+                  </Card>
+                </div>
+              </>
             )}
 
             {/* Working Hours Statistics - Only for employees */}
@@ -255,73 +322,165 @@ export function Dashboard() {
             )}
 
             {/* Main Content Grid */}
-            <div className='grid gap-6 lg:grid-cols-7'>
-              {/* Working Hours Chart - Only for employees */}
-              {!isAdmin && (
+            {isAdmin ? (
+              <>
+                {/* Admin Charts Grid */}
+                <div className='grid gap-6 lg:grid-cols-2'>
+                  <LeaveStatusChart
+                    pendingLeaves={dashboardData?.pendingLeaves || 0}
+                    approvedLeaves={dashboardData?.approvedLeaves || 0}
+                    rejectedLeaves={dashboardData?.rejectedLeaves || 0}
+                  />
+                  <MonthlyLeaveTrends />
+                </div>
+                
+                <EmployeeDistributionChart
+                  employeeSummaries={dashboardData?.employeeSummaries}
+                />
+
+                {/* Work Sheet Summary Section */}
+                <div className='space-y-4'>
+                  <div>
+                    <h2 className='text-xl font-semibold tracking-tight mb-2'>Work Sheet Summary</h2>
+                    <p className='text-sm text-muted-foreground'>
+                      Overview of employee work records and hours
+                    </p>
+                  </div>
+                  
+                  <WorksheetSummary workRecords={workRecords} />
+                  
+                  <div className='grid gap-6 lg:grid-cols-2'>
+                    <WorksheetLocationChart workRecords={workRecords} />
+                    <WorksheetEmployeeHours workRecords={workRecords} />
+                  </div>
+                </div>
+                
+                {/* Admin Content Grid */}
+                <div className='grid gap-6 lg:grid-cols-3'>
+                  <div className='lg:col-span-2 space-y-4'>
+                    {/* Employee Summaries Table */}
+                    {dashboardData?.employeeSummaries && dashboardData.employeeSummaries.length > 0 && (
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className='text-lg'>All Employees Summary</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className='space-y-2'>
+                            {dashboardData.employeeSummaries.map((emp) => (
+                              <div
+                                key={emp.userId}
+                                className='flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors'
+                              >
+                                <div className='flex-1'>
+                                  <p className='text-sm font-medium'>{emp.name}</p>
+                                  <p className='text-xs text-muted-foreground'>
+                                    {emp.email} • {emp.department || 'No Department'}
+                                  </p>
+                                </div>
+                                <div className='flex items-center gap-4 text-right'>
+                                  <div>
+                                    <p className='text-xs text-muted-foreground'>Status</p>
+                                    <p className={`text-sm font-semibold ${emp.isActive ? 'text-green-600' : 'text-red-600'}`}>
+                                      {emp.isActive ? 'Active' : 'Inactive'}
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <p className='text-xs text-muted-foreground'>Leaves</p>
+                                    <div className='flex items-center gap-2'>
+                                      <span className='text-sm font-semibold text-yellow-600'>
+                                        {emp.pendingLeaves} pending
+                                      </span>
+                                      <span className='text-sm text-muted-foreground'>•</span>
+                                      <span className='text-sm font-semibold text-green-600'>
+                                        {emp.approvedLeaves} approved
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
+                  </div>
+                  
+                  <div className='space-y-4'>
+                    <MonthlyHolidays holidays={holidays} />
+                    
+                    {filteredAnnouncements.length > 0 && (
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className='text-sm'>
+                            Latest Announcements
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className='space-y-3'>
+                          {filteredAnnouncements.map((a) => (
+                            <div key={a.id} className='space-y-1'>
+                              <div className='flex items-center justify-between gap-2'>
+                                <span className='text-sm font-medium truncate'>
+                                  {a.title}
+                                </span>
+                                {a.priority && (
+                                  <span className='rounded bg-primary/10 px-1.5 text-[10px] uppercase tracking-wide text-primary'>
+                                    {a.priority}
+                                  </span>
+                                )}
+                              </div>
+                              <p className='line-clamp-2 text-xs text-muted-foreground'>
+                                {a.content}
+                              </p>
+                            </div>
+                          ))}
+                        </CardContent>
+                      </Card>
+                    )}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className='grid gap-6 lg:grid-cols-7'>
+                {/* Working Hours Chart - Only for employees */}
                 <div className='lg:col-span-4'>
                   <WorkingHoursChart workRecords={workRecords} />
                 </div>
-              )}
 
-              {/* Right column: Holidays + Announcements */}
-              <div className={`space-y-4 ${isAdmin ? 'lg:col-span-7' : 'lg:col-span-3'}`}>
-                <MonthlyHolidays holidays={holidays} />
+                {/* Right column: Holidays + Announcements */}
+                <div className='lg:col-span-3 space-y-4'>
+                  <MonthlyHolidays holidays={holidays} />
 
-                {filteredAnnouncements.length > 0 && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className='text-sm'>
-                        Latest Announcements
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className='space-y-3'>
-                      {filteredAnnouncements.map((a) => (
-                        <div key={a.id} className='space-y-1'>
-                          <div className='flex items-center justify-between gap-2'>
-                            <span className='text-sm font-medium truncate'>
-                              {a.title}
-                            </span>
-                            {a.priority && (
-                              <span className='rounded bg-primary/10 px-1.5 text-[10px] uppercase tracking-wide text-primary'>
-                                {a.priority}
+                  {filteredAnnouncements.length > 0 && (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className='text-sm'>
+                          Latest Announcements
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className='space-y-3'>
+                        {filteredAnnouncements.map((a) => (
+                          <div key={a.id} className='space-y-1'>
+                            <div className='flex items-center justify-between gap-2'>
+                              <span className='text-sm font-medium truncate'>
+                                {a.title}
                               </span>
-                            )}
-                          </div>
-                          <p className='line-clamp-2 text-xs text-muted-foreground'>
-                            {a.content}
-                          </p>
-                        </div>
-                      ))}
-                    </CardContent>
-                  </Card>
-                )}
-
-                {/* Admin: Employee Summaries */}
-                {isAdmin && dashboardData?.employeeSummaries && dashboardData.employeeSummaries.length > 0 && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className='text-sm'>Employee Summary</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className='space-y-2'>
-                        {dashboardData.employeeSummaries.slice(0, 5).map((emp) => (
-                          <div key={emp.userId} className='flex items-center justify-between rounded-lg border p-2'>
-                            <div className='flex-1'>
-                              <p className='text-sm font-medium'>{emp.name}</p>
-                              <p className='text-xs text-muted-foreground'>{emp.department || 'No Department'}</p>
+                              {a.priority && (
+                                <span className='rounded bg-primary/10 px-1.5 text-[10px] uppercase tracking-wide text-primary'>
+                                  {a.priority}
+                                </span>
+                              )}
                             </div>
-                            <div className='text-right'>
-                              <p className='text-sm font-semibold'>{emp.pendingLeaves} pending</p>
-                              <p className='text-xs text-muted-foreground'>{emp.approvedLeaves} approved</p>
-                            </div>
+                            <p className='line-clamp-2 text-xs text-muted-foreground'>
+                              {a.content}
+                            </p>
                           </div>
                         ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
       </Main>
