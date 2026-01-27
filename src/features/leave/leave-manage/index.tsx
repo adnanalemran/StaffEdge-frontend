@@ -14,13 +14,20 @@ import { useColumns, LeaveRequest } from './components/columns'
 import { ApplyLeaveDialog } from './components/apply-leave-dialog'
 import { ApproveDialog } from './components/approve-dialog'
 import { DenyDialog } from './components/deny-dialog'
+import { CancelDialog } from './components/cancel-dialog'
 import { ViewDialog } from './components/view-dialog'
 import { LeaveBalanceCard } from './components/leave-balance-card'
+import { useAuthStore } from '@/stores/auth-store'
 
 function LeaveManage() {
+  const { auth } = useAuthStore()
+  const userRole = auth.user?.userRole ?? 0
+  const userId = auth.user?.id
+
   const [isApplyDialogOpen, setIsApplyDialogOpen] = useState(false)
   const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false)
   const [isDenyDialogOpen, setIsDenyDialogOpen] = useState(false)
+  const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false)
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false)
   const [selectedLeaveId, setSelectedLeaveId] = useState<number | null>(null)
   const [selectedLeave, setSelectedLeave] = useState<LeaveRequest | null>(null)
@@ -58,12 +65,17 @@ function LeaveManage() {
     setIsDenyDialogOpen(true)
   }
 
+  const handleCancel = (id: number) => {
+    setSelectedLeaveId(id)
+    setIsCancelDialogOpen(true)
+  }
+
   const handleView = (leave: LeaveRequest) => {
     setSelectedLeave(leave)
     setIsViewDialogOpen(true)
   }
 
-  const columns = useColumns(handleApprove, handleDeny, handleView)
+  const columns = useColumns(handleApprove, handleDeny, handleCancel, handleView, userRole, userId)
 
   return (
     <div>
@@ -114,6 +126,12 @@ function LeaveManage() {
         <DenyDialog
           open={isDenyDialogOpen}
           onOpenChange={setIsDenyDialogOpen}
+          leaveId={selectedLeaveId}
+        />
+
+        <CancelDialog
+          open={isCancelDialogOpen}
+          onOpenChange={setIsCancelDialogOpen}
           leaveId={selectedLeaveId}
         />
 

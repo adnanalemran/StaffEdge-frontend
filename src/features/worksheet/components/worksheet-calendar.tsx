@@ -47,6 +47,7 @@ interface WorksheetCalendarProps {
   holidays: Holiday[]
   onAddRecord: (record: WorkRecord) => void
   onUpdateRecord: (record: WorkRecord) => void
+  isEmployeeView?: boolean
 }
 
 export function WorksheetCalendar({
@@ -56,6 +57,7 @@ export function WorksheetCalendar({
   holidays,
   onAddRecord,
   onUpdateRecord,
+  isEmployeeView,
 }: WorksheetCalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date())
   const [selectedCell, setSelectedCell] = useState<{
@@ -69,6 +71,28 @@ export function WorksheetCalendar({
   const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd })
 
   const monthName = format(currentDate, 'MMMM yyyy')
+  const primaryEmployeeId = employees[0]?.id
+
+  // Build a month grid (7 columns x 4-5 rows) with leading/trailing blanks
+  const calendarDays = useMemo(() => {
+    const days: (Date | null)[] = []
+    const firstDayOfWeek = getDay(monthStart) // 0 = Sunday
+
+    // Leading empty cells before the first day of the month
+    for (let i = 0; i < firstDayOfWeek; i++) {
+      days.push(null)
+    }
+
+    // Actual days of the month
+    daysInMonth.forEach((day) => days.push(day))
+
+    // Trailing empty cells to complete the last week
+    while (days.length % 7 !== 0) {
+      days.push(null)
+    }
+
+    return days
+  }, [monthStart, daysInMonth])
 
   // Calculate statistics for the current month
   const statistics = useMemo(() => {
@@ -445,138 +469,248 @@ export function WorksheetCalendar({
           >
             <ChevronRight className='h-4 w-4' />
           </Button>
+
+          <Button
+            variant='ghost'
+            size='sm'
+            onClick={() => setCurrentDate(new Date())}
+            className='ml-2 text-xs'
+          >
+            Today
+          </Button>
         </div>
 
         <div className='text-sm font-medium'>{monthName}</div>
       </div>
 
       {/* Calendar Grid */}
-      <div className='rounded-lg border overflow-hidden'>
-        <div className='overflow-x-auto'>
-          <div className='inline-block min-w-full'>
-            <table className='w-full border-collapse'>
-              <thead>
-                <tr className='bg-muted/50'>
-                  <th className='sticky left-0 z-10 min-w-[200px] border-r border-b bg-muted/50 p-2 text-left font-semibold'>
-                    Employee
-                  </th>
-                  {daysInMonth.map((day, index) => {
-                    const isWeekend = isWeekendDay(day)
-                    const isHolidayDate = isHoliday(day)
-                    const holidayName = getHolidayName(day)
-                    return (
-                      <th
-                        key={day.toISOString()}
-                        className={cn(
-                          'min-w-[120px] border-r border-b p-2 text-center text-xs font-semibold',
-                          index === daysInMonth.length - 1 && 'border-r-0',
-                          isWeekend && 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800',
-                          isHolidayDate && 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800'
-                        )}
-                        title={holidayName}
-                      >
-                        <div className='flex flex-col'>
-                          <span className='text-xs text-muted-foreground'>
-                            {format(day, 'EEE')}
-                          </span>
-                          <span className={cn(
-                            isWeekend && 'font-bold text-amber-700 dark:text-amber-400',
-                            isHolidayDate && 'font-bold text-red-700 dark:text-red-400'
-                          )}>
-                            {format(day, 'd')}
-                          </span>
-                          {isHolidayDate && holidayName && (
-                            <span className='text-[10px] text-red-600 dark:text-red-400 truncate' title={holidayName}>
-                              {holidayName}
-                            </span>
-                          )}
-                        </div>
-                      </th>
-                    )
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {employees.map((employee) => (
-                  <tr key={employee.id} className='hover:bg-muted/30'>
-                    <td className='sticky left-0 z-10 border-r border-b bg-background p-2 font-medium'>
-                      <div className='flex flex-col'>
-                        <span className='font-semibold'>
-                          {employee.firstName} {employee.lastName}
-                        </span>
-                        {employee.email && (
-                          <span className='text-xs text-muted-foreground'>
-                            {employee.email}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    {daysInMonth.map((day, dayIndex) => {
-                      const dateStr = format(day, 'yyyy-MM-dd')
-                      const record = getRecordForCell(employee.id, dateStr)
+      {isEmployeeView && primaryEmployeeId ? (
+        // Employee view: real month calendar (7 x 4-5) for a single employee
+        <div className='rounded-lg border p-4'>
+          <div className='grid grid-cols-7 gap-2 mb-2 text-center text-xs font-semibold text-muted-foreground'>
+            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+              <div key={d}>{d}</div>
+            ))}
+          </div>
+          <div className='grid grid-cols-7 gap-2'>
+            {calendarDays.map((day, index) => {
+              if (!day) {
+                return (
+                  <div
+                    key={`empty-${index}`}
+                    className='h-20 rounded-md border bg-muted/30'
+                  />
+                )
+              }
+
+              const dateStr = format(day, 'yyyy-MM-dd')
+              const record = getRecordForCell(primaryEmployeeId, dateStr)
+              const isWeekend = isWeekendDay(day)
+              const isHolidayDate = isHoliday(day)
+              const holidayName = getHolidayName(day)
+
+              return (
+                <button
+                  key={dateStr}
+                  type='button'
+                  onClick={() => handleCellClick(primaryEmployeeId, dateStr)}
+                  disabled={isHolidayDate}
+                  className={cn(
+                    'flex h-20 flex-col items-start justify-start rounded-md border p-1 text-left text-xs transition-colors',
+                    isWeekend && 'bg-amber-50 dark:bg-amber-950/20',
+                    isHolidayDate &&
+                      'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800 cursor-not-allowed opacity-80',
+                    record && 'border-primary bg-primary/10'
+                  )}
+                  title={
+                    isHolidayDate
+                      ? holidayName
+                      : record
+                      ? record.task
+                      : undefined
+                  }
+                >
+                  <div className='flex w-full items-center justify-between'>
+                    <span className='text-xs font-semibold'>
+                      {format(day, 'd')}
+                    </span>
+                    {record && (
+                      <span className='text-[10px] font-medium text-muted-foreground'>
+                        {record.workingHours}h
+                      </span>
+                    )}
+                  </div>
+                  {isHolidayDate && holidayName && (
+                    <span className='mt-1 line-clamp-2 text-[10px] text-red-600 dark:text-red-400'>
+                      {holidayName}
+                    </span>
+                  )}
+                  {record && (
+                    <span className='mt-1 line-clamp-2 text-[10px]'>
+                      {record.task}
+                    </span>
+                  )}
+                  {!record && !isHolidayDate && (
+                    <div className='mt-auto flex w-full items-center justify-center text-muted-foreground'>
+                      <Plus className='h-3 w-3' />
+                    </div>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ) : (
+        // Manager/admin view: employees vs days table
+        <div className='rounded-lg border overflow-hidden'>
+          <div className='overflow-x-auto'>
+            <div className='inline-block min-w-full'>
+              <table className='w-full border-collapse'>
+                <thead>
+                  <tr className='bg-muted/50'>
+                    <th className='sticky left-0 z-10 min-w-[200px] border-r border-b bg-muted/50 p-2 text-left font-semibold'>
+                      Employee
+                    </th>
+                    {daysInMonth.map((day, index) => {
                       const isWeekend = isWeekendDay(day)
                       const isHolidayDate = isHoliday(day)
                       const holidayName = getHolidayName(day)
-
                       return (
-                        <td
-                          key={`${employee.id}-${dateStr}`}
+                        <th
+                          key={day.toISOString()}
                           className={cn(
-                            'border-r border-b p-1 text-center align-top',
-                            dayIndex === daysInMonth.length - 1 && 'border-r-0',
-                            isWeekend && 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-200/50 dark:border-amber-800/50',
-                            isHolidayDate && 'bg-red-50/50 dark:bg-red-950/20 border-red-200/50 dark:border-red-800/50'
+                            'min-w-[120px] border-r border-b p-2 text-center text-xs font-semibold',
+                            index === daysInMonth.length - 1 && 'border-r-0',
+                            isWeekend &&
+                              'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800',
+                            isHolidayDate &&
+                              'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800'
                           )}
+                          title={holidayName}
                         >
-                          <button
-                            type='button'
-                            onClick={() => handleCellClick(employee.id, dateStr)}
-                            disabled={isHolidayDate}
-                            className={cn(
-                              'group relative h-full w-full min-h-[60px] rounded border-2 border-dashed border-transparent p-1 transition-colors',
-                              !isHolidayDate && 'hover:border-primary hover:bg-primary/5',
-                              record && 'border-solid border-primary/30 bg-primary/10',
-                              isWeekend && !record && !isHolidayDate && 'border-amber-300/50 dark:border-amber-700/50 bg-amber-100/30 dark:bg-amber-900/20',
-                              isHolidayDate && 'border-red-300/50 dark:border-red-700/50 bg-red-100/30 dark:bg-red-900/20 cursor-not-allowed opacity-60'
+                          <div className='flex flex-col'>
+                            <span className='text-xs text-muted-foreground'>
+                              {format(day, 'EEE')}
+                            </span>
+                            <span
+                              className={cn(
+                                isWeekend &&
+                                  'font-bold text-amber-700 dark:text-amber-400',
+                                isHolidayDate &&
+                                  'font-bold text-red-700 dark:text-red-400'
+                              )}
+                            >
+                              {format(day, 'd')}
+                            </span>
+                            {isHolidayDate && holidayName && (
+                              <span
+                                className='text-[10px] text-red-600 dark:text-red-400 truncate'
+                                title={holidayName}
+                              >
+                                {holidayName}
+                              </span>
                             )}
-                            title={isHolidayDate ? `Holiday: ${holidayName}` : undefined}
-                          >
-                            {isHolidayDate ? (
-                              <div className='flex flex-col items-center justify-center h-full text-center'>
-                                <span className='text-[10px] font-semibold text-red-700 dark:text-red-400 line-clamp-2'>
-                                  {holidayName || 'Holiday'}
-                                </span>
-                              </div>
-                            ) : record ? (
-                              <div className='flex flex-col gap-1 text-left'>
-                                <div className='text-xs font-medium line-clamp-1'>
-                                  {record.task}
-                                </div>
-                                <div className='flex items-center justify-between text-xs text-muted-foreground'>
-                                  <span>{record.workingHours}h</span>
-                                  <span className='rounded bg-primary/20 px-1 text-[10px]'>
-                                    {record.workLocation === 'office'
-                                      ? 'O'
-                                      : 'R'}
-                                  </span>
-                                </div>
-                              </div>
-                            ) : (
-                              <div className='flex h-full items-center justify-center opacity-0 transition-opacity group-hover:opacity-100'>
-                                <Plus className='h-4 w-4 text-muted-foreground' />
-                              </div>
-                            )}
-                          </button>
-                        </td>
+                          </div>
+                        </th>
                       )
                     })}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {employees.map((employee) => (
+                    <tr key={employee.id} className='hover:bg-muted/30'>
+                      <td className='sticky left-0 z-10 border-r border-b bg-background p-2 font-medium'>
+                        <div className='flex flex-col'>
+                          <span className='font-semibold'>
+                            {employee.firstName} {employee.lastName}
+                          </span>
+                          {employee.email && (
+                            <span className='text-xs text-muted-foreground'>
+                              {employee.email}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      {daysInMonth.map((day, dayIndex) => {
+                        const dateStr = format(day, 'yyyy-MM-dd')
+                        const record = getRecordForCell(employee.id, dateStr)
+                        const isWeekend = isWeekendDay(day)
+                        const isHolidayDate = isHoliday(day)
+                        const holidayName = getHolidayName(day)
+
+                        return (
+                          <td
+                            key={`${employee.id}-${dateStr}`}
+                            className={cn(
+                              'border-r border-b p-1 text-center align-top',
+                              dayIndex === daysInMonth.length - 1 &&
+                                'border-r-0',
+                              isWeekend &&
+                                'bg-amber-50/50 dark:bg-amber-950/20 border-amber-200/50 dark:border-amber-800/50',
+                              isHolidayDate &&
+                                'bg-red-50/50 dark:bg-red-950/20 border-red-200/50 dark:border-red-800/50'
+                            )}
+                          >
+                            <button
+                              type='button'
+                              onClick={() =>
+                                handleCellClick(employee.id, dateStr)
+                              }
+                              disabled={isHolidayDate}
+                              className={cn(
+                                'group relative h-full w-full min-h-[60px] rounded border-2 border-dashed border-transparent p-1 transition-colors',
+                                !isHolidayDate &&
+                                  'hover:border-primary hover:bg-primary/5',
+                                record &&
+                                  'border-solid border-primary/30 bg-primary/10',
+                                isWeekend &&
+                                  !record &&
+                                  !isHolidayDate &&
+                                  'border-amber-300/50 dark:border-amber-700/50 bg-amber-100/30 dark:bg-amber-900/20',
+                                isHolidayDate &&
+                                  'border-red-300/50 dark:border-red-700/50 bg-red-100/30 dark:bg-red-900/20 cursor-not-allowed opacity-60'
+                              )}
+                              title={
+                                isHolidayDate ? `Holiday: ${holidayName}` : undefined
+                              }
+                            >
+                              {isHolidayDate ? (
+                                <div className='flex h-full flex-col items-center justify-center text-center'>
+                                  <span className='text-[10px] font-semibold text-red-700 dark:text-red-400 line-clamp-2'>
+                                    {holidayName || 'Holiday'}
+                                  </span>
+                                </div>
+                              ) : record ? (
+                                <div className='flex flex-col gap-1 text-left'>
+                                  <div className='text-xs font-medium line-clamp-1'>
+                                    {record.task}
+                                  </div>
+                                  <div className='flex items-center justify-between text-xs text-muted-foreground'>
+                                    <span>{record.workingHours}h</span>
+                                    <span className='rounded bg-primary/20 px-1 text-[10px]'>
+                                      {record.workLocation === 'office'
+                                        ? 'O'
+                                        : 'R'}
+                                    </span>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className='flex h-full items-center justify-center opacity-0 transition-opacity group-hover:opacity-100'>
+                                  <Plus className='h-4 w-4 text-muted-foreground' />
+                                </div>
+                              )}
+                            </button>
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Work Record Dialog */}
       {selectedCell && (

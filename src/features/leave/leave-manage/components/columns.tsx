@@ -1,7 +1,7 @@
 import { ColumnDef } from '@tanstack/react-table'
 import { DataTableColumnHeader } from '@/components/reused/table/data-table-column-header'
 import { Button } from '@/components/ui/button'
-import { Check, X, Eye } from 'lucide-react'
+import { Check, X, Eye, XCircle } from 'lucide-react'
 import { format } from 'date-fns'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
@@ -25,7 +25,10 @@ export type LeaveRequest = {
 export const useColumns = (
   onApprove: (id: number) => void,
   onDeny: (id: number) => void,
-  onView: (leave: LeaveRequest) => void
+  onCancel: (id: number) => void,
+  onView: (leave: LeaveRequest) => void,
+  userRole: number,
+  userId: number | undefined
 ): ColumnDef<LeaveRequest>[] => {
   return [
     {
@@ -146,16 +149,21 @@ export const useColumns = (
       cell: ({ row }) => {
         const leave = row.original
         const isPending = leave.status === 'Pending'
+        const isAdmin = userRole === 1 // Role.Admin = 1
+        const isEmployee = userRole === 2 // Role.Employee = 2
+        const isOwnLeave = leave.employeeId === userId
 
         return (
           <div className='flex items-center gap-2'>
-            {isPending && (
+            {/* Admin: Show Approve/Deny for pending leaves */}
+            {isAdmin && isPending && (
               <>
                 <Button
                   variant='ghost'
                   size='sm'
                   onClick={() => onApprove(leave.id)}
                   className='text-green-600 hover:text-green-800'
+                  title='Approve'
                 >
                   <Check className='h-4 w-4' />
                 </Button>
@@ -164,15 +172,32 @@ export const useColumns = (
                   size='sm'
                   onClick={() => onDeny(leave.id)}
                   className='text-red-600 hover:text-red-800'
+                  title='Deny'
                 >
                   <X className='h-4 w-4' />
                 </Button>
               </>
             )}
+            
+            {/* Employee: Show Cancel for own pending leaves */}
+            {isEmployee && isPending && isOwnLeave && (
+              <Button
+                variant='ghost'
+                size='sm'
+                onClick={() => onCancel(leave.id)}
+                className='text-orange-600 hover:text-orange-800'
+                title='Cancel Request'
+              >
+                <XCircle className='h-4 w-4' />
+              </Button>
+            )}
+            
+            {/* View button for all */}
             <Button
               variant='ghost'
               size='sm'
               onClick={() => onView(leave)}
+              title='View Details'
             >
               <Eye className='h-4 w-4' />
             </Button>

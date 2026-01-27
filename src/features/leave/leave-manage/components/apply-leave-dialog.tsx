@@ -81,16 +81,7 @@ export function ApplyLeaveDialog({
   const { auth } = useAuthStore()
   const userId = auth.user?.id
 
-  // Get all available leave balances (categories)
-  const { data: leaveBalanceCategories = [] } = useQuery({
-    queryKey: ['LeaveBalanceCategories'],
-    queryFn: async () => {
-      const res = await http.get('/LeaveBalance')
-      return res?.data || []
-    },
-  })
-
-  // Get current user's leave balances
+  // Get current user's leave balances only (using balance API)
   const { data: leaveBalanceResponse } = useQuery({
     queryKey: ['UserLeaveBalance', userId],
     queryFn: async () => {
@@ -104,6 +95,7 @@ export function ApplyLeaveDialog({
     enabled: !!userId, // Only run query if userId exists
   })
   
+  // Only show balances that the user has
   const userLeaveBalances = leaveBalanceResponse?.balances || leaveBalanceResponse?.Balances || []
 
   const form = useForm<LeaveForm>({
@@ -123,9 +115,10 @@ export function ApplyLeaveDialog({
   const selectedLeaveBalanceId = form.watch('leaveBalanceId')
 
   // Get available balance for selected leave balance
-  const selectedBalance = userLeaveBalances.find(
-    (bal: any) => bal.leaveBalanceId === parseInt(selectedLeaveBalanceId || '0', 10)
-  )
+  const selectedBalance = userLeaveBalances.find((bal: any) => {
+    const balanceId = bal.leaveBalanceId || bal.LeaveBalanceId || bal.id
+    return balanceId === parseInt(selectedLeaveBalanceId || '0', 10)
+  })
 
   useEffect(() => {
     if (startDate && endDate) {
@@ -164,9 +157,10 @@ export function ApplyLeaveDialog({
     const days = differenceInDays(values.endDate, values.startDate) + 1
 
     // Check balance before submitting
-    if (selectedBalance && selectedBalance.availableDays < days) {
+    const availableDays = selectedBalance?.availableDays || selectedBalance?.AvailableDays || 0
+    if (selectedBalance && availableDays < days) {
       toast.error(
-        `Insufficient leave balance. Available: ${selectedBalance.availableDays} days, Requested: ${days} days`
+        `Insufficient leave balance. Available: ${availableDays} days, Requested: ${days} days`
       )
       return
     }
@@ -221,21 +215,26 @@ export function ApplyLeaveDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {leaveBalanceCategories.map((leaveBalance: any) => {
-                        const userBalance = userLeaveBalances.find(
-                          (bal: any) => bal.leaveBalanceId === leaveBalance.id
-                        )
-                        const availableDays = userBalance?.availableDays ?? 0
-                        return (
-                          <SelectItem
-                            key={leaveBalance.id}
-                            value={leaveBalance.id.toString()}
-                            disabled={availableDays <= 0}
-                          >
-                            {leaveBalance.name} {availableDays > 0 && `(${availableDays} days available)`}
-                          </SelectItem>
-                        )
-                      })}
+                      {userLeaveBalances.length === 0 ? (
+                        <SelectItem value="no-balance" disabled>
+                          No leave balances available
+                        </SelectItem>
+                      ) : (
+                        userLeaveBalances.map((balance: any) => {
+                          const availableDays = balance.availableDays || balance.AvailableDays || 0
+                          const balanceName = balance.leaveBalanceName || balance.LeaveBalanceName || 'Unknown'
+                          const balanceId = balance.leaveBalanceId || balance.LeaveBalanceId || balance.id
+                          return (
+                            <SelectItem
+                              key={balanceId}
+                              value={balanceId.toString()}
+                              disabled={availableDays <= 0}
+                            >
+                              {balanceName} {availableDays > 0 && `(${availableDays} days available)`}
+                            </SelectItem>
+                          )
+                        })
+                      )}
                     </SelectContent>
                   </Select>
                   <FormMessage />

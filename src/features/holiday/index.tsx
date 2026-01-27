@@ -11,9 +11,12 @@ import { DataTable } from '@/components/reused/table/data-table'
 import { useColumns } from './components/columns'
 import { useQuery } from '@tanstack/react-query'
 import http from '@/utils/BaseURL'
+import { useAuthStore } from '@/stores/auth-store'
 
 export function Holiday() {
-  const columns = useColumns()
+  const { auth } = useAuthStore()
+  const userRole = auth.user?.userRole
+  const columns = useColumns(userRole)
   const { data: holidays = [], isLoading } = useQuery({
     queryKey: ['Holiday'],
     queryFn: async () => {

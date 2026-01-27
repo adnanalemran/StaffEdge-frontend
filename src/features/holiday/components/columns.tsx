@@ -14,7 +14,7 @@ export type Holiday = {
   description: string
 }
 
-export const useColumns = (): ColumnDef<Holiday>[] => {
+export const useColumns = (userRole?: number): ColumnDef<Holiday>[] => {
   const queryClient = useQueryClient()
 
   const mutation = useMutation({
@@ -34,7 +34,10 @@ export const useColumns = (): ColumnDef<Holiday>[] => {
     mutation.mutate(id)
   }
 
-  return [
+  // Assuming Role.Employee = 2 based on existing usage
+  const isEmployee = userRole === 2
+
+  const baseColumns: ColumnDef<Holiday>[] = [
     {
       accessorKey: 'id',
       header: ({ column }) => (
@@ -101,16 +104,22 @@ export const useColumns = (): ColumnDef<Holiday>[] => {
         </span>
       ),
     },
-    {
+  ]
+
+  // Non-employees can toggle active status; employees see read-only data
+  if (!isEmployee) {
+    baseColumns.push({
       accessorKey: 'actions',
-      header: "Actions",
+      header: 'Actions',
       cell: ({ row }) => (
         <Switch
           checked={row.getValue('isActive')}
           onCheckedChange={() => handleToggle(row.getValue('id'))}
         />
       ),
-    },
-  ]
+    })
+  }
+
+  return baseColumns
 }
 
