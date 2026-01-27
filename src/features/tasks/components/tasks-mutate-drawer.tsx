@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { showSubmittedData } from '@/lib/show-submitted-data'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -24,6 +23,10 @@ import {
 } from '@/components/ui/sheet'
 import { SelectDropdown } from '@/components/select-dropdown'
 import { type Task } from '../data/schema'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import http from '@/utils/BaseURL'
+import { useAuthStore } from '@/stores/auth-store'
+import { toast } from 'sonner'
 
 type TaskMutateDrawerProps = {
   open: boolean
@@ -46,6 +49,9 @@ export function TasksMutateDrawer({
 }: TaskMutateDrawerProps) {
   const isUpdate = !!currentRow
 
+  const queryClient = useQueryClient()
+  const { user } = useAuthStore((state) => state.auth)
+
   const form = useForm<TaskForm>({
     resolver: zodResolver(formSchema),
     defaultValues: currentRow ?? {
@@ -56,11 +62,68 @@ export function TasksMutateDrawer({
     },
   })
 
+  const createMutation = useMutation({
+    mutationFn: async (data: TaskForm) => {
+      if (!user?.id) throw new Error('User not found')
+      const payload = {
+        title: data.title,
+        status: data.status,
+        label: data.label,
+        priority: data.priority,
+        userId: user.id,
+      }
+      const res = await http.post('/Tasks', payload)
+      return res.data
+    },
+    onSuccess: () => {
+      if (user?.id) {
+        queryClient.invalidateQueries({ queryKey: ['tasks', user.id] })
+      }
+      toast.success('Task created successfully')
+      onOpenChange(false)
+      form.reset()
+    },
+    onError: (error: any) => {
+      toast.error(
+        error.response?.data?.message || error.message || 'Failed to create task'
+      )
+    },
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: TaskForm) => {
+      if (!currentRow?.id) throw new Error('Task ID is missing')
+      const payload = {
+        ...currentRow,
+        title: data.title,
+        status: data.status,
+        label: data.label,
+        priority: data.priority,
+      }
+      const res = await http.put(`/Tasks/${currentRow.id}`, payload)
+      return res.data
+    },
+    onSuccess: () => {
+      if (user?.id) {
+        queryClient.invalidateQueries({ queryKey: ['tasks', user.id] })
+      }
+      toast.success('Task updated successfully')
+      onOpenChange(false)
+      form.reset()
+    },
+    onError: (error: any) => {
+      toast.error(
+        error.response?.data?.message || error.message || 'Failed to update task'
+      )
+    },
+  })
+
   const onSubmit = (data: TaskForm) => {
-    // do something with the form data
-    onOpenChange(false)
-    form.reset()
-    showSubmittedData(data)
+    if (isUpdate) {
+      updateMutation.mutate(data)
+    } else {
+      createMutation.mutate(data)
+    }
   }
 
   return (
@@ -202,8 +265,14 @@ export function TasksMutateDrawer({
           <SheetClose asChild>
             <Button variant='outline'>Close</Button>
           </SheetClose>
-          <Button form='tasks-form' type='submit'>
-            Save changes
+          <Button
+            form='tasks-form'
+            type='submit'
+            disabled={createMutation.isPending || updateMutation.isPending}
+          >
+            {createMutation.isPending || updateMutation.isPending
+              ? 'Saving...'
+              : 'Save changes'}
           </Button>
         </SheetFooter>
       </SheetContent>

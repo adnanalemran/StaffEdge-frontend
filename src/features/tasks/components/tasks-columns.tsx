@@ -5,6 +5,7 @@ import { DataTableColumnHeader } from '@/components/data-table'
 import { labels, priorities, statuses } from '../data/data'
 import { type Task } from '../data/schema'
 import { DataTableRowActions } from './data-table-row-actions'
+import { format } from 'date-fns'
 
 export const tasksColumns: ColumnDef<Task>[] = [
   {
@@ -39,6 +40,19 @@ export const tasksColumns: ColumnDef<Task>[] = [
     cell: ({ row }) => <div className='w-[80px]'>{row.getValue('id')}</div>,
     enableSorting: false,
     enableHiding: false,
+  },
+  {
+    accessorKey: 'createdAt',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Created' />
+    ),
+    cell: ({ row }) => {
+      const value = row.getValue('createdAt') as string | undefined
+      if (!value) return 'N/A'
+      const date = new Date(value)
+      if (Number.isNaN(date.getTime())) return value
+      return format(date, 'MMM dd, yyyy')
+    },
   },
   {
     accessorKey: 'title',

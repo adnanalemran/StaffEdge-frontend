@@ -1,13 +1,17 @@
 import { z } from 'zod'
 
-// We're keeping a simple non-relational schema here.
-// IRL, you will have a schema for your data models.
+// Backend task schema (per-user stored tasks)
 export const taskSchema = z.object({
-  id: z.string(),
+  id: z.number(),
   title: z.string(),
   status: z.string(),
   label: z.string(),
   priority: z.string(),
+  description: z.string().nullable().optional(),
+  dueDate: z.string().nullable().optional(),
+  userId: z.number(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().nullable().optional(),
 })
 
 export type Task = z.infer<typeof taskSchema>

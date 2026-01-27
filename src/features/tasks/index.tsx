@@ -8,9 +8,25 @@ import { TasksDialogs } from './components/tasks-dialogs'
 import { TasksPrimaryButtons } from './components/tasks-primary-buttons'
 import { TasksProvider } from './components/tasks-provider'
 import { TasksTable } from './components/tasks-table'
-import { tasks } from './data/tasks'
+import { useQuery } from '@tanstack/react-query'
+import http from '@/utils/BaseURL'
+import { useAuthStore } from '@/stores/auth-store'
+import type { Task } from './data/schema'
 
 export function Tasks() {
+  const { user } = useAuthStore((state) => state.auth)
+  const userId = user?.id
+
+  const { data: tasks = [], isLoading } = useQuery({
+    queryKey: ['tasks', userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      if (!userId) return []
+      const res = await http.get(`/Tasks/user/${userId}`)
+      return res?.data || []
+    },
+  })
+
   return (
     <TasksProvider>
       <Header fixed>
@@ -32,7 +48,7 @@ export function Tasks() {
           </div>
           <TasksPrimaryButtons />
         </div>
-        <TasksTable data={tasks} />
+        <TasksTable data={tasks as Task[]} />
       </Main>
 
       <TasksDialogs />

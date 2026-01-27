@@ -11,6 +11,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { type Announcement } from '../types'
+import { useAuthStore } from '@/stores/auth-store'
+import { USER_ROLES } from '@/components/layout/data/sidebar-data'
 import { useAnnouncements } from './announcements-provider'
 
 type DataTableRowActionsProps = {
@@ -19,6 +21,13 @@ type DataTableRowActionsProps = {
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { setOpen, setCurrentRow } = useAnnouncements()
+  const { user } = useAuthStore((state) => state.auth)
+  const userRole = user?.userRole
+
+  // Employees should not see edit/delete actions
+  if (userRole !== USER_ROLES.ADMIN) {
+    return null
+  }
   return (
     <>
       <DropdownMenu modal={false}>

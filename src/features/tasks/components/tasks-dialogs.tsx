@@ -1,23 +1,45 @@
-import { showSubmittedData } from '@/lib/show-submitted-data'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { TasksImportDialog } from './tasks-import-dialog'
 import { TasksMutateDrawer } from './tasks-mutate-drawer'
 import { useTasks } from './tasks-provider'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import http from '@/utils/BaseURL'
+import { useAuthStore } from '@/stores/auth-store'
+import { toast } from 'sonner'
 
 export function TasksDialogs() {
   const { open, setOpen, currentRow, setCurrentRow } = useTasks()
+  const queryClient = useQueryClient()
+  const { user } = useAuthStore((state) => state.auth)
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await http.delete(`/Tasks/${id}`)
+    },
+    onSuccess: () => {
+      if (user?.id) {
+        queryClient.invalidateQueries({ queryKey: ['tasks', user.id] })
+      }
+      toast.success('Task deleted successfully')
+    },
+    onError: (error: any) => {
+      toast.error(
+        error.response?.data?.message || error.message || 'Failed to delete task'
+      )
+    },
+  })
   return (
     <>
       <TasksMutateDrawer
         key='task-create'
         open={open === 'create'}
-        onOpenChange={() => setOpen('create')}
+        onOpenChange={(v) => setOpen(v ? 'create' : null)}
       />
 
       <TasksImportDialog
         key='tasks-import'
         open={open === 'import'}
-        onOpenChange={() => setOpen('import')}
+        onOpenChange={(v) => setOpen(v ? 'import' : null)}
       />
 
       {currentRow && (
@@ -26,7 +48,7 @@ export function TasksDialogs() {
             key={`task-update-${currentRow.id}`}
             open={open === 'update'}
             onOpenChange={() => {
-              setOpen('update')
+              setOpen(open === 'update' ? null : 'update')
               setTimeout(() => {
                 setCurrentRow(null)
               }, 500)
@@ -39,20 +61,18 @@ export function TasksDialogs() {
             destructive
             open={open === 'delete'}
             onOpenChange={() => {
-              setOpen('delete')
+              setOpen(open === 'delete' ? null : 'delete')
               setTimeout(() => {
                 setCurrentRow(null)
               }, 500)
             }}
             handleConfirm={() => {
+              if (!currentRow?.id) return
+              deleteMutation.mutate(currentRow.id)
               setOpen(null)
               setTimeout(() => {
                 setCurrentRow(null)
               }, 500)
-              showSubmittedData(
-                currentRow,
-                'The following task has been deleted:'
-              )
             }}
             className='max-w-md'
             title={`Delete this task: ${currentRow.id} ?`}
