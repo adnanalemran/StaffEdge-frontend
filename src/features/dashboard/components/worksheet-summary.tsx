@@ -3,11 +3,10 @@ import { format, startOfMonth, endOfMonth } from 'date-fns'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Clock, Users, MapPin, TrendingUp } from 'lucide-react'
+import { Clock, Users, TrendingUp } from 'lucide-react'
 
 interface WorkRecord {
   id?: string

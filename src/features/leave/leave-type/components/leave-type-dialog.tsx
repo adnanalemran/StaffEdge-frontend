@@ -32,7 +32,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import http from '@/utils/BaseURL'
 import { toast } from 'sonner'
-import { LeaveType } from './columns'
+import { LeaveBalance as LeaveType } from './columns'
 import { useEffect } from 'react'
 
 const formSchema = z.object({
@@ -82,7 +82,7 @@ export function LeaveTypeDialog({
         userId: leaveType.userId?.toString() || '',
         name: leaveType.name,
         description: leaveType.description || '',
-        days: leaveType.days?.toString() || '',
+        days: leaveType.totalDays?.toString() || '',
       })
     } else {
       form.reset({

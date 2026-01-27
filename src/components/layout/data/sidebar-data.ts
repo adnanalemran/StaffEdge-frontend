@@ -1,6 +1,5 @@
 import {
   LayoutDashboard,
-  Monitor,
   ListTodo,
   HelpCircle,
   Bell,
@@ -19,7 +18,7 @@ import {
   FileText,
   UserSearch,
   Megaphone,
-  FolderOpen,
+  Sparkles,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
@@ -53,6 +52,12 @@ const baseSidebarData: SidebarData = {
           title: 'Dashboard',
           url: '/',
           icon: LayoutDashboard,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+        {
+          title: 'AI Assistant',
+          url: '/ai-assistant',
+          icon: Sparkles,
           roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
       ],
@@ -123,12 +128,6 @@ const baseSidebarData: SidebarData = {
     {
       title: 'Resources',
       items: [
-        {
-          title: 'Documents',
-          url: '/documents',
-          icon: FolderOpen,
-          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
-        },
         {
           title: 'Announcements',
           url: '/announcements',

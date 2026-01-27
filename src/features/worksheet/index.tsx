@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { ProfileDropdown } from '@/components/profile-dropdown'
-import { Search } from '@/components/search'
-import { ThemeSwitch } from '@/components/theme-switch'
+import { HeaderActions } from '@/components/header-actions'
 import { WorksheetCalendar } from './components/worksheet-calendar'
 import { WorkRecord, WorkDay, Holiday } from './types'
 import http from '@/utils/BaseURL'
@@ -94,7 +91,7 @@ export function WorkSheet() {
   // If the user is an employee, only show their own data
   const visibleEmployees =
     isEmployee && employeeIdString
-      ? employees.filter((emp) => String(emp.id) === employeeIdString)
+      ? employees.filter((emp: any) => String(emp.id) === employeeIdString)
       : employees
 
   const visibleWorkRecords =
@@ -136,12 +133,7 @@ export function WorkSheet() {
   return (
     <>
       <Header fixed>
-        <Search />
-        <div className='ms-auto flex items-center space-x-4'>
-          <ThemeSwitch />
-          <ConfigDrawer />
-          <ProfileDropdown />
-        </div>
+        <HeaderActions />
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>

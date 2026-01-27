@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { format, startOfMonth, endOfMonth } from 'date-fns'
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
+import { startOfMonth, endOfMonth } from 'date-fns'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import {
   Card,
   CardContent,

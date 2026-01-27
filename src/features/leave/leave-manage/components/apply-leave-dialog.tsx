@@ -41,6 +41,7 @@ import http from '@/utils/BaseURL'
 import { toast } from 'sonner'
 import { useEffect } from 'react'
 import { useAuthStore } from '@/stores/auth-store'
+import { AutoDescriptionButton } from '@/components/auto-description-button'
 
 const formSchema = z.object({
   leaveBalanceId: z.string().min(1, 'Leave balance is required.'),
@@ -101,7 +102,6 @@ export function ApplyLeaveDialog({
   const form = useForm<LeaveForm>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      userId: '',
       leaveBalanceId: '',
       startDate: undefined,
       endDate: undefined,
@@ -362,7 +362,19 @@ export function ApplyLeaveDialog({
               name='description'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
+                  <div className='flex items-center justify-between'>
+                    <FormLabel>Description (optional)</FormLabel>
+                    <AutoDescriptionButton
+                      formType='leave'
+                      formData={{
+                        reason: form.watch('reason'),
+                        startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
+                        endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+                        numberOfDays: startDate && endDate ? differenceInDays(endDate, startDate) + 1 : undefined,
+                      }}
+                      onDescriptionGenerated={field.onChange}
+                    />
+                  </div>
                   <FormControl>
                     <Textarea
                       className='resize-none'

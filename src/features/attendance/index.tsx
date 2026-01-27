@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { format } from 'date-fns'
-import { Clock, LogIn, LogOut, MapPin, Calendar, TrendingUp } from 'lucide-react'
+import { Clock, LogIn, LogOut, Calendar } from 'lucide-react'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
@@ -32,9 +32,8 @@ interface AttendanceData {
 export function Attendance() {
   const { user } = useAuthStore((state) => state.auth)
   const userId = user?.id
-  const isAdmin = user?.userRole === 1
   const queryClient = useQueryClient()
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null)
+  const [selectedDate] = useState<Date | null>(null)
 
   // Get today's attendance
   const { data: todayAttendance, isLoading: isLoadingToday } = useQuery<AttendanceData>({

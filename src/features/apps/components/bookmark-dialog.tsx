@@ -28,6 +28,7 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { Bookmark } from '../types'
 import { useEffect } from 'react'
+import { AutoDescriptionButton } from '@/components/auto-description-button'
 
 const bookmarkFormSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
@@ -207,7 +208,18 @@ export function BookmarkDialog({
               name='description'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
+                  <div className='flex items-center justify-between'>
+                    <FormLabel>Description (optional)</FormLabel>
+                    <AutoDescriptionButton
+                      formType='bookmark'
+                      formData={{
+                        title: form.watch('title'),
+                        url: form.watch('url'),
+                        category: form.watch('category'),
+                      }}
+                      onDescriptionGenerated={field.onChange}
+                    />
+                  </div>
                   <FormControl>
                     <Textarea
                       placeholder='Add a description'
