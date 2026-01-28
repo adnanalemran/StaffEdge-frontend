@@ -29,6 +29,7 @@ import http from '@/utils/BaseURL'
 import { toast } from 'sonner'
 
 const formSchema = z.object({
+  name: z.string().min(1, 'Name is required.').max(200, 'Name cannot exceed 200 characters.'),
   email: z.string().email('Please enter a valid email address.'),
   userRole: z.number().min(1, 'Role is required.'),
   message: z.string().optional(),
@@ -54,16 +55,18 @@ export function UsersInviteDialog({
 
   const form = useForm<UserInviteForm>({
     resolver: zodResolver(formSchema),
-    defaultValues: { email: '', userRole: undefined, message: '' },
+    defaultValues: { name: '', email: '', userRole: undefined, message: '' },
   })
 
   const inviteMutation = useMutation({
     mutationFn: async (data: {
+      name: string
       email: string
       userRole: number
       message?: string
     }) => {
       const payload: any = {
+        name: data.name,
         email: data.email,
         RoleId: data.userRole,
       }
@@ -88,6 +91,7 @@ export function UsersInviteDialog({
 
   const onSubmit = (values: UserInviteForm) => {
     inviteMutation.mutate({
+      name: values.name,
       email: values.email,
       userRole: values.userRole,
       message: values.message,
@@ -118,6 +122,23 @@ export function UsersInviteDialog({
             onSubmit={form.handleSubmit(onSubmit)}
             className='space-y-4'
           >
+            <FormField
+              control={form.control}
+              name='name'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>User Name *</FormLabel>
+                  <FormControl>
+                    <Input
+                      type='text'
+                      placeholder='eg: John Doe'
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name='email'
