@@ -166,6 +166,13 @@ export function Dashboard() {
   }))
 
   const filteredAnnouncements = dashboardData?.recentAnnouncements || []
+  const latestAnnouncement =
+    filteredAnnouncements && filteredAnnouncements.length > 0
+      ? [...filteredAnnouncements].sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        )[0]
+      : null
 
   return (
     <>
@@ -174,13 +181,46 @@ export function Dashboard() {
       </Header>
 
       <Main>
-        <div className='mb-6 space-y-1'>
+        <div className='mb-6 space-y-2'>
           <h1 className='text-3xl font-bold tracking-tight'>Dashboard</h1>
           <p className='text-muted-foreground'>
-            {isAdmin 
-              ? `Welcome back! Here's the overview of all employees for ${format(new Date(), 'MMMM yyyy')}.`
-              : `Welcome back, ${user?.name || 'Employee'}! Here's your work summary for ${format(new Date(), 'MMMM yyyy')}.`}
+            {isAdmin
+              ? `Welcome back! Here's the overview of all employees for ${format(
+                  new Date(),
+                  'MMMM yyyy',
+                )}.`
+              : `Welcome back, ${
+                  user?.name || 'Employee'
+                }! Here's your work summary for ${format(
+                  new Date(),
+                  'MMMM yyyy',
+                )}.`}
           </p>
+
+          {latestAnnouncement && (
+            <div className='mt-2 overflow-hidden rounded-md border bg-muted/70'>
+              <div className='flex items-center gap-2 border-b bg-primary/5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-primary'>
+                <span>Latest Announcement</span>
+                {latestAnnouncement.priority && (
+                  <span className='rounded bg-primary/10 px-1.5 text-[10px] uppercase tracking-wide text-primary'>
+                    {latestAnnouncement.priority}
+                  </span>
+                )}
+              </div>
+              <div className='relative flex items-center px-3 py-2 text-sm'>
+                <div className='w-full overflow-hidden'>
+                  <div className='animate-[marquee_18s_linear_infinite] whitespace-nowrap'>
+                    <span className='font-medium'>
+                      {latestAnnouncement.title}:{' '}
+                    </span>
+                    <span className='text-muted-foreground'>
+                      {latestAnnouncement.content}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {isLoading ? (

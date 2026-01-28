@@ -45,18 +45,14 @@ export function Attendance() {
     enabled: !!userId,
   })
 
-  // Get attendance history
-  const { data: attendanceHistory = [], isLoading: isLoadingHistory } = useQuery<AttendanceData[]>({
-    queryKey: ['attendance', 'history', userId, selectedDate],
+  // Get attendance history (full history for the employee from backend)
+  const {
+    data: attendanceHistory = [],
+    isLoading: isLoadingHistory,
+  } = useQuery<AttendanceData[]>({
+    queryKey: ['attendance', 'history', userId],
     queryFn: async () => {
-      const startDate = selectedDate 
-        ? format(selectedDate, 'yyyy-MM-dd')
-        : format(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')
-      const endDate = format(new Date(), 'yyyy-MM-dd')
-      
-      const res = await http.get(`/Attendance/employee/${userId}`, {
-        params: { startDate, endDate }
-      })
+      const res = await http.get(`/Attendance/employee/${userId}`)
       return res.data || []
     },
     enabled: !!userId,
