@@ -17,6 +17,7 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { NotificationBell } from '@/components/notification-bell'
 import { useQuery } from '@tanstack/react-query'
 import http from '@/utils/BaseURL'
 import { Loader2 } from 'lucide-react'
@@ -193,6 +194,7 @@ export function Apps() {
         <Search />
         <div className='ms-auto flex items-center gap-4'>
           <ThemeSwitch />
+          <NotificationBell />
           <ConfigDrawer />
           <ProfileDropdown />
         </div>

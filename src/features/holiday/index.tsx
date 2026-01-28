@@ -4,6 +4,7 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { NotificationBell } from '@/components/notification-bell'
 import { HolidayProvider } from './components/holiday-provider'
 import { HolidayPrimaryButtons } from './components/holiday-primary-buttons'
 import { HolidayDialogs } from './components/holiday-dialogs'
@@ -31,6 +32,7 @@ export function Holiday() {
         <Search />
         <div className='ms-auto flex items-center space-x-4'>
           <ThemeSwitch />
+          <NotificationBell />
           <ConfigDrawer />
           <ProfileDropdown />
         </div>

@@ -4,6 +4,7 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { NotificationBell } from '@/components/notification-bell'
 import { DepartmentsDialogs } from './components/departments-dialogs'
 import { DepartmentsPrimaryButtons } from './components/departments-primary-buttons'
 import { DepartmentsProvider } from './components/departments-provider'
@@ -20,6 +21,7 @@ export function Departments() {
         <Search />
         <div className='ms-auto flex items-center space-x-4'>
           <ThemeSwitch />
+          <NotificationBell />
           <ConfigDrawer />
           <ProfileDropdown />
         </div>

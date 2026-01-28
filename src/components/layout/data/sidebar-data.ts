@@ -20,6 +20,7 @@ import {
   Sparkles,
   FileSpreadsheet,
   Code,
+  MessageCircle,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
@@ -65,6 +66,12 @@ const baseSidebarData: SidebarData = {
           title: 'AI Assistant',
           url: '/ai-assistant',
           icon: Sparkles,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+        {
+          title: 'Chats',
+          url: '/chats',
+          icon: MessageCircle,
           roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
       ],

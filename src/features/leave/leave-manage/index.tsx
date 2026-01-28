@@ -5,6 +5,7 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { NotificationBell } from '@/components/notification-bell'
 import { DataTable } from '@/components/reused/table/data-table'
 import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
@@ -83,6 +84,7 @@ function LeaveManage() {
         <Search />
         <div className='ms-auto flex items-center space-x-4'>
           <ThemeSwitch />
+          <NotificationBell />
           <ConfigDrawer />
           <ProfileDropdown />
         </div>

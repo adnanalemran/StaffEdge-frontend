@@ -1,349 +1,481 @@
-import { useState } from 'react'
-import { Fragment } from 'react/jsx-runtime'
-import { format } from 'date-fns'
-import {
-  ArrowLeft,
-  MoreVertical,
-  Edit,
-  Paperclip,
-  Phone,
-  ImagePlus,
-  Plus,
-  Search as SearchIcon,
-  Send,
-  Video,
-  MessagesSquare,
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { Separator } from '@/components/ui/separator'
-import { ConfigDrawer } from '@/components/config-drawer'
+import { useState, useMemo, useEffect, useRef } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { MoreVertical, Pencil, Trash2 } from 'lucide-react'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { NewChat } from './components/new-chat'
-import { type ChatUser, type Convo } from './data/chat-types'
-// Fake Data
-import { conversations } from './data/convo.json'
+import { ConfigDrawer } from '@/components/config-drawer'
+import { ProfileDropdown } from '@/components/profile-dropdown'
+import { NotificationBell } from '@/components/notification-bell'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { Separator } from '@/components/ui/separator'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { formatBdTime, formatBdDate } from '@/lib/bd-time'
+import { toast } from 'sonner'
+import http from '@/utils/BaseURL'
+import { useAuthStore } from '@/stores/auth-store'
+
+type ChatUser = {
+  id: number
+  name?: string
+  email: string
+}
+
+type ChatMessage = {
+  id: number
+  senderId: number
+  recipientId: number
+  content: string
+  sentAt: string
+}
+
+type MessagesPage = {
+  total: number
+  page: number
+  pageSize: number
+  items: ChatMessage[]
+}
 
 export function Chats() {
-  const [search, setSearch] = useState('')
-  const [selectedUser, setSelectedUser] = useState<ChatUser | null>(null)
-  const [mobileSelectedUser, setMobileSelectedUser] = useState<ChatUser | null>(
-    null
+  const { user } = useAuthStore((state) => state.auth)
+  const currentUserId = user?.id
+  const queryClient = useQueryClient()
+
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null)
+  const [messageText, setMessageText] = useState('')
+  const [editingMessageId, setEditingMessageId] = useState<number | null>(null)
+  const [editingText, setEditingText] = useState('')
+  const [page] = useState(1)
+
+  const { data: users = [], isLoading: loadingUsers } = useQuery<ChatUser[]>({
+    queryKey: ['active-users'],
+    queryFn: async () => {
+      const res = await http.get('/Users/active')
+      return res.data ?? []
+    },
+    enabled: !!currentUserId,
+  })
+
+  const chatPartners = useMemo(
+    () => users.filter((u) => u.id !== currentUserId),
+    [users, currentUserId]
   )
-  const [createConversationDialogOpened, setCreateConversationDialog] =
-    useState(false)
 
-  // Filtered data based on the search query
-  const filteredChatList = conversations.filter(({ fullName }) =>
-    fullName.toLowerCase().includes(search.trim().toLowerCase())
-  )
+  const {
+    data: pageData,
+    isLoading: loadingMessages,
+    isFetching,
+  } = useQuery<MessagesPage | null>({
+    queryKey: ['messages-thread', selectedUserId, page],
+    queryFn: async () => {
+      if (!selectedUserId) return null
+      const res = await http.get(`/Messages/thread/${selectedUserId}`, {
+        params: { page, pageSize: PAGE_SIZE },
+      })
 
-  const currentMessage = selectedUser?.messages.reduce(
-    (acc: Record<string, Convo[]>, obj) => {
-      const key = format(obj.timestamp, 'd MMM, yyyy')
+      const data = res.data
 
-      // Create an array for the category if it doesn't exist
-      if (!acc[key]) {
-        acc[key] = []
+      // Backward compatibility: handle both array and paged responses
+      if (Array.isArray(data)) {
+        const items = data as ChatMessage[]
+        return {
+          total: items.length,
+          page: 1,
+          pageSize: items.length,
+          items,
+        } satisfies MessagesPage
       }
 
-      // Push the current object to the array
-      acc[key].push(obj)
-
-      return acc
+      return data as MessagesPage
     },
-    {}
-  )
+    enabled: !!selectedUserId,
+    // Simple polling (every 2 seconds) for the newest page only
+    refetchInterval: !!selectedUserId ? 2000 : false,
+  })
 
-  const users = conversations.map(({ messages, ...user }) => user)
+  const sendMutation = useMutation({
+    mutationFn: async (payload: { recipientId: number; content: string }) => {
+      const res = await http.post('/Messages', payload)
+      return res.data as ChatMessage
+    },
+    onSuccess: (_created, variables) => {
+      // Just refetch the first page for this thread
+      queryClient.invalidateQueries({
+        queryKey: ['messages-thread', variables.recipientId, 1],
+      })
+      setMessageText('')
+    },
+  })
+
+  const editMutation = useMutation({
+    mutationFn: async (payload: { id: number; content: string }) => {
+      const res = await http.put(`/Messages/${payload.id}`, {
+        content: payload.content,
+      })
+      return res.data as ChatMessage
+    },
+    onSuccess: (updated) => {
+      queryClient.setQueryData<ChatMessage[]>(
+        ['messages-thread', selectedUserId],
+        (old = []) => old.map((m) => (m.id === updated.id ? updated : m))
+      )
+      setEditingMessageId(null)
+      setEditingText('')
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await http.delete(`/Messages/${id}`)
+      return id
+    },
+    onSuccess: (deletedId) => {
+      queryClient.setQueryData<ChatMessage[]>(
+        ['messages-thread', selectedUserId],
+        (old = []) => old.filter((m) => m.id !== deletedId)
+      )
+    },
+  })
+
+  const handleSend = () => {
+    if (!selectedUserId || !messageText.trim() || !currentUserId) return
+    sendMutation.mutate({
+      recipientId: selectedUserId,
+      content: messageText.trim(),
+    })
+  }
+
+  const selectedUser =
+    chatPartners.find((u) => u.id === selectedUserId) ?? null
+  const messages = pageData?.items ?? []
+
+  // Notify on new incoming messages (sound + toast)
+  const prevCountRef = useRef(0)
+  const soundRef = useRef<HTMLAudioElement | null>(null)
+
+  // Prepare sound once on mount
+  useEffect(() => {
+    try {
+      // file is in public/images/sounds/...
+      soundRef.current = new Audio('/images/sounds/mixkit-happy-bells-notification-937.wav')
+    } catch {
+      soundRef.current = null
+    }
+  }, [])
+
+  // Reset counter when switching conversation
+  useEffect(() => {
+    prevCountRef.current = messages.length
+  }, [selectedUserId])
+
+  useEffect(() => {
+    if (!selectedUserId || !currentUserId) return
+
+    const prev = prevCountRef.current
+    const current = messages.length
+
+    if (current > prev) {
+      const newMessages = messages.slice(prev)
+      const incoming = newMessages.filter((m) => m.senderId !== currentUserId)
+      const first = incoming[0]
+
+      if (first) {
+        const preview =
+          first.content.length > 80
+            ? `${first.content.slice(0, 77)}...`
+            : first.content
+
+        // Play a simple notification sound (requires user interaction permission)
+        if (soundRef.current) {
+          void soundRef.current.play().catch(() => {
+            // Ignore autoplay errors
+          })
+        }
+
+        toast('New message', {
+          description: preview,
+        })
+      }
+    }
+
+    prevCountRef.current = current
+  }, [messages, selectedUserId, currentUserId])
+
+  const messagesEndRef = useRef<HTMLDivElement | null>(null)
+  const inputRef = useRef<HTMLTextAreaElement | null>(null)
+
+  // Always keep view scrolled to the latest message when the thread/page changes
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    }
+  }, [messages.length, selectedUserId])
+
+  // Focus input when opening a conversation
+  useEffect(() => {
+    if (selectedUserId && inputRef.current) {
+      inputRef.current.focus()
+    }
+  }, [selectedUserId])
+
+  // Group messages by date for nicer separators
+  const groupedMessages = useMemo(() => {
+    const groups: { label: string; items: ChatMessage[] }[] = []
+    let lastLabel: string | null = null
+
+    messages.forEach((m) => {
+      const dateLabel = formatBdDate(m.sentAt)
+      if (dateLabel !== lastLabel) {
+        groups.push({ label: dateLabel, items: [m] })
+        lastLabel = dateLabel
+      } else {
+        groups[groups.length - 1]?.items.push(m)
+      }
+    })
+
+    return groups
+  }, [messages])
 
   return (
     <>
-      {/* ===== Top Heading ===== */}
       <Header>
         <Search />
-        <div className='ms-auto flex items-center space-x-4'>
+        <div className='ms-auto flex items-center gap-4'>
           <ThemeSwitch />
+          <NotificationBell />
           <ConfigDrawer />
           <ProfileDropdown />
         </div>
       </Header>
 
       <Main fixed>
-        <section className='flex h-full gap-6'>
-          {/* Left Side */}
-          <div className='flex w-full flex-col gap-2 sm:w-56 lg:w-72 2xl:w-80'>
-            <div className='bg-background sticky top-0 z-10 -mx-4 px-4 pb-3 shadow-md sm:static sm:z-auto sm:mx-0 sm:p-0 sm:shadow-none'>
-              <div className='flex items-center justify-between py-2'>
-                <div className='flex gap-2'>
-                  <h1 className='text-2xl font-bold'>Inbox</h1>
-                  <MessagesSquare size={20} />
-                </div>
-
-                <Button
-                  size='icon'
-                  variant='ghost'
-                  onClick={() => setCreateConversationDialog(true)}
-                  className='rounded-lg'
-                >
-                  <Edit size={24} className='stroke-muted-foreground' />
-                </Button>
-              </div>
-
-              <label
-                className={cn(
-                  'focus-within:ring-ring focus-within:ring-1 focus-within:outline-hidden',
-                  'border-border flex h-10 w-full items-center space-x-0 rounded-md border ps-2'
-                )}
-              >
-                <SearchIcon size={15} className='me-2 stroke-slate-500' />
-                <span className='sr-only'>Search</span>
-                <input
-                  type='text'
-                  className='w-full flex-1 bg-inherit text-sm focus-visible:outline-hidden'
-                  placeholder='Search chat...'
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </label>
+        <div className='flex h-full gap-4 rounded-xl border bg-muted/40 p-3 lg:p-4'>
+          {/* Users list */}
+          <div className='flex w-64 flex-col rounded-xl border bg-card/80 backdrop-blur'>
+            <div className='border-b px-4 py-3'>
+              <h2 className='text-sm font-semibold'>Messages</h2>
+              <p className='text-[11px] text-muted-foreground'>Select a teammate to chat</p>
             </div>
+            <div className='flex-1 overflow-auto'>
+              {loadingUsers ? (
+                <div className='p-4 text-sm text-muted-foreground'>
+                  Loading users...
+                </div>
+              ) : chatPartners.length === 0 ? (
+                <div className='p-4 text-sm text-muted-foreground'>
+                  No other users available.
+                </div>
+              ) : (
+                <ul className='space-y-1 py-1'>
+                  {chatPartners.map((u) => {
+                    const isActive = selectedUserId === u.id
 
-            <ScrollArea className='-mx-3 h-full overflow-scroll p-3'>
-              {filteredChatList.map((chatUsr) => {
-                const { id, profile, username, messages, fullName } = chatUsr
-                const lastConvo = messages[0]
-                const lastMsg =
-                  lastConvo.sender === 'You'
-                    ? `You: ${lastConvo.message}`
-                    : lastConvo.message
-                return (
-                  <Fragment key={id}>
-                    <button
-                      type='button'
-                      className={cn(
-                        'group hover:bg-accent hover:text-accent-foreground',
-                        `flex w-full rounded-md px-2 py-2 text-start text-sm`,
-                        selectedUser?.id === id && 'sm:bg-muted'
-                      )}
-                      onClick={() => {
-                        setSelectedUser(chatUsr)
-                        setMobileSelectedUser(chatUsr)
-                      }}
-                    >
-                      <div className='flex gap-2'>
-                        <Avatar>
-                          <AvatarImage src={profile} alt={username} />
-                          <AvatarFallback>{username}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <span className='col-start-2 row-span-2 font-medium'>
-                            {fullName}
-                          </span>
-                          <span className='text-muted-foreground group-hover:text-accent-foreground/90 col-start-2 row-span-2 row-start-2 line-clamp-2 text-ellipsis'>
-                            {lastMsg}
-                          </span>
-                        </div>
-                      </div>
-                    </button>
-                    <Separator className='my-1' />
-                  </Fragment>
-                )
-              })}
-            </ScrollArea>
+                    return (
+                      <li key={u.id}>
+                        <button
+                          type='button'
+                          onClick={() => setSelectedUserId(u.id)}
+                          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-accent ${
+                            isActive ? 'bg-accent shadow-sm' : ''
+                          }`}
+                        >
+                          <div className='flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold uppercase'>
+                            {(u.name || u.email).charAt(0).toUpperCase()}
+                          </div>
+                          <div className='flex flex-col items-start'>
+                            <span className={isActive ? 'font-semibold' : 'font-medium'}>
+                              {u.name || u.email}
+                            </span>
+                            <span className='text-[11px] text-muted-foreground'>
+                              {u.email}
+                            </span>
+                          </div>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
           </div>
 
-          {/* Right Side */}
-          {selectedUser ? (
-            <div
-              className={cn(
-                'bg-background absolute inset-0 start-full z-50 hidden w-full flex-1 flex-col border shadow-xs sm:static sm:z-auto sm:flex sm:rounded-md',
-                mobileSelectedUser && 'start-0 flex'
-              )}
-            >
-              {/* Top Part */}
-              <div className='bg-card mb-1 flex flex-none justify-between p-4 shadow-lg sm:rounded-t-md'>
-                {/* Left */}
-                <div className='flex gap-3'>
-                  <Button
-                    size='icon'
-                    variant='ghost'
-                    className='-ms-2 h-full sm:hidden'
-                    onClick={() => setMobileSelectedUser(null)}
-                  >
-                    <ArrowLeft className='rtl:rotate-180' />
-                  </Button>
-                  <div className='flex items-center gap-2 lg:gap-4'>
-                    <Avatar className='size-9 lg:size-11'>
-                      <AvatarImage
-                        src={selectedUser.profile}
-                        alt={selectedUser.username}
-                      />
-                      <AvatarFallback>{selectedUser.username}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <span className='col-start-2 row-span-2 text-sm font-medium lg:text-base'>
-                        {selectedUser.fullName}
-                      </span>
-                      <span className='text-muted-foreground col-start-2 row-span-2 row-start-2 line-clamp-1 block max-w-32 text-xs text-nowrap text-ellipsis lg:max-w-none lg:text-sm'>
-                        {selectedUser.title}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right */}
-                <div className='-me-1 flex items-center gap-1 lg:gap-2'>
-                  <Button
-                    size='icon'
-                    variant='ghost'
-                    className='hidden size-8 rounded-full sm:inline-flex lg:size-10'
-                  >
-                    <Video size={22} className='stroke-muted-foreground' />
-                  </Button>
-                  <Button
-                    size='icon'
-                    variant='ghost'
-                    className='hidden size-8 rounded-full sm:inline-flex lg:size-10'
-                  >
-                    <Phone size={22} className='stroke-muted-foreground' />
-                  </Button>
-                  <Button
-                    size='icon'
-                    variant='ghost'
-                    className='h-10 rounded-md sm:h-8 sm:w-4 lg:h-10 lg:w-6'
-                  >
-                    <MoreVertical className='stroke-muted-foreground sm:size-5' />
-                  </Button>
-                </div>
+          {/* Conversation */}
+          <div className='flex min-w-0 flex-1 flex-col rounded-xl border bg-card/90 backdrop-blur'>
+            <div className='flex items-center justify-between border-b px-4 py-3'>
+              <div>
+                <h2 className='text-sm font-semibold'>
+                  {selectedUser
+                    ? selectedUser.name || selectedUser.email
+                    : 'No conversation selected'}
+                </h2>
+                <p className='text-[11px] text-muted-foreground'>
+                  {selectedUser ? 'Online • Direct message' : 'Choose someone from the left to start chatting'}
+                </p>
               </div>
+            </div>
 
-              {/* Conversation */}
-              <div className='flex flex-1 flex-col gap-2 rounded-md px-4 pt-0 pb-4'>
-                <div className='flex size-full flex-1'>
-                  <div className='chat-text-container relative -me-4 flex flex-1 flex-col overflow-y-hidden'>
-                    <div className='chat-flex flex h-40 w-full grow flex-col-reverse justify-start gap-4 overflow-y-auto py-2 pe-4 pb-4'>
-                      {currentMessage &&
-                        Object.keys(currentMessage).map((key) => (
-                          <Fragment key={key}>
-                            {currentMessage[key].map((msg, index) => (
+            {selectedUser ? (
+              <>
+                <div className='flex-1 space-y-4 overflow-auto p-4'>
+                  {loadingMessages && messages.length === 0 ? (
+                    <div className='text-sm text-muted-foreground'>
+                      Loading messages...
+                    </div>
+                  ) : messages.length === 0 ? (
+                    <div className='text-sm text-muted-foreground'>
+                      No messages yet. Say hello!
+                    </div>
+                  ) : (
+                    groupedMessages.map((group) => (
+                      <div key={group.label} className='space-y-2'>
+                        <div className='flex items-center justify-center'>
+                          <span className='rounded-full bg-muted px-3 py-0.5 text-[11px] text-muted-foreground'>
+                            {group.label}
+                          </span>
+                        </div>
+                        {group.items.map((m) => {
+                          const isOwn = m.senderId === currentUserId
+                          return (
+                            <div
+                              key={m.id}
+                              className={`flex ${
+                                isOwn ? 'justify-end' : 'justify-start'
+                              }`}
+                            >
                               <div
-                                key={`${msg.sender}-${msg.timestamp}-${index}`}
-                                className={cn(
-                                  'chat-box max-w-72 px-3 py-2 break-words shadow-lg',
-                                  msg.sender === 'You'
-                                    ? 'bg-primary/90 text-primary-foreground/75 self-end rounded-[16px_16px_0_16px]'
-                                    : 'bg-muted self-start rounded-[16px_16px_16px_0]'
-                                )}
+                                className={`max-w-xs rounded-2xl px-3 py-2 text-sm shadow-sm ${
+                                  isOwn
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-muted'
+                                }`}
                               >
-                                {msg.message}{' '}
-                                <span
-                                  className={cn(
-                                    'text-foreground/75 mt-1 block text-xs font-light italic',
-                                    msg.sender === 'You' &&
-                                      'text-primary-foreground/85 text-end'
-                                  )}
-                                >
-                                  {format(msg.timestamp, 'h:mm a')}
-                                </span>
+                                {editingMessageId === m.id ? (
+                                  <div className='space-y-1'>
+                                    <Textarea
+                                      value={editingText}
+                                      onChange={(e) => setEditingText(e.target.value)}
+                                      className='min-h-[40px] max-h-32 resize-none text-xs'
+                                    />
+                                    <div className='flex justify-end gap-1 text-[10px]'>
+                                      <Button
+                                        size='xs'
+                                        variant='outline'
+                                        onClick={() => {
+                                          setEditingMessageId(null)
+                                          setEditingText('')
+                                        }}
+                                      >
+                                        Cancel
+                                      </Button>
+                                      <Button
+                                        size='xs'
+                                        onClick={() => {
+                                          if (!editingText.trim()) return
+                                          editMutation.mutate({
+                                            id: m.id,
+                                            content: editingText.trim(),
+                                          })
+                                        }}
+                                        disabled={editMutation.isLoading}
+                                      >
+                                        Save
+                                      </Button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <>
+                                    <div>{m.content}</div>
+                                    <div className='mt-1 flex items-center justify-between text-[10px] opacity-70'>
+                                      <span>{formatBdTime(m.sentAt)}</span>
+                                      {isOwn && (
+                                        <DropdownMenu>
+                                          <DropdownMenuTrigger asChild>
+                                            <Button
+                                              variant='ghost'
+                                              size='icon'
+                                              className='h-5 w-5 p-0 text-[10px] opacity-80 hover:opacity-100'
+                                            >
+                                              <MoreVertical className='h-3 w-3' />
+                                            </Button>
+                                          </DropdownMenuTrigger>
+                                          <DropdownMenuContent
+                                            align='end'
+                                            className='min-w-[140px] text-xs'
+                                          >
+                                            <DropdownMenuItem
+                                              onClick={() => {
+                                                setEditingMessageId(m.id)
+                                                setEditingText(m.content)
+                                              }}
+                                            >
+                                              <Pencil className='mr-2 h-3 w-3' />
+                                              Edit message
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                              className='text-destructive focus:text-destructive'
+                                              onClick={() => deleteMutation.mutate(m.id)}
+                                            >
+                                              <Trash2 className='mr-2 h-3 w-3' />
+                                              Delete
+                                            </DropdownMenuItem>
+                                          </DropdownMenuContent>
+                                        </DropdownMenu>
+                                      )}
+                                    </div>
+                                  </>
+                                )}
                               </div>
-                            ))}
-                            <div className='text-center text-xs'>{key}</div>
-                          </Fragment>
-                        ))}
-                    </div>
-                  </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    ))
+                  )}
+                  <div ref={messagesEndRef} />
                 </div>
-                <form className='flex w-full flex-none gap-2'>
-                  <div className='border-input bg-card focus-within:ring-ring flex flex-1 items-center gap-2 rounded-md border px-2 py-1 focus-within:ring-1 focus-within:outline-hidden lg:gap-4'>
-                    <div className='space-x-1'>
-                      <Button
-                        size='icon'
-                        type='button'
-                        variant='ghost'
-                        className='h-8 rounded-md'
-                      >
-                        <Plus size={20} className='stroke-muted-foreground' />
-                      </Button>
-                      <Button
-                        size='icon'
-                        type='button'
-                        variant='ghost'
-                        className='hidden h-8 rounded-md lg:inline-flex'
-                      >
-                        <ImagePlus
-                          size={20}
-                          className='stroke-muted-foreground'
-                        />
-                      </Button>
-                      <Button
-                        size='icon'
-                        type='button'
-                        variant='ghost'
-                        className='hidden h-8 rounded-md lg:inline-flex'
-                      >
-                        <Paperclip
-                          size={20}
-                          className='stroke-muted-foreground'
-                        />
-                      </Button>
-                    </div>
-                    <label className='flex-1'>
-                      <span className='sr-only'>Chat Text Box</span>
-                      <input
-                        type='text'
-                        placeholder='Type your messages...'
-                        className='h-8 w-full bg-inherit focus-visible:outline-hidden'
-                      />
-                    </label>
-                    <Button
-                      variant='ghost'
-                      size='icon'
-                      className='hidden sm:inline-flex'
-                    >
-                      <Send size={20} />
-                    </Button>
-                  </div>
-                  <Button className='h-full sm:hidden'>
-                    <Send size={18} /> Send
+                <Separator />
+                <div className='flex items-end gap-2 p-3'>
+                  <Textarea
+                    value={messageText}
+                    onChange={(e) => setMessageText(e.target.value)}
+                    placeholder='Type your message...'
+                    className='min-h-[40px] max-h-32 flex-1 resize-none'
+                    ref={inputRef}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault()
+                        handleSend()
+                      }
+                    }}
+                  />
+                  <Button
+                    onClick={handleSend}
+                    disabled={
+                      !messageText.trim() ||
+                      sendMutation.isLoading ||
+                      !selectedUserId
+                    }
+                  >
+                    Send
                   </Button>
-                </form>
-              </div>
-            </div>
-          ) : (
-            <div
-              className={cn(
-                'bg-card absolute inset-0 start-full z-50 hidden w-full flex-1 flex-col justify-center rounded-md border shadow-xs sm:static sm:z-auto sm:flex'
-              )}
-            >
-              <div className='flex flex-col items-center space-y-6'>
-                <div className='border-border flex size-16 items-center justify-center rounded-full border-2'>
-                  <MessagesSquare className='size-8' />
                 </div>
-                <div className='space-y-2 text-center'>
-                  <h1 className='text-xl font-semibold'>Your messages</h1>
-                  <p className='text-muted-foreground text-sm'>
-                    Send a message to start a chat.
-                  </p>
-                </div>
-                <Button onClick={() => setCreateConversationDialog(true)}>
-                  Send message
-                </Button>
+              </>
+            ) : (
+              <div className='flex flex-1 items-center justify-center p-8 text-sm text-muted-foreground'>
+                Select a user from the left to start a conversation.
               </div>
-            </div>
-          )}
-        </section>
-        <NewChat
-          users={users}
-          onOpenChange={setCreateConversationDialog}
-          open={createConversationDialogOpened}
-        />
+            )}
+          </div>
+        </div>
       </Main>
     </>
   )
 }
+

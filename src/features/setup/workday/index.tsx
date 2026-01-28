@@ -6,6 +6,7 @@ import { useColumns } from './components/columns';
 import { DataTable } from '@/components/reused/table/data-table'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { NotificationBell } from '@/components/notification-bell'
 
 import http from '@/utils/BaseURL'
 import { useQuery } from '@tanstack/react-query'
@@ -25,6 +26,7 @@ const WorkDay = () => {
         <Search />
         <div className='ms-auto flex items-center space-x-4'>
           <ThemeSwitch />
+          <NotificationBell />
           <ConfigDrawer />
           <ProfileDropdown />
         </div>

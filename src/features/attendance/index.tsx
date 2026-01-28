@@ -7,11 +7,13 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { NotificationBell } from '@/components/notification-bell'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import http from '@/utils/BaseURL'
+import { formatBdDate, formatBdTime } from '@/lib/bd-time'
 import { useAuthStore } from '@/stores/auth-store'
 import { useEffect, useState } from 'react'
 import {
@@ -165,7 +167,7 @@ export function Attendance() {
 
   const formatTime = (timeString?: string) => {
     if (!timeString) return 'N/A'
-    return format(new Date(timeString), 'hh:mm a')
+    return formatBdTime(timeString)
   }
 
   const formatDuration = (duration?: string) => {
@@ -184,6 +186,7 @@ export function Attendance() {
         <Search />
         <div className='ml-auto flex items-center gap-2'>
           <ThemeSwitch />
+          <NotificationBell />
           <ProfileDropdown />
         </div>
       </Header>
@@ -201,9 +204,7 @@ export function Attendance() {
                 <Clock className='h-5 w-5' />
                 Today's Attendance
               </CardTitle>
-              <CardDescription>
-                {format(new Date(), 'EEEE, MMMM d, yyyy')}
-              </CardDescription>
+              <CardDescription>{formatBdDate(new Date())}</CardDescription>
             </CardHeader>
             <CardContent>
               {isLoadingToday ? (
@@ -376,9 +377,7 @@ export function Attendance() {
                   <TableBody>
                     {attendanceHistory.map((record) => (
                       <TableRow key={record.id}>
-                        <TableCell>
-                          {format(new Date(record.clockInTime), 'MMM d, yyyy')}
-                        </TableCell>
+                        <TableCell>{formatBdDate(record.clockInTime)}</TableCell>
                         <TableCell>{formatTime(record.clockInTime)}</TableCell>
                         <TableCell>{formatTime(record.clockOutTime)}</TableCell>
                         <TableCell>{formatDuration(record.totalWorkHours)}</TableCell>

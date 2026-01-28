@@ -5,6 +5,7 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { NotificationBell } from '@/components/notification-bell'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -70,12 +71,13 @@ export function EmployeeDirectory() {
         <Search />
         <div className='ms-auto flex items-center space-x-4'>
           <ThemeSwitch />
+          <NotificationBell />
           <ConfigDrawer />
           <ProfileDropdown />
         </div>
       </Header>
 
-      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
+      <Main className='flex flex-1 flex-col gap-5 sm:gap-6'>
         <div className='flex flex-wrap items-end justify-between gap-2'>
           <div>
             <h2 className='text-2xl font-bold tracking-tight'>Employee Directory</h2>
@@ -86,8 +88,8 @@ export function EmployeeDirectory() {
         </div>
 
         {/* Filters */}
-        <div className='flex flex-wrap gap-4'>
-          <div className='relative flex-1 min-w-[200px]'>
+        <div className='flex flex-wrap gap-3 rounded-xl border bg-card/60 p-3 sm:p-4'>
+          <div className='relative flex-1 min-w-[220px]'>
             <SearchIcon className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
             <Input
               placeholder='Search by name, email, job title...'
@@ -125,20 +127,20 @@ export function EmployeeDirectory() {
         </div>
 
         {/* Results Count */}
-        <div className='text-sm text-muted-foreground'>
+        <div className='text-xs text-muted-foreground'>
           Showing {filteredEmployees.length} of {employees.length} employees
         </div>
 
         {/* Employee Cards */}
         {isLoading ? (
-          <div className='flex flex-1 items-center justify-center rounded-lg border'>
-            <p className='text-sm text-muted-foreground'>Loading employees...</p>
+          <div className='flex flex-1 items-center justify-center rounded-xl border bg-muted/40'>
+            <p className='text-sm text-muted-foreground'>Loading employees…</p>
           </div>
         ) : filteredEmployees.length === 0 ? (
-          <div className='flex flex-1 items-center justify-center rounded-lg border'>
-            <div className='text-center'>
-              <p className='text-sm text-muted-foreground'>No employees found</p>
-              <p className='text-xs text-muted-foreground mt-1'>
+          <div className='flex flex-1 items-center justify-center rounded-xl border bg-muted/40'>
+            <div className='text-center space-y-1.5'>
+              <p className='text-sm font-medium text-foreground'>No employees found</p>
+              <p className='text-xs text-muted-foreground'>
                 Try adjusting your search or filters
               </p>
             </div>
@@ -148,19 +150,19 @@ export function EmployeeDirectory() {
             {filteredEmployees.map((employee: any) => (
               <Card
                 key={employee.id}
-                className='hover:shadow-md transition-shadow cursor-pointer'
+                className='group cursor-pointer border border-border/60 bg-card/70 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:shadow-sm'
                 onClick={() => navigate({ to: `/users/${employee.id}` })}
               >
-                <CardContent className='p-6'>
+                <CardContent className='p-5'>
                   <div className='flex flex-col items-center text-center space-y-4'>
-                    <Avatar className='h-20 w-20'>
+                    <Avatar className='h-16 w-16 ring-2 ring-primary/10'>
                       <AvatarImage src={employee.image} alt={employee.name} />
                       <AvatarFallback className='text-lg'>
                         {getInitials(employee.name || employee.email)}
                       </AvatarFallback>
                     </Avatar>
                     <div className='space-y-1'>
-                      <h3 className='font-semibold text-lg'>{employee.name || 'Unknown'}</h3>
+                      <h3 className='text-base font-semibold'>{employee.name || 'Unknown'}</h3>
                       {employee.jobTitle && (
                         <p className='text-sm text-muted-foreground flex items-center justify-center gap-1'>
                           <Briefcase className='h-3 w-3' />
@@ -174,7 +176,7 @@ export function EmployeeDirectory() {
                         </p>
                       )}
                     </div>
-                    <div className='flex flex-wrap gap-2 justify-center'>
+                    <div className='flex flex-wrap justify-center gap-1.5'>
                       {employee.isActive !== undefined && (
                         <Badge variant={employee.isActive ? 'default' : 'secondary'}>
                           {employee.isActive ? 'Active' : 'Inactive'}
@@ -184,7 +186,7 @@ export function EmployeeDirectory() {
                         <Badge variant='outline'>{employee.userRoleName}</Badge>
                       )}
                     </div>
-                    <div className='w-full space-y-2 pt-2 border-t'>
+                    <div className='w-full space-y-2 pt-2 border-t border-border/60'>
                       {employee.email && (
                         <div className='flex items-center gap-2 text-sm text-muted-foreground'>
                           <Mail className='h-4 w-4' />
@@ -207,7 +209,7 @@ export function EmployeeDirectory() {
                     <Button
                       variant='outline'
                       size='sm'
-                      className='w-full'
+                      className='w-full border-border/60 text-xs group-hover:border-primary/50'
                       onClick={(e) => {
                         e.stopPropagation()
                         navigate({ to: `/users/${employee.id}` })

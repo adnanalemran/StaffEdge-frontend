@@ -4,6 +4,7 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { NotificationBell } from '@/components/notification-bell'
 import { AnnouncementsDialogs } from './components/announcements-dialogs'
 import { AnnouncementsPrimaryButtons } from './components/announcements-primary-buttons'
 import { AnnouncementsProvider } from './components/announcements-provider'
@@ -47,6 +48,7 @@ export function Announcements() {
         <Search />
         <div className='ms-auto flex items-center space-x-4'>
           <ThemeSwitch />
+          <NotificationBell />
           <ConfigDrawer />
           <ProfileDropdown />
         </div>
