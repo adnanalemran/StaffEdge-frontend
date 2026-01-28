@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { format } from 'date-fns'
 import { Clock, LogIn, LogOut, Calendar } from 'lucide-react'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -42,7 +41,6 @@ export function Attendance() {
   const { user } = useAuthStore((state) => state.auth)
   const userId = user?.id
   const queryClient = useQueryClient()
-  const [selectedDate] = useState<Date | null>(null)
   const [workedSecondsToday, setWorkedSecondsToday] = useState(0)
   const [workLocation, setWorkLocation] = useState<'office' | 'remote'>('office')
 

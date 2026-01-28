@@ -22,6 +22,8 @@ import { toast } from 'sonner'
 import http from '@/utils/BaseURL'
 import { useAuthStore } from '@/stores/auth-store'
 
+const PAGE_SIZE = 50
+
 type ChatUser = {
   id: number
   name?: string
@@ -71,7 +73,6 @@ export function Chats() {
   const {
     data: pageData,
     isLoading: loadingMessages,
-    isFetching,
   } = useQuery<MessagesPage | null>({
     queryKey: ['messages-thread', selectedUserId, page],
     queryFn: async () => {
@@ -80,11 +81,12 @@ export function Chats() {
         params: { page, pageSize: PAGE_SIZE },
       })
 
-      const data = res.data
+      const raw = res.data
 
-      // Backward compatibility: handle both array and paged responses
-      if (Array.isArray(data)) {
-        const items = data as ChatMessage[]
+      // Support multiple response shapes from the API
+      // 1) Plain array of messages
+      if (Array.isArray(raw)) {
+        const items = raw as ChatMessage[]
         return {
           total: items.length,
           page: 1,
@@ -93,7 +95,33 @@ export function Chats() {
         } satisfies MessagesPage
       }
 
-      return data as MessagesPage
+      // 2) Object with items/messages in various common properties
+      const obj = raw as Record<string, any>
+      const itemsCandidate =
+        obj.items ?? obj.Items ?? obj.data ?? obj.Data ?? obj.messages ?? obj.Messages
+
+      if (Array.isArray(itemsCandidate)) {
+        const items = itemsCandidate as ChatMessage[]
+        const total =
+          obj.total ?? obj.Total ?? obj.totalCount ?? obj.TotalCount ?? items.length
+        const currentPage = obj.page ?? obj.Page ?? obj.pageNumber ?? obj.PageNumber ?? 1
+        const pageSize = obj.pageSize ?? obj.PageSize ?? items.length
+
+        return {
+          total,
+          page: currentPage,
+          pageSize,
+          items,
+        } satisfies MessagesPage
+      }
+
+      // 3) Fallback – nothing we recognize, return empty page
+      return {
+        total: 0,
+        page: 1,
+        pageSize: 0,
+        items: [],
+      } satisfies MessagesPage
     },
     enabled: !!selectedUserId,
     // Simple polling (every 2 seconds) for the newest page only
@@ -122,9 +150,15 @@ export function Chats() {
       return res.data as ChatMessage
     },
     onSuccess: (updated) => {
-      queryClient.setQueryData<ChatMessage[]>(
-        ['messages-thread', selectedUserId],
-        (old = []) => old.map((m) => (m.id === updated.id ? updated : m))
+      queryClient.setQueryData<MessagesPage | null>(
+        ['messages-thread', selectedUserId, page],
+        (old) =>
+          old
+            ? {
+                ...old,
+                items: old.items.map((m) => (m.id === updated.id ? updated : m)),
+              }
+            : old
       )
       setEditingMessageId(null)
       setEditingText('')
@@ -137,9 +171,16 @@ export function Chats() {
       return id
     },
     onSuccess: (deletedId) => {
-      queryClient.setQueryData<ChatMessage[]>(
-        ['messages-thread', selectedUserId],
-        (old = []) => old.filter((m) => m.id !== deletedId)
+      queryClient.setQueryData<MessagesPage | null>(
+        ['messages-thread', selectedUserId, page],
+        (old) =>
+          old
+            ? {
+                ...old,
+                total: Math.max(0, old.total - 1),
+                items: old.items.filter((m) => m.id !== deletedId),
+              }
+            : old
       )
     },
   })
@@ -365,7 +406,7 @@ export function Chats() {
                                     />
                                     <div className='flex justify-end gap-1 text-[10px]'>
                                       <Button
-                                        size='xs'
+                                        size='sm'
                                         variant='outline'
                                         onClick={() => {
                                           setEditingMessageId(null)
@@ -375,7 +416,7 @@ export function Chats() {
                                         Cancel
                                       </Button>
                                       <Button
-                                        size='xs'
+                                        size='sm'
                                         onClick={() => {
                                           if (!editingText.trim()) return
                                           editMutation.mutate({
@@ -383,7 +424,7 @@ export function Chats() {
                                             content: editingText.trim(),
                                           })
                                         }}
-                                        disabled={editMutation.isLoading}
+                                        disabled={editMutation.isPending}
                                       >
                                         Save
                                       </Button>
@@ -459,7 +500,7 @@ export function Chats() {
                     onClick={handleSend}
                     disabled={
                       !messageText.trim() ||
-                      sendMutation.isLoading ||
+                      sendMutation.isPending ||
                       !selectedUserId
                     }
                   >
