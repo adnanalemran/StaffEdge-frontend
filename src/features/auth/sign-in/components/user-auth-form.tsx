@@ -68,8 +68,8 @@ export function UserAuthForm({
       auth.setUser(response.data.user)
       auth.setAccessToken(response.data.token)
 
-      const targetPath = redirectTo || '/'
-      navigate({ to: targetPath, replace: true })
+      // Always redirect to home after successful login
+      navigate({ to: '/', replace: true })
     } catch (error) {
       if (import.meta.env.DEV) {
         console.error('Error:', error)

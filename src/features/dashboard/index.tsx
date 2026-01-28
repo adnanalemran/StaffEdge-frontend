@@ -11,6 +11,11 @@ import { WorkingHoursStats } from './components/working-hours-stats'
 import { MonthlyHolidays } from './components/monthly-holidays'
 import { WorkingHoursChart } from './components/working-hours-chart'
 import { EmployeeStatus } from './components/employee-status'
+import { WorksheetSummary } from './components/worksheet-summary'
+import { WorksheetLocationChart } from './components/worksheet-location-chart'
+import { WorksheetEmployeeHours } from './components/worksheet-employee-hours'
+import { MonthlyLeaveTrends } from './components/monthly-leave-trends'
+import { LeaveStatusChart } from './components/leave-status-chart'
 import { useAuthStore } from '@/stores/auth-store'
 import { format } from 'date-fns'
 
@@ -101,6 +106,18 @@ export function Dashboard() {
 
   const isLoading = isLoadingRecords || isLoadingHolidays || isLoadingLeaves
 
+  const leaveStatusCounts = {
+    pending: (leaves as LeaveRequest[]).filter(
+      (leave) => leave.status === 'Pending'
+    ).length,
+    approved: (leaves as LeaveRequest[]).filter(
+      (leave) => leave.status === 'Approved'
+    ).length,
+    rejected: (leaves as LeaveRequest[]).filter(
+      (leave) => leave.status === 'Rejected'
+    ).length,
+  }
+
   return (
     <>
       <Header>
@@ -113,11 +130,11 @@ export function Dashboard() {
       </Header>
 
       <Main>
-        <div className='mb-6 space-y-1'>
-          <h1 className='text-2xl font-semibold tracking-tight'>Dashboard</h1>
+        <div className='mb-8 space-y-2'>
+          <h1 className='text-3xl font-semibold tracking-tight'>Dashboard</h1>
           <p className='text-sm text-muted-foreground'>
-            Welcome back, {user?.name || 'Employee'}. Overview for{' '}
-            {format(new Date(), 'MMMM yyyy')}.
+            Welcome back, {user?.name || 'Employee'}. Here&apos;s your activity
+            overview for {format(new Date(), 'MMMM yyyy')}.
           </p>
         </div>
 
@@ -129,28 +146,68 @@ export function Dashboard() {
             </div>
           </div>
         ) : (
-          <div className='space-y-5'>
-            {/* Top summary row */}
-            <section className='grid gap-4 lg:grid-cols-2'>
+          <div className='space-y-6'>
+            {/* Global + personal summary */}
+            <section className='space-y-4'>
+              <WorksheetSummary workRecords={workRecords as WorkRecord[]} />
               <div className='rounded-xl border bg-card/60 p-4'>
+                <div className='mb-4 flex items-center justify-between'>
+                  <h2 className='text-sm font-medium text-muted-foreground'>
+                    Your Month at a Glance
+                  </h2>
+                </div>
                 <WorkingHoursStats workRecords={workRecords as WorkRecord[]} />
-              </div>
-              <div className='rounded-xl border bg-card/60 p-4'>
-                <EmployeeStatus
-                  leaves={leaves as LeaveRequest[]}
-                  workRecords={workRecords}
-                />
               </div>
             </section>
 
-            {/* Charts row */}
-            <section className='grid gap-4 lg:grid-cols-7'>
-              <div className='lg:col-span-4 rounded-xl border bg-card/60 p-4'>
-                <WorkingHoursChart workRecords={workRecords as WorkRecord[]} />
+            {/* Attendance + leave status cards */}
+            <section className='rounded-xl border bg-card/60 p-4'>
+              <div className='mb-4 flex items-center justify-between'>
+                <h2 className='text-sm font-medium text-muted-foreground'>
+                  Attendance &amp; Leave Overview
+                </h2>
               </div>
-              <div className='lg:col-span-3 rounded-xl border bg-card/60 p-4'>
-                <MonthlyHolidays holidays={holidays as Holiday[]} />
+              <EmployeeStatus
+                leaves={leaves as LeaveRequest[]}
+                workRecords={workRecords}
+              />
+            </section>
+
+            {/* Main analytics grid */}
+            <section className='grid gap-4 xl:grid-cols-3'>
+              <div className='space-y-4 xl:col-span-2'>
+                <div className='rounded-xl border bg-card/60 p-4'>
+                  <WorkingHoursChart workRecords={workRecords as WorkRecord[]} />
+                </div>
+                <div className='rounded-xl border bg-card/60 p-4'>
+                  <WorksheetEmployeeHours
+                    workRecords={workRecords as WorkRecord[]}
+                  />
+                </div>
               </div>
+
+              <div className='space-y-4'>
+                <div className='rounded-xl border bg-card/60 p-4'>
+                  <WorksheetLocationChart
+                    workRecords={workRecords as WorkRecord[]}
+                  />
+                </div>
+                <div className='rounded-xl border bg-card/60 p-4'>
+                  <LeaveStatusChart
+                    pendingLeaves={leaveStatusCounts.pending}
+                    approvedLeaves={leaveStatusCounts.approved}
+                    rejectedLeaves={leaveStatusCounts.rejected}
+                  />
+                </div>
+                <div className='rounded-xl border bg-card/60 p-4'>
+                  <MonthlyHolidays holidays={holidays as Holiday[]} />
+                </div>
+              </div>
+            </section>
+
+            {/* Trends */}
+            <section className='rounded-xl border bg-card/60 p-4'>
+              <MonthlyLeaveTrends />
             </section>
           </div>
         )}
