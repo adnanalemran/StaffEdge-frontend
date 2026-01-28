@@ -10,6 +10,7 @@ import { SkipToMain } from '@/components/skip-to-main'
 import { useAuthStore } from '@/stores/auth-store'
 import { getCurrentUser } from '@/services/user-service'
 import { RoleRestrictionHandler } from '@/components/role-restriction-modals'
+import { GlobalWorkTimerOverlay } from '@/components/global-work-timer-overlay'
 
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
@@ -81,6 +82,7 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
           >
             {children ?? <Outlet />}
           </SidebarInset>
+          <GlobalWorkTimerOverlay />
         </SidebarProvider>
       </LayoutProvider>
     </SearchProvider>

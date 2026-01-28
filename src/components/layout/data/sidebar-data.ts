@@ -56,6 +56,12 @@ const baseSidebarData: SidebarData = {
           roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
         {
+          title: 'Bookmarks',
+          url: '/apps',
+          icon: Package,
+          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
+        },
+        {
           title: 'AI Assistant',
           url: '/ai-assistant',
           icon: Sparkles,
@@ -133,12 +139,6 @@ const baseSidebarData: SidebarData = {
           title: 'Announcements',
           url: '/announcements',
           icon: Megaphone,
-          roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
-        },
-        {
-          title: 'Bookmarks',
-          url: '/apps',
-          icon: Package,
           roles: [USER_ROLES.ADMIN, USER_ROLES.EMPLOYEE],
         },
       ],

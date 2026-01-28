@@ -13,7 +13,14 @@ import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import http from '@/utils/BaseURL'
 import { useAuthStore } from '@/stores/auth-store'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 interface AttendanceData {
   id: number
@@ -34,6 +41,8 @@ export function Attendance() {
   const userId = user?.id
   const queryClient = useQueryClient()
   const [selectedDate] = useState<Date | null>(null)
+  const [workedSecondsToday, setWorkedSecondsToday] = useState(0)
+  const [workLocation, setWorkLocation] = useState<'office' | 'remote'>('office')
 
   // Get today's attendance
   const { data: todayAttendance, isLoading: isLoadingToday } = useQuery<AttendanceData>({
@@ -58,9 +67,25 @@ export function Attendance() {
     enabled: !!userId,
   })
 
+  const parseDurationToSeconds = (duration?: string) => {
+    if (!duration) return 0
+    const parts = duration.split(':')
+    if (parts.length >= 2) {
+      const hours = parseInt(parts[0] || '0', 10)
+      const minutes = parseInt(parts[1] || '0', 10)
+      const seconds = parseInt(parts[2] || '0', 10)
+      return hours * 3600 + minutes * 60 + seconds
+    }
+    return 0
+  }
+
   // Clock In mutation
   const clockInMutation = useMutation({
-    mutationFn: async (data: { workLocation?: string; notes?: string }) => {
+    mutationFn: async (data: {
+      workLocation?: string
+      notes?: string
+      clientClockInTime: string
+    }) => {
       const res = await http.post('/Attendance/clock-in', data)
       return res.data
     },
@@ -91,11 +116,51 @@ export function Attendance() {
   const isClockedIn = todayAttendance?.clockOutTime == null && todayAttendance?.clockInTime != null
 
   const handleClockIn = () => {
-    clockInMutation.mutate({ workLocation: 'office' })
+    clockInMutation.mutate({
+      workLocation,
+      clientClockInTime: new Date().toISOString(),
+    })
   }
 
   const handleClockOut = () => {
     clockOutMutation.mutate({})
+  }
+
+  // Compute and update today's worked seconds (live countdown while clocked in)
+  useEffect(() => {
+    const computeWorkedSeconds = () => {
+      if (!todayAttendance?.clockInTime) {
+        setWorkedSecondsToday(0)
+        return
+      }
+
+      const startMs = new Date(todayAttendance.clockInTime).getTime()
+      const endMs = todayAttendance.clockOutTime
+        ? new Date(todayAttendance.clockOutTime).getTime()
+        : Date.now()
+
+      let totalSeconds = Math.max(0, Math.floor((endMs - startMs) / 1000))
+      totalSeconds -= parseDurationToSeconds(todayAttendance.breakDuration)
+
+      setWorkedSecondsToday(Math.max(0, totalSeconds))
+    }
+
+    computeWorkedSeconds()
+
+    if (isClockedIn) {
+      const id = setInterval(computeWorkedSeconds, 1000)
+      return () => clearInterval(id)
+    }
+  }, [isClockedIn, todayAttendance])
+
+  const formatSeconds = (totalSeconds: number) => {
+    const hours = Math.floor(totalSeconds / 3600)
+    const minutes = Math.floor((totalSeconds % 3600) / 60)
+    const seconds = totalSeconds % 60
+
+    const pad = (n: number) => n.toString().padStart(2, '0')
+
+    return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
   }
 
   const formatTime = (timeString?: string) => {
@@ -169,6 +234,77 @@ export function Attendance() {
                       </div>
                     )}
                   </div>
+
+                  {/* Work location selector before starting */}
+                  {!isClockedIn && !todayAttendance.clockOutTime && (
+                    <div className='grid max-w-xs gap-2'>
+                      <p className='text-xs font-medium uppercase text-muted-foreground'>
+                        Work Location
+                      </p>
+                      <Select
+                        value={workLocation}
+                        onValueChange={(value) =>
+                          setWorkLocation(value as 'office' | 'remote')
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder='Select location' />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value='office'>Office</SelectItem>
+                          <SelectItem value='remote'>Remote</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
+                  {/* Today summary bar: total working time and break time */}
+                  <div className='grid gap-4 md:grid-cols-2'>
+                    <div>
+                      <p className='text-xs font-medium uppercase text-muted-foreground'>
+                        Today&apos;s Working Time
+                      </p>
+                      <div className='mt-1 h-2 w-full overflow-hidden rounded-full bg-muted'>
+                        <div
+                          className='h-full bg-primary transition-all'
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              (workedSecondsToday / (8 * 60 * 60)) * 100 || 0,
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                      <p className='mt-1 text-sm font-semibold'>
+                        {formatSeconds(workedSecondsToday)}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className='text-xs font-medium uppercase text-muted-foreground'>
+                        Break Time Today
+                      </p>
+                      <div className='mt-1 h-2 w-full overflow-hidden rounded-full bg-muted'>
+                        <div
+                          className='h-full bg-muted-foreground/40 transition-all'
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              (parseDurationToSeconds(todayAttendance.breakDuration) /
+                                (2 * 60 * 60)) *
+                                100 || 0,
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                      <p className='mt-1 text-sm font-semibold'>
+                        {todayAttendance.breakDuration
+                          ? formatDuration(todayAttendance.breakDuration)
+                          : '00:00:00'}
+                      </p>
+                    </div>
+                  </div>
+
                   <div className='flex gap-2'>
                     {!isClockedIn ? (
                       <Button
