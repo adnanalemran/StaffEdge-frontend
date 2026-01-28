@@ -61,7 +61,9 @@ export function SecurityForm() {
       newPassword: string
     }) => {
       if (!userId) throw new Error('User ID is required')
-      return await http.post(`/Users/${userId}/change-password`, data)
+      // Backend route is POST api/Auth/change-password for the authenticated user
+      // It reads userId from the JWT, so no userId in the URL
+      return await http.post('/Auth/change-password', data)
     },
     onSuccess: () => {
       toast.success('Password changed successfully')

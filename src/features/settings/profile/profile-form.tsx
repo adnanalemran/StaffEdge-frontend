@@ -140,7 +140,8 @@ export function ProfileForm() {
           : null,
       }
       
-      return await http.post(`/Users/${userId}`, payload)
+      // Use PUT for updating an existing user to match backend route [HttpPut("{id}")]
+      return await http.put(`/Users/${userId}`, payload)
     },
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['user', userId] })
